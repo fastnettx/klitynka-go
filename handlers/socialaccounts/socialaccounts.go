@@ -3,6 +3,7 @@ package socialaccounts
 
 import (
 	"go.laravel.com/auth/social"
+	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
@@ -13,14 +14,15 @@ import (
 // Store починає привʼязку: Google поверне користувача в googlecallbacks.Show.
 func Store(r *web.Request) *web.Response {
 	googlecallbacks.RememberLink(r, models.CurrentUser(r).ID)
-	return social.Redirect(r, social.Google)
+
+	return googlecallbacks.Redirect(r, "profile")
 }
 
-// Destroy відвʼязує Google, якщо в користувача лишається пароль — інакше він не зможе увійти.
+// Destroy відвʼязує Google, якщо в користувача є пароль — інакше увійти буде нічим.
 func Destroy(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
-	if user.Password == nil {
-		return web.Invalid("google", "google_last_login_method")
+	if user.Password == nil || *user.Password == "" {
+		return web.Invalid("password", "Set a password before unlinking Google.")
 	}
 
 	if _, err := model.Query[models.SocialAccount]().
@@ -30,5 +32,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.Back().With("status", "Google відвʼязано.")
+	inertia.Flash(r, "toast", "Google відвʼязано.")
+
+	return web.Back()
 }

@@ -7,6 +7,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
+	"go.laravel.com/mail"
 	"go.laravel.com/model"
 
 	"app/channels"
@@ -42,7 +43,23 @@ type User struct {
 	Courses             []Course             `json:"courses,omitzero" model:"belongs_to_many,table=enrollments"`
 }
 
-var _ auth.Authenticatable = User{}
+var (
+	_ auth.Authenticatable = User{}
+	_ auth.MustVerifyEmail = User{}
+)
+
+func (u User) HasVerifiedEmail() bool {
+	return u.EmailVerifiedAt != nil
+}
+
+func (u User) EmailForVerification() string {
+	return u.Email
+}
+
+// MailAddress — куди йдуть листи: підтвердження, скидання пароля, сповіщення.
+func (u User) MailAddress() mail.Address {
+	return mail.Address{Name: u.Name, Email: u.Email}
+}
 
 func (u User) AuthIdentifier() string {
 	return strconv.FormatInt(u.ID, 10)

@@ -1,8 +1,6 @@
 package registrations
 
 import (
-	"go.laravel.com/auth"
-	"go.laravel.com/event"
 	"go.laravel.com/hash"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -10,6 +8,8 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions/users"
+	"app/limits"
 	"app/models"
 )
 
@@ -32,29 +32,22 @@ func Create(r *web.Request) *web.Response {
 	return inertia.Render("Auth/Register")
 }
 
+// Store реєструє й повертає на сторінку реєстрації, яка за флешем показує
+// «Перевірте пошту» з адресою й кнопкою повторного листа.
 func Store(r *web.Request) *web.Response {
 	form, err := r.Validate[SignUp]()
 	if err != nil {
 		return web.Fail(err)
 	}
-
-	hashed, err := hash.Make(r, form.Password)
-	if err != nil {
+	if err := limits.Email(r, "register", form.Email); err != nil {
 		return web.Fail(err)
 	}
 
-	user := models.User{Name: form.Name, Email: form.Email, Password: &hashed}
-	if err := model.Create(r, &user); err != nil {
+	if _, err := users.Register(r, form.Name, form.Email, form.Password); err != nil {
 		return web.Fail(err)
 	}
 
-	if err := event.Dispatch(r, auth.Registered[models.User]{User: user}); err != nil {
-		return web.Fail(err)
-	}
+	inertia.Flash(r, "registered", form.Email)
 
-	if err := auth.Login(r, &user, false); err != nil {
-		return web.Fail(err)
-	}
-
-	return web.RedirectRoute("dashboard")
+	return web.RedirectRoute("register")
 }

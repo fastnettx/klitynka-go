@@ -239,6 +239,24 @@ const PATTERNS = [
     [/^The .+ field must be true or false\.$/, () => 'Оберіть так або ні.'],
     [/^The selected .+ is invalid\.$/, () => 'Оберіть значення зі списку.'],
     [/^The .+ field must be an array\.$/, () => 'Неправильний формат даних.'],
+    [/^The .+ field has a duplicate value\.$/, () => 'Значення не повинні повторюватися.'],
+    [/^The .+ field must have at least (\d+) items?\.$/, () => 'Оберіть хоча б один варіант.'],
+    [/^The .+ field must not have more than (\d+) items?\.$/, (max) => `Не більше ${max}.`],
+    [/^The .+ field must not be greater than 72 bytes\.$/, () => 'Пароль задовгий: не більше 72 байтів.'],
+    [/^The password may not be longer than 72 bytes\.$/, () => 'Пароль задовгий: не більше 72 байтів.'],
+    // `rule.Prohibited` у Laravel Go: поле, якого тут бути не повинно (поточний пароль у
+    // Google-користувача без пароля).
+    [/^The current password field is prohibited\.$/, () => 'Поточний пароль тут не потрібен.'],
+    [/^The .+ field is prohibited\.$/, () => 'Це поле тут не потрібне.'],
+    [
+        /^The .+ field must (?:contain entries for|only contain the following keys): .+\.$/,
+        () => 'Неправильний формат даних.',
+    ],
+    // Вбудований ліміт входу Laravel Go (`auth` guard з Throttle).
+    [
+        /^Too many login attempts\. Please try again in (\d+) seconds?\.$/,
+        (seconds) => `Забагато спроб входу. Спробуйте ще раз через ${seconds} с.`,
+    ],
     [/^No query results for model/, () => 'Не знайдено. Можливо, це видалили.'],
     [
         /^You can apply again after (\d{4}-\d{2}-\d{2})\.$/,

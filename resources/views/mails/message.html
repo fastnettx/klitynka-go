@@ -1,0 +1,17 @@
+{{/*
+  Лист із привітанням, рядками, кнопкою й підписом — як MailMessage у PHP-версії.
+  Дані — mails.Message. Текст користувача html/template екранує сам, тож Markdown
+  чи HTML у ньому лишаються текстом.
+*/}}
+{{template "mails.base" .}}
+{{define "content"}}
+<h1>{{.Greeting}}</h1>
+{{range .Lines}}<p>{{.}}</p>
+{{end}}
+{{if .Button.URL}}{{template "mail::button" (dict "Label" .Button.Label "URL" .Button.URL)}}{{end}}
+{{range .Outro}}<p>{{.}}</p>
+{{end}}
+<p>{{.Salutation}}</p>
+{{end}}
+{{define "subcopy"}}{{if .Button.URL}}{{template "mail::subcopy" (render "link" .)}}{{end}}{{end}}
+{{define "link"}}Якщо кнопка «{{.Button.Label}}» не відкривається, скопіюйте це посилання в адресний рядок браузера: <a href="{{.Button.URL}}">{{.Button.URL}}</a>{{end}}

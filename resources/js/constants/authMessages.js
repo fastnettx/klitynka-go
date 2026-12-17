@@ -2,3 +2,11 @@
 // (щоб не видавати, хто зареєстрований), і його текст англійський — тож
 // інтерфейс показує свій.
 export const RESEND_SENT_MESSAGE = 'Якщо адреса зареєстрована й ще не підтверджена, ми надіслали новий лист.';
+
+// Помилка під полем email, з якою сервер не пускає непідтверджений акаунт:
+// за нею форма входу пропонує надіслати лист ще раз.
+export const EMAIL_NOT_VERIFIED = 'Your email address is not verified.';
+
+// Флеш `status` після повторного листа: на екрані входу його вже показує блок
+// «Надіслати лист ще раз», тож окремим повідомленням не дублюємо.
+export const RESEND_SENT_STATUS = 'If the address is registered and not yet confirmed, we have sent a new email.';

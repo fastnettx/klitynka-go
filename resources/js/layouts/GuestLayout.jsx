@@ -22,7 +22,8 @@ export function GuestLayout({ children, title }) {
     const { url } = usePage();
     const user = auth?.user ?? null;
 
-    useFlashToasts();
+    // Помилку з флешу (вимкнений акаунт) гостьова сторінка показує у формі, а не тостом.
+    useFlashToasts({ errors: false });
 
     return (
         <>

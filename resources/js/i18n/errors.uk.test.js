@@ -106,3 +106,25 @@ describe('translateFormErrors', () => {
         expect(translateFormErrors(undefined)).toEqual({});
     });
 });
+
+describe('повідомлення Laravel Go для G2', () => {
+    it('поточний пароль: неправильний і зайвий', () => {
+        expect(translateMessage('The password is incorrect.')).toBe('Неправильний пароль.');
+        expect(translateMessage('The current password field is prohibited.')).toBe('Поточний пароль тут не потрібен.');
+    });
+
+    it('вбудований ліміт входу з кількістю секунд', () => {
+        expect(translateMessage('Too many login attempts. Please try again in 42 seconds.')).toBe(
+            'Забагато спроб входу. Спробуйте ще раз через 42 с.',
+        );
+    });
+
+    it('повтор предмета й задовгий пароль', () => {
+        expect(translateMessage('The subjects.1 field has a duplicate value.')).toBe(
+            'Значення не повинні повторюватися.',
+        );
+        expect(translateMessage('The password field must not be greater than 72 bytes.')).toBe(
+            'Пароль задовгий: не більше 72 байтів.',
+        );
+    });
+});

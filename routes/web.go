@@ -8,39 +8,100 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/accounts"
 	"app/handlers/attachments"
 	"app/handlers/dashboard"
 	"app/handlers/devui"
+	"app/handlers/emailverifications"
 	"app/handlers/googlecallbacks"
 	"app/handlers/googlelogins"
-	"app/handlers/greetings"
 	"app/handlers/home"
+	"app/handlers/legal"
+	"app/handlers/lessonrequests"
+	"app/handlers/notificationsettings"
+	"app/handlers/onboardings"
+	"app/handlers/passwords"
+	"app/handlers/profilepasswords"
+	"app/handlers/profiles"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
 	"app/handlers/socialaccounts"
+	"app/handlers/teacherapplications"
+	"app/handlers/verifiedemails"
+	"app/limits"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
+	// Лендінг: гість бачить його, хто увійшов — іде на свій домашній екран.
 	route.Get("/", home.Show).Name("home")
-	route.Post("/prototype/greet", greetings.Store).Name("prototype.greet")
+	route.Post("/lesson-requests", lessonrequests.Store).Name("lesson-requests.store")
+	route.Get("/terms", legal.Show).Name("terms")
+	route.Get("/privacy", legal.Show).Name("privacy")
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/register", registrations.Create).Name("register")
-		route.Post("/register", registrations.Store)
+		route.Post("/register", registrations.Store).Middleware(limits.Auth("register"))
 		route.Get("/login", sessions.Create).Name("login")
-		route.Post("/login", sessions.Store)
-		route.Get("/auth/google/redirect", googlelogins.Create).Name("google.redirect")
+		route.Post("/login", sessions.Store).Middleware(limits.Auth("login"))
+		route.Get("/forgot-password", passwords.Create).Name("password.request")
+		route.Post("/forgot-password", passwords.Store).Middleware(limits.Auth("forgot-password"))
+		route.Get("/auth/google/redirect", googlelogins.Create).Name("google.redirect").
+			Middleware(limits.Browser("google-redirect"))
 	})
 
-	// Спільний для входу й привʼязки: Google знає одну адресу повернення.
-	route.Get("/auth/google/callback", googlecallbacks.Show).Name("google.callback")
+	// Відкриті всім: посилання з листів часто відкривають на іншому пристрої.
+	route.Get("/reset-password/{token}", passwords.Edit).Name("password.reset")
+	route.Post("/reset-password", passwords.Update).Name("password.update").
+		Middleware(limits.Auth("reset-password"))
+	route.Get("/email/verify/{id}/{hash}", emailverifications.Show).Name("verification.verify").
+		Middleware(limits.Browser("verify"))
+	route.Post("/email/verification-notification", emailverifications.Store).Name("verification.send").
+		Middleware(limits.Auth("verification-resend"))
+	route.Get("/email/verified", verifiedemails.Show).Name("verification.result")
 
-	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
-		route.Get("/dashboard", dashboard.Show).Name("dashboard")
-		route.Post("/prototype/attachments", attachments.Store).Name("prototype.attachments")
+	// Спільний для входу й привʼязки: Google знає одну адресу повернення.
+	route.Get("/auth/google/callback", googlecallbacks.Show).Name("google.callback").
+		Middleware(limits.Browser("google-callback"))
+
+	route.Middleware(auth.Authenticate{}, accounts.EnsureActive{}).Group(func(route *routing.Router) {
 		route.Post("/logout", sessions.Destroy).Name("logout")
-		route.Post("/me/social-accounts/google", socialaccounts.Store).Name("google.link")
-		route.Delete("/me/social-accounts/google", socialaccounts.Destroy).Name("google.unlink")
+
+		// Акаунт без ролі: «Хто ви?», анкета викладача, статус заявки. «Увійти як учень»
+		// доступне й зі сторінки статусу заявки.
+		route.Middleware(accounts.RequireStage{Stages: []accounts.Stage{
+			accounts.Onboarding, accounts.ApplicationPending, accounts.ApplicationRejected,
+		}}).Group(func(route *routing.Router) {
+			route.Post("/onboarding", onboardings.Store).Name("onboarding.store")
+		})
+		route.Middleware(accounts.RequireStage{Stages: []accounts.Stage{accounts.Onboarding}}).
+			Get("/onboarding", onboardings.Create).Name("onboarding")
+		route.Middleware(accounts.RequireStage{Stages: []accounts.Stage{
+			accounts.Onboarding, accounts.ApplicationRejected,
+		}}).Group(func(route *routing.Router) {
+			route.Get("/onboarding/teacher", teacherapplications.Create).Name("teacher-application.create")
+			route.Post("/teacher-application", teacherapplications.Store).Name("teacher-application.store").
+				Middleware(limits.Sensitive("teacher-application"))
+		})
+		route.Middleware(accounts.RequireStage{Stages: []accounts.Stage{
+			accounts.ApplicationPending, accounts.ApplicationRejected,
+		}}).Group(func(route *routing.Router) {
+			route.Get("/application", teacherapplications.Show).Name("teacher-application")
+			route.Delete("/teacher-application", teacherapplications.Destroy).Name("teacher-application.destroy")
+		})
+
+		// Кабінет — лише для акаунта з роллю.
+		route.Middleware(accounts.RequireStage{Stages: []accounts.Stage{accounts.Ready}}).Group(func(route *routing.Router) {
+			route.Get("/dashboard", dashboard.Show).Name("dashboard")
+			route.Get("/profile", profiles.Show).Name("profile")
+			route.Put("/profile", profiles.Update).Name("profile.update")
+			route.Put("/profile/password", profilepasswords.Update).Name("profile.password").
+				Middleware(limits.Sensitive("password"))
+			route.Put("/profile/notification-settings", notificationsettings.Update).Name("profile.notifications")
+			route.Post("/me/social-accounts/google", socialaccounts.Store).Name("google.link").
+				Middleware(limits.Sensitive("google-link"))
+			route.Delete("/me/social-accounts/google", socialaccounts.Destroy).Name("google.unlink")
+			route.Post("/prototype/attachments", attachments.Store).Name("prototype.attachments")
+		})
 	})
 
 	// Вітрина компонентів — інструмент розробки, у продакшні її немає.
