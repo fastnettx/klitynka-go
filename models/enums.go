@@ -57,6 +57,9 @@ const (
 	GroupSlate  GroupColor = "slate"
 )
 
+// Subjects — предмети по порядку, як `Subject::cases()`.
+var Subjects = []Subject{SubjectMath, SubjectAlgebra, SubjectGeometry}
+
 // GroupColors — палітра по порядку, як `GroupColor::cases()`.
 var GroupColors = []GroupColor{GroupBlue, GroupGreen, GroupAmber, GroupRed, GroupPurple, GroupTeal, GroupPink, GroupSlate}
 

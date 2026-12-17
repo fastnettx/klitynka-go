@@ -5,6 +5,7 @@ package limits
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 
 	"go.laravel.com/middleware"
@@ -62,6 +63,17 @@ func LessonRequest(r *web.Request) error {
 	}
 
 	return asField(err, "form", TooMany)
+}
+
+// joinsPerMinute — спроби вступу за кодом: перебрати коди так не вийде.
+const joinsPerMinute = 10
+
+// Join рахує спробу вступу за кодом: 10 на хвилину на користувача, вдалі й невдалі.
+// Рахується до перевірки коду; відмова — помилка під полем code.
+func Join(r *web.Request, userID int64) error {
+	_, err := rate.Attempt(r, "join|user:"+strconv.FormatInt(userID, 10), rate.PerMinute(joinsPerMinute))
+
+	return asField(err, "code", TooMany)
 }
 
 func asField(err error, field, message string) error {

@@ -128,3 +128,75 @@ describe('повідомлення Laravel Go для G2', () => {
         );
     });
 });
+
+describe('повідомлення курсів, груп, запрошень і вступу (G3)', () => {
+    // Таблиця з PHP-версії: точний збіг англійського тексту бекенду.
+    const PAIRS = [
+        ['This action is unauthorized.', 'У вас немає прав на цю дію.'],
+        ['Too Many Attempts.', 'Забагато спроб. Зачекайте хвилину й спробуйте ще раз.'],
+        ['Not Found', 'Не знайдено. Можливо, це видалили.'],
+        ['Archive the course before deleting it.', 'Спершу перенесіть курс в архів, потім видаляйте.'],
+        ['This person is already a member of the course.', 'Ця людина вже є в курсі.'],
+        [
+            'Nobody with this email is registered yet.',
+            'Людини з такою поштою ще немає в «Клітинці». Попросіть її спершу зареєструватися.',
+        ],
+        [
+            'Only a confirmed teacher account can be an assistant.',
+            'Асистентом може бути лише підтверджений викладач. Перевірте пошту або попросіть людину подати заявку викладача.',
+        ],
+        ['Only an assistant can be limited to groups.', 'Обмежити групами можна лише асистента.'],
+        ['Choose groups of this course.', 'Оберіть групи цього курсу.'],
+        [
+            'The course teacher cannot be changed or removed here.',
+            'Викладача курсу тут не змінити. Передати курс може адміністратор.',
+        ],
+        ['A group with this name already exists in the course.', 'Група з такою назвою в курсі вже є.'],
+        ['The group is already archived.', 'Група вже в архіві.'],
+        ['Choose another active group of this course.', 'Оберіть іншу активну групу цього курсу.'],
+        [
+            'Archive the group instead: it still has students.',
+            'У групі є учні, тож видалити її не можна. Перенесіть групу в архів.',
+        ],
+        [
+            'An assistant is limited to this group. Change their access first.',
+            'До цієї групи привʼязаний асистент. Спершу змініть його доступ на вкладці «Викладачі».',
+        ],
+        ['Choose an active group of this course.', 'Оберіть активну групу цього курсу.'],
+        ['This invite has already been used.', 'Цим запрошенням уже скористалися — відкликати його не можна.'],
+        ['Only student accounts can join a course.', 'Приєднатися до курсу можна лише з акаунта учня.'],
+        ['This code does not work. Check it with your teacher.', 'Цей код не підходить. Перевірте його у викладача.'],
+        ['This course is archived. Ask your teacher.', 'Цей курс уже в архіві. Зверніться до викладача.'],
+        [
+            'This invite has already been used. Ask your teacher for a new one.',
+            'Цим запрошенням уже скористалися. Попросіть у викладача нове.',
+        ],
+        [
+            'This invite has expired. Ask your teacher for a new one.',
+            'Термін запрошення минув. Попросіть у викладача нове.',
+        ],
+        [
+            'This invite was issued for another account.',
+            'Це запрошення видане для іншої пошти. Увійдіть під нею або попросіть у викладача нове.',
+        ],
+        ['You are already in this course.', 'Ви вже в цьому курсі.'],
+        [
+            'The list must contain every topic of this course exactly once.',
+            'Список тем застарів. Оновіть сторінку й спробуйте ще раз.',
+        ],
+        [
+            'Move the assignments of this topic to another topic before deleting it.',
+            'У темі є завдання. Перенесіть їх в іншу тему, потім видаляйте цю.',
+        ],
+        ['You cannot delete your own account.', 'Свій акаунт видалити не можна.'],
+        [
+            'This user teaches active courses. Archive them or deactivate the account instead.',
+            'Цей користувач викладає в активних курсах. Перенесіть їх в архів або вимкніть акаунт.',
+        ],
+        ['You cannot deactivate your own account.', 'Свій акаунт вимкнути не можна.'],
+    ];
+
+    it.each(PAIRS)('%s', (english, ukrainian) => {
+        expect(translateMessage(english)).toBe(ukrainian);
+    });
+});
