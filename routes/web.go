@@ -10,6 +10,7 @@ import (
 
 	"app/handlers/attachments"
 	"app/handlers/dashboard"
+	"app/handlers/devui"
 	"app/handlers/googlecallbacks"
 	"app/handlers/googlelogins"
 	"app/handlers/greetings"
@@ -41,6 +42,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/me/social-accounts/google", socialaccounts.Store).Name("google.link")
 		route.Delete("/me/social-accounts/google", socialaccounts.Destroy).Name("google.unlink")
 	})
+
+	// Вітрина компонентів — інструмент розробки, у продакшні її немає.
+	if cfg.App.Env != config.Production {
+		route.Get("/dev/ui", devui.Show).Name("dev.ui")
+	}
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)

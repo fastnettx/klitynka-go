@@ -63,7 +63,7 @@ API з пам'яті чи за аналогією з Laravel PHP: знайди �
 
 У скриптах та інструкціях для користувача пиши `docker-compose` (з дефісом), а не
 `docker compose`. Локальні адреси, база й паролі — у `LOCAL_SETUP.md` (не в git).
-`Makefile` з `start`, `test`, `seed-demo` з'являється в G1.
+`make help` — усі команди: `make dev` (сервіси в Docker + `laravel dev`), `make start` (усе в Docker), `make seed-demo`, `make test`, `make check` (як CI).
 
 Структура коду й загальні правила Laravel Go — нижче, в `AGENTS.md`. Якщо документація
 розходиться з кодом — вір коду.

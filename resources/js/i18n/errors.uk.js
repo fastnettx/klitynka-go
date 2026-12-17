@@ -1,0 +1,352 @@
+/**
+ * Повідомлення бекенду українською.
+ *
+ * Бекенд відповідає англійською (APP_LOCALE=en), а в інтерфейсі англійських
+ * текстів бути не повинно. Переклад робить apiClient для `message` і для
+ * кожного повідомлення в `errors`, тому компоненти показують готовий текст.
+ *
+ * Порядок пошуку: точний збіг → шаблон → загальний текст за HTTP-статусом.
+ * Помилка під полем стоїть поруч із його підписом, тому назву поля в
+ * перекладі не повторюємо: «Заповніть це поле», а не «Поле email обовʼязкове».
+ *
+ * Go-бекенд віддає в `errors` Inertia рядок на поле: або текст правила
+ * валідації («The email field is required.»), або код бізнес-помилки з
+ * `web.Invalid` («google_last_login_method»). Коди перекладає `CODES`.
+ *
+ * Додаєте на бекенді нове повідомлення чи код — додайте переклад сюди.
+ */
+
+import { GOOGLE_AUTH_ERRORS } from '../constants/googleAuthErrors';
+import { formatDayMonth } from '../utils/formatDate';
+
+const EXACT = {
+    // Автентифікація
+    'The provided credentials are incorrect.': 'Неправильна пошта або пароль.',
+    'This account has been deactivated.': 'Цей акаунт вимкнено. Зверніться до адміністратора.',
+    'Unauthenticated.': 'Сесія закінчилася. Увійдіть знову.',
+    'Session expired.': 'Сесія закінчилася. Увійдіть знову.',
+    'Logged out.': 'Ви вийшли.',
+    'Your email address is not verified.': 'Спершу підтвердьте пошту — посилання в листі, який ми надіслали.',
+    'Registered. Check your email to confirm the address.': 'Готово! Перевірте пошту й підтвердьте адресу.',
+    'If the address is registered and not yet confirmed, we have sent a new email.':
+        'Якщо адреса зареєстрована й ще не підтверджена, ми надіслали новий лист.',
+    'If the address is registered, we have sent a reset link.':
+        'Якщо адреса зареєстрована, ми надіслали посилання для зміни пароля.',
+    'Password changed. You can sign in now.': 'Пароль змінено. Тепер можна увійти.',
+    'The sign-in code is invalid or has expired.': 'Посилання для входу застаріло. Спробуйте увійти ще раз.',
+    'This password reset token is invalid.': 'Посилання для зміни пароля застаріло. Попросіть нове.',
+    'Please wait before retrying.': 'Лист щойно надіслано. Зачекайте хвилину.',
+    'Set a password before unlinking Google.': 'Спершу задайте пароль — інакше увійти в акаунт буде нічим.',
+    'The password is incorrect.': 'Неправильний пароль.',
+
+    // Онбординг і заявки викладачів
+    'The role has already been chosen.': 'Роль уже обрано.',
+    'You are already a teacher.': 'Ви вже викладач.',
+    'Your application is already under review.': 'Ваша заявка вже на розгляді.',
+    'There is no application under review.': 'Заявки на розгляді немає.',
+    'Only an application under review can be decided.': 'Цю заявку вже розглянуто.',
+
+    // Права і ліміти
+    'This action is unauthorized.': 'У вас немає прав на цю дію.',
+    Forbidden: 'У вас немає прав на цю дію.',
+    'Too Many Attempts.': 'Забагато спроб. Зачекайте хвилину й спробуйте ще раз.',
+    'Too many requests today.':
+        'Сьогодні з цієї мережі вже надіслали забагато заявок. Спробуйте завтра або напишіть нам напряму.',
+    'Not Found': 'Не знайдено. Можливо, це видалили.',
+    'Server Error': 'Сталася помилка на сервері. Спробуйте ще раз трохи пізніше.',
+
+    // Користувачі
+    'You cannot delete your own account.': 'Свій акаунт видалити не можна.',
+    'This user teaches active courses. Archive them or deactivate the account instead.':
+        'Цей користувач викладає в активних курсах. Перенесіть їх в архів або вимкніть акаунт.',
+    "This user's problems are used in issued assignments. Deactivate the account instead.":
+        'Задачі цього користувача є у виданих завданнях. Замість видалення вимкніть акаунт.',
+    'You cannot deactivate your own account.': 'Свій акаунт вимкнути не можна.',
+
+    // Курси й учасники
+    'Archive the course before deleting it.': 'Спершу перенесіть курс в архів, потім видаляйте.',
+    'This person is already a member of the course.': 'Ця людина вже є в курсі.',
+    'Nobody with this email is registered yet.':
+        'Людини з такою поштою ще немає в «Клітинці». Попросіть її спершу зареєструватися.',
+    'Only a confirmed teacher account can be an assistant.':
+        'Асистентом може бути лише підтверджений викладач. Перевірте пошту або попросіть людину подати заявку викладача.',
+    'Only an assistant can be limited to groups.': 'Обмежити групами можна лише асистента.',
+    'Choose groups of this course.': 'Оберіть групи цього курсу.',
+
+    // Групи, учні й запрошення
+    'A group with this name already exists in the course.': 'Група з такою назвою в курсі вже є.',
+    'The group is already archived.': 'Група вже в архіві.',
+    'Choose another active group of this course.': 'Оберіть іншу активну групу цього курсу.',
+    'Archive the group instead: it still has students.':
+        'У групі є учні, тож видалити її не можна. Перенесіть групу в архів.',
+    'An assistant is limited to this group. Change their access first.':
+        'До цієї групи привʼязаний асистент. Спершу змініть його доступ на вкладці «Викладачі».',
+    'Choose an active group of this course.': 'Оберіть активну групу цього курсу.',
+    'This invite has already been used.': 'Цим запрошенням уже скористалися — відкликати його не можна.',
+
+    // Вступ за кодом
+    'Only student accounts can join a course.': 'Приєднатися до курсу можна лише з акаунта учня.',
+    'This code does not work. Check it with your teacher.': 'Цей код не підходить. Перевірте його у викладача.',
+    'This course is archived. Ask your teacher.': 'Цей курс уже в архіві. Зверніться до викладача.',
+    'This invite has already been used. Ask your teacher for a new one.':
+        'Цим запрошенням уже скористалися. Попросіть у викладача нове.',
+    'This invite has expired. Ask your teacher for a new one.': 'Термін запрошення минув. Попросіть у викладача нове.',
+    'This invite was issued for another account.':
+        'Це запрошення видане для іншої пошти. Увійдіть під нею або попросіть у викладача нове.',
+    'You are already in this course.': 'Ви вже в цьому курсі.',
+    // Батьки (розділ 11).
+    'This code does not work. Ask your child for a new one.':
+        'Цей код не підходить. Попросіть дитину створити новий у профілі.',
+    'This code has expired. Ask your child for a new one.':
+        'Термін дії коду минув. Попросіть дитину створити новий у профілі.',
+    'This child is already linked to your account.': 'Цю дитину вже привʼязано до вашого акаунта.',
+    'This child already has the maximum number of linked parents.':
+        'До дитини вже привʼязано чотири акаунти батьків. Щоб додати ще один, дитина має когось відвʼязати.',
+    'You already have the maximum number of linked parents. Unlink someone first.':
+        'Привʼязано вже чотири акаунти батьків. Щоб видати новий код, спершу відвʼяжіть когось.',
+    'The course teacher cannot be changed or removed here.':
+        'Викладача курсу тут не змінити. Передати курс може адміністратор.',
+
+    // Теми
+    'The list must contain every topic of this course exactly once.':
+        'Список тем застарів. Оновіть сторінку й спробуйте ще раз.',
+    'Move the assignments of this topic to another topic before deleting it.':
+        'У темі є завдання. Перенесіть їх в іншу тему, потім видаляйте цю.',
+
+    // Банк задач
+    'Enter the answer as a number, a decimal or a fraction like 3/4.':
+        'Введіть відповідь числом, десятковим дробом або дробом на зразок 3/4.',
+    'The allowed error must be zero or a positive number.': 'Похибка — нуль або додатне число.',
+    'Enter the correct expression.': 'Введіть правильний вираз.',
+    'The expression is too long.': 'Вираз задовгий.',
+    'Mark the correct option.': 'Позначте правильний варіант.',
+    'Mark at least one correct option.': 'Позначте хоча б один правильний варіант.',
+    'Add from 2 to 8 options.': 'Додайте від 2 до 8 варіантів.',
+    'Every option needs text.': 'Заповніть кожен варіант.',
+    'An option is too long.': 'Варіант задовгий.',
+    'Options must be different.': 'Варіанти не повинні повторюватися.',
+    'The sample answer is too long.': 'Зразок відповіді задовгий.',
+    'Use no more than 10 tags.': 'Не більше 10 тегів.',
+    'A tag must be at most 30 characters.': 'Тег — не довше 30 символів.',
+    'Archive the problem first.': 'Спершу перенесіть задачу в архів, потім видаляйте.',
+    'Upload a PNG, JPG or WebP image.': 'Підходять лише малюнки PNG, JPG або WebP.',
+    'The image must be at most 5 MB.': 'Малюнок завеликий: не більше 5 МБ.',
+    'A problem can have at most 3 images.': 'До задачі можна додати не більше 3 малюнків.',
+    'This image does not belong to the problem.': 'Цей малюнок належить іншій задачі.',
+
+    'This problem is used in assignments. Keep it in the archive.':
+        'Задача є в завданнях, тож видалити її не можна. Залиште її в архіві.',
+    'This problem is already in an issued assignment, so its answer cannot be changed. Duplicate it and change the copy.':
+        'Задача вже є у виданому завданні, тож тип і відповідь змінити не можна. Дублюйте її й змініть копію.',
+
+    // Завдання
+    'Choose a topic of this course.': 'Оберіть тему цього курсу.',
+    'An assignment can hold at most 50 problems.': 'У завданні може бути не більше 50 задач.',
+    'Each problem can be added only once.': 'Кожну задачу можна додати лише один раз.',
+    'Points for a problem must be from 1 to 100.': 'Бали за задачу — від 1 до 100.',
+    'Add active problems from your own bank.': 'Додавайте активні задачі зі свого банку.',
+    'Add at least one problem.': 'Додайте хоча б одну задачу.',
+    'Choose who gets the assignment.': 'Оберіть, кому видати завдання.',
+    'Choose active groups of this course.': 'Оберіть активні групи цього курсу.',
+    'Choose students of this course.': 'Оберіть учнів цього курсу.',
+    'You can issue assignments only to your groups.': 'Ви можете видавати завдання лише своїм групам.',
+    'The deadline has already passed. Choose a later one.': 'Дедлайн уже минув. Оберіть пізніший.',
+    'The assignment is already published.': 'Завдання вже видано.',
+    'After publishing only the title, instructions, topic and deadline can change.':
+        'Після видачі можна змінити лише назву, пояснення, тему й дедлайн.',
+    'Recipients cannot be removed after publishing.': 'Після видачі отримувачів можна лише додати, прибрати — ні.',
+    'The assignment is closed. Recipients cannot be added.': 'Завдання закрите — нових отримувачів додати не можна.',
+    'Only a published assignment can be closed.': 'Закрити можна лише видане завдання.',
+    'Only a draft can be deleted. Close a published assignment instead.':
+        'Видалити можна лише чернетку. Видане завдання можна закрити.',
+
+    // Здача (розділ 7)
+    'The course is archived.': 'Курс в архіві — здавати завдання вже не можна.',
+    'The assignment is closed.': 'Завдання закрите — здати його вже не можна.',
+    'The work is already submitted.': 'Роботу вже здано, змінити відповіді не можна.',
+    'The deadline has passed.': 'Дедлайн минув — здати роботу вже не можна.',
+    'This problem is answered with photos.': 'У цій задачі відповідь — фото розвʼязку.',
+    'The answer must be text.': 'Відповідь має бути текстом.',
+    'The answer is too long.': 'Відповідь задовга.',
+    'Choose one of the options.': 'Оберіть один із варіантів.',
+    'Choose a photo.': 'Оберіть фото.',
+    'Upload a JPG, PNG or WebP photo.': 'Підходять лише фото JPG, PNG або WebP.',
+    'The photo must be at most 10 MB.': 'Фото завелике: не більше 10 МБ.',
+    'A problem can have at most 5 photos.': 'До задачі можна додати не більше 5 фото.',
+
+    // Перевірка (розділ 8)
+    'The course is archived. Its work can no longer be reviewed.': 'Курс в архіві — перевіряти роботи вже не можна.',
+    'Only handed-in work can be reviewed.': 'Перевірити можна лише здану роботу.',
+    'The assignment is closed. The work cannot be returned.':
+        'Завдання закрите — повернути роботу на доопрацювання вже не можна.',
+    'No attempts left. The work cannot be returned.': 'Спроби вичерпано — повернути роботу вже не можна.',
+    'The student is no longer in the course.': 'Учня вже немає в курсі.',
+    'Give points for every problem that needs review.': 'Поставте бали за всі задачі, які чекають перевірки.',
+    'Points cannot exceed the points for the problem.': 'Бал не може бути більшим, ніж коштує задача.',
+    'Points cannot be negative.': 'Бал не може бути відʼємним.',
+    'Points can have at most two decimals.': 'Бал — не більше двох знаків після коми.',
+    'The problem is not in this assignment.': 'Цієї задачі немає в завданні.',
+    'Grade 1 must start at 0%.': 'Оцінка 1 має починатися з 0%.',
+    'Each higher grade needs a higher minimum percent.': 'Кожна вища оцінка має починатися з вищого відсотка.',
+    'The course is archived. Its grading scale can no longer be changed.':
+        'Курс в архіві — шкалу оцінок змінити вже не можна.',
+    'The course is archived. Comments are closed.': 'Курс в архіві — коментувати вже не можна.',
+
+    // Мережа (тексти помилок fetch у різних браузерах)
+    'Failed to fetch': 'Немає звʼязку з сервером. Перевірте інтернет і спробуйте ще раз.',
+    'NetworkError when attempting to fetch resource.':
+        'Немає звʼязку з сервером. Перевірте інтернет і спробуйте ще раз.',
+    'Load failed': 'Немає звʼязку з сервером. Перевірте інтернет і спробуйте ще раз.',
+};
+
+/**
+ * Коди помилок Go-бекенду: `web.Invalid("поле", "код")` і короткі коди
+ * зв'язування вводу (`required`, `email`). Одне поле — одна помилка.
+ */
+const CODES = {
+    ...GOOGLE_AUTH_ERRORS,
+    required: 'Заповніть це поле.',
+    email: 'Введіть пошту у форматі name@example.com.',
+    google_last_login_method: 'Спершу задайте пароль — інакше увійти в акаунт буде нічим.',
+    name_reserved: 'Це імʼя зайняте. Оберіть інше.',
+};
+
+/**
+ * Стандартні повідомлення валідації Laravel. `:attribute` у них — назва поля,
+ * тому шаблон ловить будь-яку назву.
+ */
+const PATTERNS = [
+    [/^The .+ field is required\.$/, () => 'Заповніть це поле.'],
+    [/^The .+ field must be a valid email address\.$/, () => 'Введіть пошту у форматі name@example.com.'],
+    [/^The .+ field must be at least (\d+) characters\.$/, (min) => `Щонайменше ${min} символів.`],
+    [/^The .+ field must not be greater than (\d+) characters\.$/, (max) => `Не більше ${max} символів.`],
+    [
+        /^The .+ field must not be greater than (\d+) kilobytes\.$/,
+        (kb) => `Файл завеликий: не більше ${formatSize(kb)}.`,
+    ],
+    [/^The .+ field must be a file of type: (.+)\.$/, (types) => `Підходять лише файли: ${types}.`],
+    [/^The .+ field must be a file\.$/, () => 'Оберіть файл.'],
+    [/^The .+ failed to upload\.$/, () => 'Файл не завантажився. Спробуйте ще раз.'],
+    [/^The .+ has already been taken\.$/, () => 'Таке значення вже використовується.'],
+    [/^The .+ field confirmation does not match\.$/, () => 'Паролі не збігаються.'],
+    [/^The .+ field must be a string\.$/, () => 'Введіть текст.'],
+    [/^The .+ field must be an integer\.$/, () => 'Введіть ціле число.'],
+    [/^The .+ field must be a number\.$/, () => 'Введіть число.'],
+    [/^The .+ field must be a valid date\.$/, () => 'Введіть дату.'],
+    [/^The .+ field must be between (\d+) and (\d+)\.$/, (min, max) => `Від ${min} до ${max}.`],
+    [/^The .+ field format is invalid\.$/, () => 'Неправильний формат.'],
+    [/^The .+ field must be a date after or equal to .+\.$/, () => 'Дата не може бути раніше за дозволену.'],
+    [/^The .+ field must be true or false\.$/, () => 'Оберіть так або ні.'],
+    [/^The selected .+ is invalid\.$/, () => 'Оберіть значення зі списку.'],
+    [/^The .+ field must be an array\.$/, () => 'Неправильний формат даних.'],
+    [/^No query results for model/, () => 'Не знайдено. Можливо, це видалили.'],
+    [
+        /^You can apply again after (\d{4}-\d{2}-\d{2})\.$/,
+        (date) => `Нову заявку можна подати з ${formatDayMonth(date)}.`,
+    ],
+];
+
+const BY_STATUS = {
+    400: 'Запит не вдався. Оновіть сторінку й спробуйте ще раз.',
+    401: 'Сесія закінчилася. Увійдіть знову.',
+    403: 'У вас немає прав на цю дію.',
+    404: 'Не знайдено. Можливо, це видалили.',
+    409: 'Дані вже змінилися. Оновіть сторінку й спробуйте ще раз.',
+    413: 'Файл завеликий.',
+    419: 'Сторінка застаріла. Оновіть її й спробуйте ще раз.',
+    422: 'Перевірте поля форми.',
+    429: 'Забагато спроб. Зачекайте хвилину й спробуйте ще раз.',
+    500: 'Сталася помилка на сервері. Спробуйте ще раз трохи пізніше.',
+    503: 'Сервіс тимчасово недоступний. Спробуйте за кілька хвилин.',
+};
+
+export const FALLBACK_MESSAGE = 'Щось пішло не так. Спробуйте ще раз.';
+
+function formatSize(kilobytes) {
+    const kb = Number(kilobytes);
+
+    return kb >= 1024 ? `${Math.round(kb / 102.4) / 10} МБ`.replace('.', ',') : `${kb} КБ`;
+}
+
+// Laravel дописує до першої помилки «(and 2 more errors)».
+const MORE_ERRORS = /\s*\(and (\d+) more errors?\)$/;
+
+function moreErrorsSuffix(count) {
+    return ` (і ще ${count})`;
+}
+
+// Лише власні ключі: «constructor» чи «toString» не мають ставати «перекладом».
+function lookup(dictionary, key) {
+    return Object.hasOwn(dictionary, key) ? dictionary[key] : null;
+}
+
+/** Один рядок від бекенду → український текст або null, якщо перекладу немає. */
+export function translateMessage(message) {
+    if (typeof message !== 'string' || message === '') {
+        return null;
+    }
+
+    const more = message.match(MORE_ERRORS);
+    const base = more ? message.slice(0, more.index) : message;
+
+    let translated = lookup(EXACT, base) ?? lookup(CODES, base);
+
+    if (!translated) {
+        for (const [pattern, build] of PATTERNS) {
+            const match = base.match(pattern);
+
+            if (match) {
+                translated = build(...match.slice(1));
+                break;
+            }
+        }
+    }
+
+    if (!translated) {
+        return null;
+    }
+
+    return more ? translated + moreErrorsSuffix(more[1]) : translated;
+}
+
+/**
+ * Повідомлення для людини. Немає перекладу — текст за статусом, а не
+ * англійська фраза: краще загальне «Перевірте поля форми», ніж незрозуміле.
+ */
+export function translateError(message, status) {
+    return translateMessage(message) ?? BY_STATUS[status] ?? FALLBACK_MESSAGE;
+}
+
+/** `{ email: ['The email field is required.'] }` → те саме українською. */
+export function translateFieldErrors(errors) {
+    if (!errors || typeof errors !== 'object') {
+        return {};
+    }
+
+    return Object.fromEntries(
+        Object.entries(errors).map(([field, messages]) => [
+            field,
+            (Array.isArray(messages) ? messages : [messages]).map(
+                (message) => translateMessage(message) ?? BY_STATUS[422],
+            ),
+        ]),
+    );
+}
+
+/**
+ * Помилки `useForm` Inertia (`{ email: 'required' }`) → український текст під
+ * кожним полем: `const errors = translateFormErrors(form.errors)`, далі
+ * `<Input error={errors.email} />`. Невідома помилка — «Перевірте поля форми»,
+ * а не англійська фраза чи сирий код.
+ */
+export function translateFormErrors(errors) {
+    if (!errors || typeof errors !== 'object') {
+        return {};
+    }
+
+    return Object.fromEntries(
+        Object.entries(errors)
+            .filter(([, message]) => typeof message === 'string' && message !== '')
+            .map(([field, message]) => [field, translateMessage(message) ?? BY_STATUS[422]]),
+    );
+}

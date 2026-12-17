@@ -1,0 +1,19 @@
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  border: var(--border-width) dashed var(--soft-border);
+  border-radius: var(--radius-xl);
+  background: var(--soft-bg);
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+}
+
+.empty-state-text {
+  max-width: 440px;
+  color: var(--text);
+}
+
+.empty-state-action {
+  margin-top: var(--space-2);
+}

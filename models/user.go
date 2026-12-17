@@ -6,19 +6,40 @@ import (
 	"time"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
+	"go.laravel.com/model"
 
 	"app/channels"
 )
 
 type User struct {
+	model.Model
+
 	ID              int64      `json:"id"`
 	Name            string     `json:"name"`
 	Email           string     `json:"email"`
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
-	Password        *string    `json:"-"`
-	RememberToken   *string    `json:"-"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	// Немає в тих, хто зареєструвався лише через Google.
+	Password      *string `json:"-"`
+	RememberToken *string `json:"-"`
+	// За замовчуванням true. Заблокувати можна лише оновленням: нуль bool
+	// при створенні означає «взяти значення бази».
+	IsActive           bool                      `json:"is_active" db:",default"`
+	AvatarURL          *string                   `json:"avatar_url"`
+	Locale             string                    `json:"locale" db:",default"`
+	OnboardedAt        *time.Time                `json:"onboarded_at"`
+	EmailNotifications *db.JSON[map[string]bool] `json:"-"`
+	ParentDigestSentAt *time.Time                `json:"-"`
+	CreatedAt          time.Time                 `json:"created_at"`
+	UpdatedAt          time.Time                 `json:"updated_at"`
+
+	Roles               []Role               `json:"roles,omitzero" model:"belongs_to_many,table=user_roles"`
+	SocialAccounts      []SocialAccount      `json:"social_accounts,omitzero" model:"has_many"`
+	TeacherApplications []TeacherApplication `json:"teacher_applications,omitzero" model:"has_many"`
+	TaughtCourses       []Course             `json:"taught_courses,omitzero" model:"has_many,foreign_key=teacher_id"`
+	Problems            []Problem            `json:"problems,omitzero" model:"has_many,foreign_key=owner_id"`
+	Enrollments         []Enrollment         `json:"enrollments,omitzero" model:"has_many"`
+	Courses             []Course             `json:"courses,omitzero" model:"belongs_to_many,table=enrollments"`
 }
 
 var _ auth.Authenticatable = User{}

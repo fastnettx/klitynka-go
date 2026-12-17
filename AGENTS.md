@@ -8,8 +8,8 @@ This is a full-stack Laravel for Go application with an Inertia + React frontend
 - `routes/` — Route definitions (`web.go`, `api.go`, `channels.go`).
 - `handlers/` — Request handler packages organized by resource.
 - `models/` — Database models (and `CurrentUser`).
-- `actions/<domain>/` — One function per business action (the PHP `…Service::run()`), taking `ctx`; added from G1.
-- `policies/` — Authorization abilities (`auth.Ability[models.User]`), two axes: global permission and role in the course; added from G1.
+- `actions/<domain>/` — One function per business action (the PHP `…Service::run()`), taking `ctx`; added from G2.
+- `policies/` — Authorization abilities (`auth.Ability[models.User]`), two axes: global permission and role in the course; added from G3.
 - `channels/` — Custom notification channels (`in_app` writes the `notifications` table).
 - `mails/` — Mailables and the custom `SMTP` transport (Mailpit locally, Brevo in production).
 - `notifications/` — Notifications (`Messages(user)`), sent through mail and `channels.InApp`.
@@ -20,7 +20,7 @@ This is a full-stack Laravel for Go application with an Inertia + React frontend
 - `database/` — Migrations, seeders, and factories.
 - `resources/js/pages/` — Inertia React page components (`.jsx`).
 - `resources/js/components/` — Design-system components copied from the PHP version.
-- `resources/js/layouts/` — Page layouts (`AuthCard`; `AppLayout` from G1).
+- `resources/js/layouts/` — Page layouts (`AuthCard`, `GuestLayout`, `AppLayout`, `AdminLayout`).
 - `resources/css/app.css` — Design tokens (light and dark theme) and resets.
 - `docs/` — Plans: `IMPLEMENTATION_PLAN.md` (checklist G0–G9), `TUTORING_PLAN.md` (product), `GO_MIGRATION_PLAN.md` (why and risks).
 - `tests/feature/` — Feature and direct component tests using `tests.New(t)`.

@@ -5,21 +5,16 @@ import (
 
 	laravel "go.laravel.com"
 
-	"app/database/factories"
-	"app/models"
+	"app/access"
 )
 
+// `laravel db:seed` запускає все по черзі; `laravel db:seed demo` — лише демо.
 var All = []laravel.Seeder{
-	{Name: "database", Run: database, WithoutEvents: true},
+	{Name: "permissions", Run: permissions, WithoutEvents: true},
+	{Name: "demo", Run: demo, WithoutEvents: true},
 }
 
-func database(ctx context.Context) error {
-	// _, err := factories.User.CreateMany(ctx, 10)
-
-	_, err := factories.User.Create(ctx, func(user *models.User) {
-		user.Name = "Test User"
-		user.Email = "test@example.com"
-	})
-
-	return err
+// permissions — ролі й права з access.RolePermissions (PHP PermissionSeeder).
+func permissions(ctx context.Context) error {
+	return access.Seed(ctx)
 }

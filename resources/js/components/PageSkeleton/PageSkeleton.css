@@ -1,0 +1,8 @@
+.page-skeleton {
+  padding: var(--space-6);
+}
+
+.page-skeleton .skeleton-group {
+  display: grid;
+  gap: var(--space-4);
+}

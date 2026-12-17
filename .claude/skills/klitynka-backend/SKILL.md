@@ -40,8 +40,8 @@ routes/web.go          маршрут + middleware (auth.Authenticate{}, лім�
 |---|---|---|
 | Маршрути | `routes/web.go` | групи `auth.RedirectIfAuthenticated{}` / `auth.Authenticate{}` |
 | Обробник | `handlers/<ресурс>/` | `handlers/socialaccounts/socialaccounts.go` |
-| Дія (з G1) | `actions/<домен>/` | `actions/assignments/publish.go` |
-| Політика (з G1) | `policies/` | `policies/assignments.go` |
+| Дія (з G2) | `actions/<домен>/` | `actions/assignments/publish.go` |
+| Політика (з G3) | `policies/` | `policies/assignments.go` |
 | Модель | `models/` | `models/user.go`, `models/social_account.go` |
 | Міграція | `database/migrations/` + рядок у `migrations.go` | `2026_12_17_000001_create_social_accounts_table.go` |
 | Фабрика, сидер | `database/factories/`, `database/seeders/` | `factories.User` |
@@ -142,6 +142,6 @@ PHP-версією, бо фронтенд і словник помилок їх 
 
 1. `gofmt -l .` порожній, `go vet ./...` чистий.
 2. `go test ./...` зелений.
-3. Нові права є і в константах, і в сидері (з G1).
+3. Нові права є і в константах, і в `access.RolePermissions` (сидер `permissions`).
 4. Змінювались сторінки — скіл `klitynka-frontend` і `npm run check`.
 5. Крок відмічено `[x]` у `docs/IMPLEMENTATION_PLAN.md` з коротким результатом.

@@ -1,0 +1,5 @@
+.textarea {
+  min-height: 96px;
+  line-height: 1.5;
+  resize: vertical;
+}

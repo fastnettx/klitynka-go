@@ -7,9 +7,11 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/inertia"
+	"go.laravel.com/model"
 	"go.laravel.com/notification"
 	"go.laravel.com/web"
 
+	"app/access"
 	"app/channels"
 	"app/commands"
 	"app/database/migrations"
@@ -47,6 +49,8 @@ func Options() laravel.Options {
 		Migrations: migrations.All,
 		Schema:     schema.Dumps,
 		Seeders:    seeders.All,
+		// Моделі, які може назвати attachable_type.
+		Morphs: []any{models.Problem{}, models.Answer{}},
 
 		Commands:  commands.All,
 		Schedule:  commands.Schedule,
@@ -71,10 +75,44 @@ func Options() laravel.Options {
 	}
 }
 
+// share — props кожної сторінки. Ролі, права й лічильник дзвіночка читаються
+// на кожен запит: три короткі запити, зате зміна ролі видна одразу.
 func share(r *web.Request) (inertia.Props, error) {
-	return inertia.Props{
-		"name":      config.From(r).App.Name,
-		"status":    r.Session().Get("status"),
-		"auth.user": models.CurrentUser(r),
-	}, nil
+	props := inertia.Props{
+		"name":                 config.From(r).App.Name,
+		"status":               r.Session().Get("status"),
+		"auth.user":            nil,
+		"auth.roles":           []access.Role{},
+		"auth.permissions":     []access.Permission{},
+		"notifications.unread": 0,
+	}
+
+	user := models.CurrentUser(r)
+	if user == nil {
+		return props, nil
+	}
+
+	roles, err := access.RolesOf(r, user.ID)
+	if err != nil {
+		return nil, err
+	}
+	permissions, err := access.PermissionsOf(r, user.ID)
+	if err != nil {
+		return nil, err
+	}
+	unread, err := model.Query[models.Notification]().
+		WhereEq("notifiable_type", "user").
+		WhereEq("notifiable_id", user.ID).
+		WhereNull("read_at").
+		Count(r)
+	if err != nil {
+		return nil, err
+	}
+
+	props["auth.user"] = user
+	props["auth.roles"] = roles
+	props["auth.permissions"] = permissions
+	props["notifications.unread"] = unread
+
+	return props, nil
 }
