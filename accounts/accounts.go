@@ -113,9 +113,8 @@ func (a Account) HomePath() string {
 	return "/dashboard"
 }
 
-// coursesPath — домашній екран адміністратора й викладача-учня. Сторінки курсів
-// ще немає (G3), тож поки — кабінет; G3 поверне сюди "/courses", як у PHP-версії.
-const coursesPath = "/dashboard"
+// coursesPath — домашній екран адміністратора й викладача-учня, як у PHP-версії.
+const coursesPath = "/courses"
 
 // ReapplyAvailableAt — коли можна знову подати заявку після відмови, або nil.
 func ReapplyAvailableAt(application *models.TeacherApplication) *time.Time {

@@ -10,12 +10,20 @@ import (
 
 	"app/accounts"
 	"app/handlers/attachments"
+	"app/handlers/courseinvites"
+	"app/handlers/coursemembers"
+	"app/handlers/courses"
+	"app/handlers/coursestatuses"
+	"app/handlers/coursestudents"
 	"app/handlers/dashboard"
 	"app/handlers/devui"
 	"app/handlers/emailverifications"
 	"app/handlers/googlecallbacks"
 	"app/handlers/googlelogins"
+	"app/handlers/grouparchives"
+	"app/handlers/groupcodes"
 	"app/handlers/home"
+	"app/handlers/joins"
 	"app/handlers/legal"
 	"app/handlers/lessonrequests"
 	"app/handlers/notificationsettings"
@@ -26,7 +34,12 @@ import (
 	"app/handlers/registrations"
 	"app/handlers/sessions"
 	"app/handlers/socialaccounts"
+	"app/handlers/studentgroups"
+	"app/handlers/studentnotes"
+	"app/handlers/studygroups"
 	"app/handlers/teacherapplications"
+	"app/handlers/topicorders"
+	"app/handlers/topics"
 	"app/handlers/verifiedemails"
 	"app/limits"
 )
@@ -101,6 +114,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 				Middleware(limits.Sensitive("google-link"))
 			route.Delete("/me/social-accounts/google", socialaccounts.Destroy).Name("google.unlink")
 			route.Post("/prototype/attachments", attachments.Store).Name("prototype.attachments")
+
+			courseRoutes(route)
 		})
 	})
 
@@ -112,4 +127,41 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	})
+}
+
+// courseRoutes — курси, теми, групи, запрошення, вступ, учні й нотатки (G3).
+func courseRoutes(route *routing.Router) {
+	route.Get("/courses", courses.Index).Name("courses")
+	route.Post("/courses", courses.Store).Name("courses.store")
+	route.Get("/courses/{course}", courses.Show).Name("courses.show")
+	route.Put("/courses/{course}", courses.Update).Name("courses.update")
+	route.Delete("/courses/{course}", courses.Destroy).Name("courses.destroy")
+	route.Put("/courses/{course}/status", coursestatuses.Update).Name("courses.status")
+
+	route.Post("/courses/{course}/members", coursemembers.Store).Name("courses.members.store")
+	route.Put("/courses/{course}/members/{user}", coursemembers.Update).Name("courses.members.update")
+	route.Delete("/courses/{course}/members/{user}", coursemembers.Destroy).Name("courses.members.destroy")
+
+	route.Post("/courses/{course}/topics", topics.Store).Name("topics.store")
+	route.Put("/courses/{course}/topic-order", topicorders.Update).Name("topics.order")
+	route.Put("/topics/{topic}", topics.Update).Name("topics.update")
+	route.Delete("/topics/{topic}", topics.Destroy).Name("topics.destroy")
+
+	route.Post("/courses/{course}/groups", studygroups.Store).Name("groups.store")
+	route.Put("/groups/{group}", studygroups.Update).Name("groups.update")
+	route.Delete("/groups/{group}", studygroups.Destroy).Name("groups.destroy")
+	route.Post("/groups/{group}/code", groupcodes.Store).Name("groups.code")
+	route.Post("/groups/{group}/archive", grouparchives.Store).Name("groups.archive")
+	route.Delete("/groups/{group}/archive", grouparchives.Destroy).Name("groups.restore")
+
+	route.Post("/courses/{course}/invites", courseinvites.Store).Name("invites.store")
+	route.Delete("/invites/{invite}", courseinvites.Destroy).Name("invites.destroy")
+
+	route.Get("/join", joins.Create).Name("join")
+	route.Post("/join", joins.Store).Name("join.store")
+
+	route.Get("/courses/{course}/students/{user}", coursestudents.Show).Name("courses.students.show")
+	route.Put("/courses/{course}/students/{user}/group", studentgroups.Update).Name("courses.students.group")
+	route.Post("/courses/{course}/students/{user}/notes", studentnotes.Store).Name("courses.students.notes.store")
+	route.Delete("/student-notes/{note}", studentnotes.Destroy).Name("student-notes.destroy")
 }

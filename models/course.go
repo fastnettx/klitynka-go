@@ -67,6 +67,11 @@ type Course struct {
 	Invites      []CourseInvite `json:"invites,omitzero" model:"has_many"`
 	Topics       []Topic        `json:"topics,omitzero" model:"has_many"`
 	Assignments  []Assignment   `json:"assignments,omitzero" model:"has_many"`
+
+	// Лічильники для плиток і шапки курсу: учні (role=student), неархівні групи, теми.
+	EnrollmentsCount *int `json:"-" model:"count"`
+	StudyGroupsCount *int `json:"-" model:"count"`
+	TopicsCount      *int `json:"-" model:"count"`
 }
 
 type StudyGroup struct {
@@ -83,6 +88,8 @@ type StudyGroup struct {
 
 	Course      *Course      `json:"course,omitzero" model:"belongs_to"`
 	Enrollments []Enrollment `json:"enrollments,omitzero" model:"has_many"`
+
+	EnrollmentsCount *int `json:"-" model:"count"`
 }
 
 type Enrollment struct {
@@ -133,7 +140,8 @@ type CourseInvite struct {
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt time.Time  `json:"updated_at"`
 
-	Course *Course `json:"course,omitzero" model:"belongs_to"`
+	Course     *Course `json:"course,omitzero" model:"belongs_to"`
+	UsedByUser *User   `json:"used_by_user,omitzero" model:"belongs_to,foreign_key=used_by"`
 }
 
 // StudentNote — нотатка викладача про учня в курсі; учень її не бачить.

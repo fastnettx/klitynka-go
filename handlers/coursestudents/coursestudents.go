@@ -1,0 +1,54 @@
+// Package coursestudents — картка учня курсу.
+package coursestudents
+
+import (
+	"go.laravel.com/inertia"
+	"go.laravel.com/web"
+
+	"app/actions/courses"
+	"app/handlers/courseroute"
+	"app/policies"
+)
+
+// Show — картка учня. Нотатки — лише викладачу курсу, перевід — викладачу й адміністратору.
+// Учень, якого глядач не бачить (чужа група асистента, не учень курсу), — 404.
+func Show(r *web.Request) *web.Response {
+	course, viewer, err := courseroute.CourseFor(r, (*policies.CourseViewer).CanViewStudents)
+	if err != nil {
+		return web.Fail(err)
+	}
+	user, err := courseroute.User(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	student, err := courses.Student(r, course.ID, user.ID, viewer)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	props := inertia.Props{
+		"course":  map[string]any{"id": course.ID, "title": course.Title},
+		"student": student,
+		"can": map[string]bool{
+			"manageStudents": viewer.CanManageStudents(),
+			"manageNotes":    viewer.CanManageNotes(),
+		},
+	}
+	if viewer.CanManageStudents() {
+		groups, err := courses.ActiveGroups(r, course.ID)
+		if err != nil {
+			return web.Fail(err)
+		}
+		props["groups"] = groups
+	}
+	if viewer.CanManageNotes() {
+		notes, err := courses.Notes(r, student.ID, viewer.UserID)
+		if err != nil {
+			return web.Fail(err)
+		}
+		props["notes"] = notes
+	}
+
+	return inertia.Render("Courses/Student", props)
+}

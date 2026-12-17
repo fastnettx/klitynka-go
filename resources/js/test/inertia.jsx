@@ -141,7 +141,15 @@ export function useForm(initial) {
 }
 
 // eslint-disable-next-line no-unused-vars -- властивості Inertia, яких у <a> бути не повинно
-export function Link({ children, href, as: _as, method: _method, preserveScroll: _scroll, ...rest }) {
+export function Link({
+    children,
+    href,
+    as: _as,
+    method: _method,
+    preserveScroll: _scroll,
+    preserveState: _state,
+    ...rest
+}) {
     return (
         <a href={href} {...rest}>
             {children}
