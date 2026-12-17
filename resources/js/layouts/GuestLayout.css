@@ -1,0 +1,139 @@
+.public-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+}
+
+.public-layout > main {
+    flex: 1;
+}
+
+/* Шапка лишається вгорі: на довгій головній кнопка «Записатися» завжди під рукою */
+.public-header-bar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    box-shadow: var(--shadow-1);
+    backdrop-filter: blur(10px);
+}
+
+.public-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    width: min(var(--content-width), calc(100% - 2 * var(--space-4)));
+    min-height: 72px;
+    margin: 0 auto;
+}
+
+.public-header-brand {
+    display: inline-flex;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+}
+
+.public-header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.public-header-user {
+    overflow: hidden;
+    max-width: 40vw;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    /* На телефоні лишаємо «Увійти» й «Записатися»; реєстрація — зі сторінки входу */
+    .public-header-register {
+        display: none;
+    }
+}
+
+@media (max-width: 420px) {
+    .public-header .logo-word {
+        font-size: var(--text-lg);
+    }
+
+    .public-header-actions .button {
+        padding: var(--space-1) var(--space-2);
+    }
+}
+
+/* Підвал */
+
+.public-footer {
+    display: grid;
+    gap: var(--space-5);
+    width: min(var(--content-width), calc(100% - 2 * var(--space-4)));
+    margin: var(--space-6) auto 0;
+    padding: var(--space-7) 0 var(--space-5);
+    border-top: var(--border-width) solid var(--border);
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.public-footer-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-6);
+}
+
+.public-footer-about {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    max-width: 360px;
+}
+
+.public-footer-column {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+}
+
+.public-footer-column h2 {
+    color: var(--text-h);
+    font-size: var(--text-md);
+}
+
+.public-footer-column ul {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.public-footer-column li span {
+    color: var(--text-h);
+}
+
+.public-footer-legal {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+}
+
+.public-footer-copy {
+    padding-top: var(--space-4);
+    border-top: var(--border-width) solid var(--border);
+}
+
+@media (max-width: 720px) {
+    .public-footer-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Флеш `status` з сервера — під шапкою */
+.public-status {
+    width: min(var(--content-width), calc(100% - 2 * var(--space-4)));
+    margin: var(--space-4) auto 0;
+}

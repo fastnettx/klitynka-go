@@ -1,0 +1,65 @@
+.dev-ui {
+    min-height: 100svh;
+    padding: var(--space-7) 0 var(--space-8);
+}
+
+.dev-ui-inner {
+    display: grid;
+    gap: var(--space-7);
+    width: min(var(--content-width), calc(100% - 2 * var(--space-4)));
+    margin: 0 auto;
+}
+
+.dev-ui-section {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.dev-ui-section > h2 {
+    border-bottom: var(--border-width) solid var(--border);
+    font-size: var(--text-xl);
+    margin: 0;
+    padding-bottom: var(--space-2);
+}
+
+.dev-ui-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.dev-ui-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.dev-ui-icons {
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dev-ui-icons li {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    color: var(--muted);
+    font-size: var(--text-xs);
+    padding: var(--space-2);
+}
+
+.dev-ui-count {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.dev-ui-sidebar {
+    max-width: var(--sidebar-width);
+}

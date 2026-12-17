@@ -40,9 +40,9 @@ TypeScript і Tailwind зі стартового набору прибрано �
 | Що | Де |
 |---|---|
 | Сторінка (назва з `inertia.Render`) | `resources/js/pages/<Розділ>/<Назва>.jsx`, `export default` |
-| Макет | `resources/js/layouts/` (`AuthCard`; `AppLayout`, гостьовий і адмінський — з G1) |
+| Макет | `resources/js/layouts/` (`AuthCard`, `GuestLayout`, `AppLayout`, `AdminLayout`) |
 | Компонент | `resources/js/components/<Назва>/<Назва>.jsx` + CSS поруч |
-| Чиста логіка | `resources/js/utils/` + тест поруч (з G1) |
+| Чиста логіка | `resources/js/utils/` + тест поруч |
 | Токени, скидання | `resources/css/app.css` |
 | HTML-оболонка | `resources/views/app.html` (`lang="uk"`) |
 

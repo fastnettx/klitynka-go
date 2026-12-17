@@ -1,0 +1,181 @@
+package models
+
+// Переліки з app/Enums PHP-версії: іменовані рядки, які пишуться в базу як є.
+// Ролі й права — у пакеті access. TaskPriority не переносимо: він лишився від
+// видалених карток-завдань і ніде не вживається.
+
+// Subject — предмет курсу чи задачі.
+type Subject string
+
+const (
+	SubjectMath     Subject = "math"
+	SubjectAlgebra  Subject = "algebra"
+	SubjectGeometry Subject = "geometry"
+)
+
+// Label — назва предмета для інтерфейсу й листів.
+func (s Subject) Label() string {
+	switch s {
+	case SubjectAlgebra:
+		return "Алгебра"
+	case SubjectGeometry:
+		return "Геометрія"
+	default:
+		return "Математика"
+	}
+}
+
+type CourseStatus string
+
+const (
+	CourseActive   CourseStatus = "active"
+	CourseArchived CourseStatus = "archived"
+)
+
+// EnrollmentRole — роль людини в конкретному курсі. Глобальна роль (access)
+// каже, ким людина є на платформі; ця — що вона може в цьому курсі.
+type EnrollmentRole string
+
+const (
+	EnrollmentTeacher   EnrollmentRole = "teacher"
+	EnrollmentAssistant EnrollmentRole = "assistant"
+	EnrollmentStudent   EnrollmentRole = "student"
+)
+
+// GroupColor — назва з палітри, а не довільний hex: фронтенд дає кожній назві
+// колір у світлій і темній темах.
+type GroupColor string
+
+const (
+	GroupBlue   GroupColor = "blue"
+	GroupGreen  GroupColor = "green"
+	GroupAmber  GroupColor = "amber"
+	GroupRed    GroupColor = "red"
+	GroupPurple GroupColor = "purple"
+	GroupTeal   GroupColor = "teal"
+	GroupPink   GroupColor = "pink"
+	GroupSlate  GroupColor = "slate"
+)
+
+// GroupColors — палітра по порядку, як `GroupColor::cases()`.
+var GroupColors = []GroupColor{GroupBlue, GroupGreen, GroupAmber, GroupRed, GroupPurple, GroupTeal, GroupPink, GroupSlate}
+
+// AnswerType — як учень відповідає на задачу; від нього залежить формат answer_spec.
+type AnswerType string
+
+const (
+	AnswerNumber      AnswerType = "number"
+	AnswerExpression  AnswerType = "expression"
+	AnswerChoice      AnswerType = "choice"
+	AnswerMultiChoice AnswerType = "multi_choice"
+	AnswerText        AnswerType = "text"
+	AnswerFile        AnswerType = "file"
+)
+
+// IsAutoChecked — текст і файл завжди перевіряє людина.
+func (t AnswerType) IsAutoChecked() bool {
+	return t != AnswerText && t != AnswerFile
+}
+
+// AnswerResult — що вирішила автоперевірка.
+type AnswerResult string
+
+const (
+	AnswerCorrect     AnswerResult = "correct"
+	AnswerIncorrect   AnswerResult = "incorrect"
+	AnswerNeedsReview AnswerResult = "needs_review"
+)
+
+// AssignmentKind — домашнє, контрольна чи робота на уроці.
+type AssignmentKind string
+
+const (
+	AssignmentHomework  AssignmentKind = "homework"
+	AssignmentTest      AssignmentKind = "test"
+	AssignmentClasswork AssignmentKind = "classwork"
+)
+
+// AssignmentStatus — чернетку бачить лише персонал курсу; публікація видає
+// завдання учням; закрите більше не приймає здач.
+type AssignmentStatus string
+
+const (
+	AssignmentDraft     AssignmentStatus = "draft"
+	AssignmentPublished AssignmentStatus = "published"
+	AssignmentClosed    AssignmentStatus = "closed"
+)
+
+// AssignmentTargetType — кому видано завдання.
+type AssignmentTargetType string
+
+const (
+	TargetCourse  AssignmentTargetType = "course"
+	TargetGroup   AssignmentTargetType = "group"
+	TargetStudent AssignmentTargetType = "student"
+)
+
+// ShowAnswersAfter — коли учень бачить правильні відповіді.
+type ShowAnswersAfter string
+
+const (
+	ShowAnswersNever      ShowAnswersAfter = "never"
+	ShowAnswersAfterDue   ShowAnswersAfter = "after_due"
+	ShowAnswersAfterGrade ShowAnswersAfter = "after_grade"
+)
+
+// SubmissionStatus — стан здачі. «Пропущено» не зберігається: його обчислюють
+// із дедлайну.
+type SubmissionStatus string
+
+const (
+	SubmissionAssigned   SubmissionStatus = "assigned"
+	SubmissionInProgress SubmissionStatus = "in_progress"
+	SubmissionSubmitted  SubmissionStatus = "submitted"
+	SubmissionGraded     SubmissionStatus = "graded"
+	SubmissionReturned   SubmissionStatus = "returned"
+)
+
+type TeacherApplicationStatus string
+
+const (
+	ApplicationPending   TeacherApplicationStatus = "pending"
+	ApplicationApproved  TeacherApplicationStatus = "approved"
+	ApplicationRejected  TeacherApplicationStatus = "rejected"
+	ApplicationCancelled TeacherApplicationStatus = "cancelled"
+)
+
+type LessonRequestStatus string
+
+const (
+	LessonRequestNew       LessonRequestStatus = "new"
+	LessonRequestContacted LessonRequestStatus = "contacted"
+	LessonRequestClosed    LessonRequestStatus = "closed"
+)
+
+// NotificationEvent — подія, про яку сповіщаємо. У дзвіночок приходить кожна,
+// крім щотижневого листа батькам; лист — якщо користувач його не вимкнув.
+type NotificationEvent string
+
+const (
+	EventAssignmentIssued   NotificationEvent = "assignment_issued"
+	EventDeadlineSoon       NotificationEvent = "deadline_soon"
+	EventSubmissionReturned NotificationEvent = "submission_returned"
+	EventSubmissionGraded   NotificationEvent = "submission_graded"
+	EventCommentAdded       NotificationEvent = "comment_added"
+	EventParentLinked       NotificationEvent = "parent_linked"
+	EventWeeklyDigest       NotificationEvent = "weekly_digest"
+)
+
+// GoogleAuthError — код невдалого входу через Google; фронтенд перекладає його.
+type GoogleAuthError string
+
+const (
+	GoogleNotConfigured   GoogleAuthError = "google_not_configured"
+	GoogleDenied          GoogleAuthError = "google_denied"
+	GoogleState           GoogleAuthError = "google_state"
+	GoogleFailed          GoogleAuthError = "google_failed"
+	GoogleEmailUnverified GoogleAuthError = "google_email_unverified"
+	GoogleTaken           GoogleAuthError = "google_taken"
+	GoogleAlreadyLinked   GoogleAuthError = "google_already_linked"
+	AccountInactive       GoogleAuthError = "account_inactive"
+)

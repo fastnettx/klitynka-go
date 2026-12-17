@@ -1,0 +1,73 @@
+.checkbox {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* Справжній чекбокс лишається в документі (клавіатура, скрінрідер, форма),
+   але малюється клітинкою з галочкою — як у логотипі. */
+.checkbox-input {
+  position: absolute;
+  opacity: 0;
+  width: var(--tap);
+  height: var(--tap);
+  margin: 0;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  color: var(--text-h);
+  cursor: pointer;
+  font-weight: var(--weight-medium);
+}
+
+.checkbox-box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  transition:
+    background-color var(--duration),
+    border-color var(--duration);
+}
+
+.checkbox-box::after {
+  content: '';
+  width: 10px;
+  height: 6px;
+  border-bottom: 2.5px solid var(--on-accent);
+  border-left: 2.5px solid var(--on-accent);
+  opacity: 0;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.checkbox-input:checked + .checkbox-label .checkbox-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.checkbox-input:checked + .checkbox-label .checkbox-box::after {
+  opacity: 1;
+}
+
+.checkbox-input:focus-visible + .checkbox-label .checkbox-box {
+  box-shadow: var(--focus-ring);
+}
+
+.checkbox-input:disabled + .checkbox-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.checkbox-hint {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  padding-left: calc(22px + var(--space-3));
+}

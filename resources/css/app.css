@@ -148,8 +148,10 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Темна тема — за налаштуванням системи. `data-theme` на <html> перемикає
+   тему вручну (вітрина /dev/ui). Два блоки нижче мають збігатися. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --bg: #11141b;
     --surface: #191d27;
     --surface-2: #212634;
@@ -211,6 +213,74 @@
     --shadow-3: 0 18px 50px rgba(0, 0, 0, 0.5);
     --card-border: var(--border);
   }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #11141b;
+  --surface: #191d27;
+  --surface-2: #212634;
+  --input-bg: #141823;
+  --text: #bac2cf;
+  --text-h: #f3f5f8;
+  --muted: #949eae;
+  --border: #2f3646;
+  --border-strong: #687189;
+  --grid-line: rgba(126, 162, 255, 0.07);
+  --overlay: rgba(0, 0, 0, 0.62);
+
+  --accent: #8eacff;
+  --accent-hover: #b0c6ff;
+  --accent-bg: #1f2a4a;
+  --on-accent: #0c1430;
+  --pen: #ff7b7b;
+  --pen-bg: #3a1d22;
+
+  --soft-bg: #1a2135;
+  --soft-bg-deep: #151b2c;
+  --soft-border: rgba(142, 172, 255, 0.22);
+  --soft-glass: rgba(255, 255, 255, 0.04);
+  --soft-glass-border: rgba(142, 172, 255, 0.16);
+  --soft-grid-line: rgba(142, 172, 255, 0.06);
+
+  --danger: #f2967a;
+  --danger-bg: #3a221b;
+  --success: #6fd39a;
+  --success-bg: #17301f;
+  --warning: #f0b45e;
+  --warning-bg: #33280f;
+
+  --subject-math: #9aa8ff;
+  --subject-algebra: #5fd0c3;
+  --subject-geometry: #f2a85e;
+
+  --group-blue: #86b0ff;
+  --group-green: #6fd39a;
+  --group-amber: #f0b45e;
+  --group-red: #ff8d84;
+  --group-purple: #c3a2ff;
+  --group-teal: #5fd0c3;
+  --group-pink: #f59ac8;
+  --group-slate: #a3acba;
+
+  --status-assigned: #a3acba;
+  --status-in-progress: #86b0ff;
+  --status-submitted: #c3a2ff;
+  --status-returned: #f0b45e;
+  --status-graded: #6fd39a;
+
+  --level-medium: #f0b45e;
+  --level-sufficient: #86b0ff;
+  --level-high: #6fd39a;
+
+  --shadow-1: 0 0 14px rgba(0, 0, 0, 0.28);
+  --shadow-2: 0 4px 24px rgba(0, 0, 0, 0.36);
+  --shadow-3: 0 18px 50px rgba(0, 0, 0, 0.5);
+  --card-border: var(--border);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 *,

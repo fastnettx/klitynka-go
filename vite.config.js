@@ -34,6 +34,13 @@ export default defineConfig(({ isSsrBuild }) => ({
         inertia(),
         react(),
     ]),
+    test: {
+        // За замовчуванням — node: чиста логіка з utils DOM не потребує.
+        // Тести компонентів самі вмикають jsdom першим рядком `// @vitest-environment jsdom`.
+        environment: 'node',
+        include: ['resources/js/**/*.test.{js,jsx}'],
+        setupFiles: ['resources/js/test/setup.js'],
+    },
     ssr: isSsrBuild ? { noExternal: true } : undefined,
     server: {
         host: 'localhost',

@@ -1,0 +1,42 @@
+.progress {
+  --progress-color: var(--accent);
+
+  display: grid;
+  gap: var(--space-1);
+}
+
+.progress--success {
+  --progress-color: var(--success);
+}
+
+.progress--warning {
+  --progress-color: var(--warning);
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.progress-value {
+  color: var(--text-h);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-bold);
+}
+
+.progress-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--progress-color);
+  transition: width 300ms ease;
+}

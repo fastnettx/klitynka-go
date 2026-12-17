@@ -1,14 +1,13 @@
-import { router, usePage } from '@inertiajs/react';
-import { Button } from '@/components/Button/Button';
-import { AuthCard } from '@/layouts/AuthCard';
+import { usePage } from '@inertiajs/react';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
+import { AppLayout } from '@/layouts/AppLayout';
 
 export default function Dashboard() {
     const { auth } = usePage().props;
 
     return (
-        <AuthCard title={`Вітаємо, ${auth.user.name}`}>
-            <p className="prototype__muted">Ви увійшли як {auth.user.email}.</p>
-            <Button onClick={() => router.post('/logout')}>Вийти</Button>
-        </AuthCard>
+        <AppLayout title="Мій кабінет">
+            <PageHeader description={`Ви увійшли як ${auth.user.email}.`} title={`Вітаємо, ${auth.user.name}`} />
+        </AppLayout>
     );
 }
