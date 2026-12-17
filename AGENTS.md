@@ -1,4 +1,4 @@
-# Laravel for Go Application
+# «Клітинка» — Laravel for Go Application
 
 This is a full-stack Laravel for Go application with an Inertia + React frontend in plain JavaScript (`.jsx`, no TypeScript) styled with CSS tokens (no Tailwind) — the design system is carried over from the PHP version of «Клітинка».
 
@@ -8,6 +8,11 @@ This is a full-stack Laravel for Go application with an Inertia + React frontend
 - `routes/` — Route definitions (`web.go`, `api.go`, `channels.go`).
 - `handlers/` — Request handler packages organized by resource.
 - `models/` — Database models (and `CurrentUser`).
+- `actions/<domain>/` — One function per business action (the PHP `…Service::run()`), taking `ctx`; added from G1.
+- `policies/` — Authorization abilities (`auth.Ability[models.User]`), two axes: global permission and role in the course; added from G1.
+- `channels/` — Custom notification channels (`in_app` writes the `notifications` table).
+- `mails/` — Mailables and the custom `SMTP` transport (Mailpit locally, Brevo in production).
+- `notifications/` — Notifications (`Messages(user)`), sent through mail and `channels.InApp`.
 - `services/` — Application services built in `services.New` and accessed via `services.From(ctx)`.
 - `commands/` — Console commands and scheduled tasks.
 - `jobs/` — Queued jobs.
@@ -15,6 +20,9 @@ This is a full-stack Laravel for Go application with an Inertia + React frontend
 - `database/` — Migrations, seeders, and factories.
 - `resources/js/pages/` — Inertia React page components (`.jsx`).
 - `resources/js/components/` — Design-system components copied from the PHP version.
+- `resources/js/layouts/` — Page layouts (`AuthCard`; `AppLayout` from G1).
+- `resources/css/app.css` — Design tokens (light and dark theme) and resets.
+- `docs/` — Plans: `IMPLEMENTATION_PLAN.md` (checklist G0–G9), `TUTORING_PLAN.md` (product), `GO_MIGRATION_PLAN.md` (why and risks).
 - `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
 
 ## Commands
@@ -36,7 +44,13 @@ This is a full-stack Laravel for Go application with an Inertia + React frontend
 
 ## Skills
 
-Load the relevant skill under `.agents/skills/` when working on these areas:
+Project skills under `.claude/skills/` — load them first; they take precedence over the framework skills:
+
+- `klitynka-backend` — Our Go conventions: handler → input struct → action → model → page props, policies, transactions and locks, tests.
+- `klitynka-frontend` — Our React conventions: JSX without TypeScript, CSS tokens without Tailwind, Inertia forms, Ukrainian copy, 375px.
+- `klitynka-verify` — Manual browser verification of a plan section and how to report it.
+
+Framework skills under `.agents/skills/` (also linked from `.claude/skills/`):
 
 - `writing-laravel-go-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Go style.
 - `database-and-models` — Models, queries, relationships, forward-only migrations, schema builder, and factories.
