@@ -2,7 +2,6 @@
 package googlelogins
 
 import (
-	"go.laravel.com/auth/social"
 	"go.laravel.com/web"
 
 	"app/handlers/googlecallbacks"
@@ -10,5 +9,6 @@ import (
 
 func Create(r *web.Request) *web.Response {
 	googlecallbacks.ForgetLink(r)
-	return social.Redirect(r, social.Google)
+
+	return googlecallbacks.Redirect(r, "login")
 }

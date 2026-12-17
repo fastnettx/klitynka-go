@@ -11,6 +11,9 @@ import (
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
+	"go.laravel.com/model"
+
+	"app/models"
 )
 
 // Role — назва глобальної ролі.
@@ -239,4 +242,17 @@ func Sync(ctx context.Context, userID int64, roles []Role) error {
 
 		return nil
 	})
+}
+
+// ActiveUsersWith — активні користувачі, що мають право через свої ролі: кому писати про
+// нову заявку викладача чи на заняття.
+func ActiveUsersWith(ctx context.Context, permission Permission) ([]models.User, error) {
+	return model.Query[models.User]().
+		WhereEq("is_active", true).
+		WhereRaw(`exists (select 1 from user_roles ur
+			join role_permissions rp on rp.role_id = ur.role_id
+			join permissions p on p.id = rp.permission_id
+			where ur.user_id = users.id and p.name = ?)`, string(permission)).
+		OrderBy("id").
+		Get(ctx)
 }

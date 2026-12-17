@@ -1,0 +1,4 @@
+{{/* Спільна обгортка листів «Клітинки»: підвал і текст під кнопкою, як у PHP-версії. */}}
+{{template "mail::layout" .}}
+{{define "footer"}}{{template "mail::footer" (render "copyright" .)}}{{end}}
+{{define "copyright"}}© {{date "2006" now}} {{config.App.Name}}. Усі права захищено.{{end}}

@@ -1,13 +1,18 @@
 import { usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { useToast } from '@/components/Toast/toastContext';
+import { FALLBACK_MESSAGE, translateMessage } from '@/i18n/errors.uk';
 
 // Флеш живе одну відповідь, але макет монтується заново на кожній сторінці
 // (і двічі в StrictMode). Показаний обʼєкт запамʼятовуємо, щоб не дублювати.
 const shown = new WeakSet();
 
-/** Флеш `toast` і `error` з `inertia.Flash` → повідомлення внизу екрана. */
-export function useFlashToasts() {
+/**
+ * Флеш `toast` (уже українською) і `error` (англійською з сервера — перекладаємо)
+ * → повідомлення внизу екрана. Гостьові сторінки показують `error` у формі
+ * (`Alert` на екрані входу), тож `GuestLayout` вимикає його тут: `{ errors: false }`.
+ */
+export function useFlashToasts({ errors = true } = {}) {
     const { flash } = usePage();
     const toast = useToast();
 
@@ -22,8 +27,9 @@ export function useFlashToasts() {
             toast.success(flash.toast);
         }
 
-        if (flash.error) {
-            toast.error(flash.error);
+        if (errors && flash.error) {
+            // Англійський текст на екрані — помилка, тож без перекладу — загальний текст.
+            toast.error(translateMessage(flash.error) ?? FALLBACK_MESSAGE);
         }
-    }, [flash, toast]);
+    }, [errors, flash, toast]);
 }

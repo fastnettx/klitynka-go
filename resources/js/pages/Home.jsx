@@ -1,97 +1,217 @@
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { Alert } from '@/components/Alert/Alert';
+import { useEffect } from 'react';
 import { Button } from '@/components/Button/Button';
 import { Card } from '@/components/Card/Card';
-import { Field } from '@/components/Field/Field';
-import { Input } from '@/components/Input/Input';
-import { Logo } from '@/components/Logo/Logo';
+import { GradeBadge } from '@/components/GradeBadge/GradeBadge';
+import { Icon } from '@/components/Icon/Icon';
+import { LessonRequestForm } from '@/components/LessonRequestForm/LessonRequestForm';
+import { StatusPill } from '@/components/StatusPill/StatusPill';
+import { FAQ, GOALS, LESSON_REQUEST_ANCHOR, OFFER, REVIEWS, ROLES, STEPS, TEACHER } from '@/constants/landingContent';
+import { GuestLayout } from '@/layouts/GuestLayout';
+import './Home.css';
 
-// Сторінка прототипу G0: перевіряє, що Inertia працює на JSX без TypeScript і Tailwind,
-// дизайн-система PHP-версії переноситься без змін, а помилки валідації з Go
-// зʼявляються біля поля.
-export default function Home({ attachments, frameworkVersion }) {
-    const { auth, status } = usePage().props;
-    const form = useForm({ name: '' });
-    const upload = useForm({ photo: null });
+/**
+ * Лендінг для гостя: що пропонуємо, як це працює, хто викладає, питання й
+ * заявка на пробне заняття. Тексти — у `constants/landingContent.js`.
+ * Хто увійшов, сюди не потрапляє: сервер веде його на домашній екран.
+ */
+export default function Home() {
+    // Кнопка «Записатися» в шапці веде на `/#lesson-request` — докручуємо до форми,
+    // і на повторному кліку теж (адреса та сама, тож слухаємо подію `hashchange`).
+    useEffect(() => {
+        const scrollToHash = () => {
+            const { hash } = window.location;
 
-    function submit(event) {
-        event.preventDefault();
-        form.post('/prototype/greet');
-    }
+            if (hash) {
+                document.getElementById(hash.slice(1))?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+            }
+        };
 
-    function submitPhoto(event) {
-        event.preventDefault();
-        upload.post('/prototype/attachments', {
-            forceFormData: true,
-            onSuccess: () => upload.reset(),
-        });
-    }
+        scrollToHash();
+        window.addEventListener('hashchange', scrollToHash);
+
+        return () => window.removeEventListener('hashchange', scrollToHash);
+    }, []);
 
     return (
-        <>
-            <Head title="Прототип" />
-            <main className="prototype">
-                <Card padding="lg">
-                    <Logo />
-                    <h1>Клітинка на Laravel Go</h1>
-                    <p className="prototype__muted">Прототип G0 · Laravel Go {frameworkVersion}</p>
+        <GuestLayout title="Клітинка — репетитор з математики онлайн">
+            <main className="home-page">
+                <section className="hero-section">
+                    <div className="hero-inner">
+                        <div className="hero-text">
+                            <p className="hero-eyebrow">Репетитор з математики онлайн</p>
+                            <h1>Математика, алгебра й геометрія — зрозуміло, з планом і без стресу</h1>
+                            <p className="hero-copy">
+                                Заняття для 5–11 класів і підготовка до НМТ. Завдання, перевірка й оцінки — у
+                                «Клітинці», а батьки бачать прогрес дитини.
+                            </p>
 
-                    {status && <Alert tone="success">{status}</Alert>}
+                            <div className="hero-actions">
+                                <Button href={`#${LESSON_REQUEST_ANCHOR}`} size="lg" variant="primary">
+                                    Записатися на пробне заняття
+                                </Button>
+                                <Button size="lg" to="/login">
+                                    Увійти
+                                </Button>
+                            </div>
+                        </div>
 
-                    <form className="prototype__form" noValidate onSubmit={submit}>
-                        <Input
-                            error={form.errors.name}
-                            hint="Від 2 до 40 символів"
-                            label="Ваше імʼя"
-                            onChange={(event) => form.setData('name', event.target.value)}
-                            value={form.data.name}
-                        />
-                        <Button loading={form.processing} loadingText="Надсилаємо…" type="submit" variant="primary">
-                            Привітатися
-                        </Button>
-                    </form>
+                        <Card aria-hidden="true" className="hero-sample" padding="lg">
+                            <p className="eyebrow">Алгебра · 9 клас</p>
+                            <strong className="hero-sample-title">Квадратні рівняння, №4</strong>
+                            <p className="hero-sample-task">x² − 5x + 6 = 0</p>
+                            <p className="hero-sample-answer">
+                                x₁ = 2, x₂ = 3 <span className="hero-sample-pen">✓ Чудово, і перевірку зроблено!</span>
+                            </p>
+                            <div className="hero-sample-footer">
+                                <StatusPill status="graded" />
+                                <GradeBadge grade={11} maxScore={12} percent={92} score={11} />
+                            </div>
+                        </Card>
+                    </div>
 
-                    {auth.user && (
-                        <form className="prototype__form" noValidate onSubmit={submitPhoto}>
-                            <Field error={upload.errors.photo} hint="PNG, JPG або WebP до 5 МБ" label="Фото розвʼязку">
-                                {(fieldProps) => (
-                                    <input
-                                        {...fieldProps}
-                                        accept="image/png,image/jpeg,image/webp"
-                                        onChange={(event) => upload.setData('photo', event.target.files[0] ?? null)}
-                                        type="file"
-                                    />
-                                )}
-                            </Field>
-                            <Button loading={upload.processing} loadingText="Завантажуємо…" type="submit">
-                                Завантажити
-                            </Button>
-                        </form>
-                    )}
+                    <ul aria-label="Що вивчаємо" className="hero-offer">
+                        {OFFER.map((item) => (
+                            <li key={item.id}>
+                                <strong>{item.title}</strong>
+                                <span>{item.grades}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
 
-                    {attachments.length > 0 && (
-                        <ul className="prototype__files">
-                            {attachments.map((file) => (
-                                <li key={file.name}>
-                                    <a href={file.url} rel="noreferrer" target="_blank">
-                                        <img alt="" src={file.url} />
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
+                <section aria-labelledby="goals-title" className="home-section">
+                    <h2 id="goals-title">Оберіть свою ціль</h2>
+                    <div className="goal-grid">
+                        {GOALS.map((goal) => (
+                            <Card as="article" className="goal-card" key={goal.title} padding="lg">
+                                <h3>{goal.title}</h3>
+                                <p>{goal.text}</p>
+                                <ul aria-label="Теми" className="chip-list">
+                                    {goal.tags.map((tag) => (
+                                        <li key={tag}>{tag}</li>
+                                    ))}
+                                </ul>
+                            </Card>
+                        ))}
+                    </div>
+                </section>
 
-                    <p className="prototype__muted">
-                        {auth.user ? (
-                            <Link href="/dashboard">Мій кабінет</Link>
-                        ) : (
-                            <>
-                                <Link href="/login">Увійти</Link> · <Link href="/register">Зареєструватися</Link>
-                            </>
-                        )}
-                    </p>
-                </Card>
+                <section aria-labelledby="offer-title" className="home-section home-section--tinted">
+                    <h2 id="offer-title">Що вивчаємо</h2>
+                    <div className="offer-grid">
+                        {OFFER.map((item) => (
+                            <Card as="article" key={item.id} padding="lg">
+                                <p className="eyebrow">{item.grades}</p>
+                                <h3>{item.title}</h3>
+                                <p>{item.text}</p>
+                            </Card>
+                        ))}
+                    </div>
+                </section>
+
+                <section aria-labelledby="steps-title" className="home-section">
+                    <h2 id="steps-title">Як почати</h2>
+                    <ol className="step-list">
+                        {STEPS.map((step, index) => (
+                            <li key={step.title}>
+                                <Card className="step-card" padding="lg">
+                                    <span aria-hidden="true" className="step-number">
+                                        {index + 1}
+                                    </span>
+                                    <strong>{step.title}</strong>
+                                    <span>{step.text}</span>
+                                </Card>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+
+                <section aria-labelledby="teacher-title" className="home-section home-section--tinted">
+                    <h2 id="teacher-title">Про викладача</h2>
+                    <Card as="article" className="teacher-card" padding="lg">
+                        <div aria-hidden="true" className="teacher-photo">
+                            <Icon name="users" size={48} />
+                        </div>
+                        <div className="teacher-text">
+                            <h3>{TEACHER.name}</h3>
+                            <p className="teacher-role">{TEACHER.role}</p>
+                            <ul className="teacher-facts">
+                                {TEACHER.facts.map((fact) => (
+                                    <li key={fact}>
+                                        <Icon name="check" size={18} />
+                                        {fact}
+                                    </li>
+                                ))}
+                            </ul>
+                            <p>{TEACHER.text}</p>
+                        </div>
+                    </Card>
+                </section>
+
+                <section aria-labelledby="roles-title" className="home-section">
+                    <h2 id="roles-title">Кожному — своє</h2>
+                    <div className="feature-grid">
+                        {ROLES.map((role) => (
+                            <Card as="article" key={role.title} padding="lg">
+                                <h3>{role.title}</h3>
+                                <ul className="feature-points">
+                                    {role.points.map((point) => (
+                                        <li key={point}>{point}</li>
+                                    ))}
+                                </ul>
+                                {role.note && <p className="feature-note">{role.note}</p>}
+                            </Card>
+                        ))}
+                    </div>
+                </section>
+
+                <section aria-labelledby="reviews-title" className="home-section home-section--tinted">
+                    <h2 id="reviews-title">Відгуки</h2>
+                    <div className="review-grid">
+                        {REVIEWS.map((review, index) => (
+                            <Card as="figure" className="review-card" key={index} padding="lg">
+                                <blockquote>{review.text}</blockquote>
+                                <figcaption>{review.author}</figcaption>
+                            </Card>
+                        ))}
+                    </div>
+                </section>
+
+                <section aria-labelledby="faq-title" className="home-section">
+                    <h2 id="faq-title">Питання й відповіді</h2>
+                    <div className="faq-list">
+                        {FAQ.map((item) => (
+                            <details className="faq-item" key={item.question}>
+                                <summary>
+                                    {item.question}
+                                    <Icon className="faq-chevron" name="arrowDown" size={18} />
+                                </summary>
+                                <p>{item.answer}</p>
+                            </details>
+                        ))}
+                    </div>
+                </section>
+
+                <section aria-labelledby="request-title" className="request-section" id={LESSON_REQUEST_ANCHOR}>
+                    <div className="request-intro">
+                        <h2 id="request-title">Запишіться на пробне заняття</h2>
+                        <p>Залиште контакт — звʼяжемося, познайомимось і разом складемо план занять.</p>
+                    </div>
+                    <Card className="request-card" padding="lg">
+                        <LessonRequestForm />
+                    </Card>
+                </section>
+
+                <section className="home-cta">
+                    <div>
+                        <h2>Ви викладач?</h2>
+                        <p>Ведіть курси, групи й журнал у «Клітинці». Зареєструйтеся й заповніть коротку анкету.</p>
+                    </div>
+                    <Button size="lg" to="/register" variant="primary">
+                        Зареєструватися
+                    </Button>
+                </section>
             </main>
-        </>
+        </GuestLayout>
     );
 }

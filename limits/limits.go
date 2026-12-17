@@ -1,0 +1,73 @@
+// Package limits — обмеження частоти з тими самими числами, що в PHP-версії
+// (AppServiceProvider::configureRateLimiting). Лічильник у кожного маршруту свій:
+// шість невдалих входів не блокують реєстрацію чи відновлення пароля.
+package limits
+
+import (
+	"errors"
+	"strings"
+
+	"go.laravel.com/middleware"
+	"go.laravel.com/rate"
+	"go.laravel.com/str"
+	"go.laravel.com/web"
+)
+
+// TooMany — текст відмови, який фронтенд перекладає («Забагато спроб…»).
+const TooMany = "Too Many Attempts."
+
+// Auth — форми гостя (реєстрація, вхід, листи): 30 на хвилину з однієї адреси IP.
+// Разом із ним обробник рахує 5 на хвилину для пошти — Email.
+func Auth(route string) middleware.Throttle {
+	return middleware.ThrottlePerMinute(30).WithBucket("auth:" + route)
+}
+
+// Browser — переходи браузера (посилання з листа, Google): 30 на хвилину з IP.
+func Browser(route string) middleware.Throttle {
+	return middleware.ThrottlePerMinute(30).WithBucket("auth-browser:" + route)
+}
+
+// Sensitive — чутливі дії користувача (пароль, заявка, Google): 6 на хвилину.
+func Sensitive(route string) middleware.Throttle {
+	return middleware.ThrottlePerMinute(6).WithBucket("user-sensitive:" + route)
+}
+
+// Email рахує спробу для пошти на маршруті: 5 на хвилину. Відмова — помилка під полем
+// email, щоб форма показала її, а не сторінку 429.
+func Email(r *web.Request, route, email string) error {
+	return Attempt(r, route+"|email:"+strings.ToLower(str.ASCII(strings.TrimSpace(email))), "email")
+}
+
+// Attempt рахує спробу під ключем: 5 на хвилину; відмова — помилка під полем.
+func Attempt(r *web.Request, key, field string) error {
+	_, err := rate.Attempt(r, key, rate.PerMinute(5))
+
+	return asField(err, field, TooMany)
+}
+
+// Ліміти заявок з лендінгу: 3 на хвилину й 30 на добу з однієї IP.
+const (
+	lessonRequestsPerMinute = 3
+	lessonRequestsPerDay    = 30
+)
+
+// LessonRequest рахує заявку з лендінгу. Обидва ліміти — одна спроба: вона йде в обидва
+// лічильники або в жоден, тож відмова хвилинного не витрачає денний (як у PHP-версії).
+// Денний ліміт має свій текст.
+func LessonRequest(r *web.Request) error {
+	_, err := rate.Attempt(r, "lesson-requests:"+r.IP(),
+		rate.PerMinute(lessonRequestsPerMinute), rate.PerDay(lessonRequestsPerDay))
+	if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok && tooMany.Limit == lessonRequestsPerDay {
+		return tooMany.On("form", "Too many requests today.")
+	}
+
+	return asField(err, "form", TooMany)
+}
+
+func asField(err error, field, message string) error {
+	if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
+		return tooMany.On(field, message)
+	}
+
+	return err
+}

@@ -1,0 +1,477 @@
+/*
+ * Головна в дусі розділу 14: мʼякий світло-синій перший екран із тонкою
+ * обводкою й заокругленим низом, секції по центру, тоновані смуги, картки без рамок.
+ */
+.home-page {
+    --home-gutter: max(var(--space-4), calc((100% - var(--content-width)) / 2));
+
+    display: grid;
+    gap: var(--space-8);
+    padding-bottom: var(--space-8);
+}
+
+.home-page h2 {
+    color: var(--text-h);
+    font-size: var(--text-3xl);
+    font-weight: var(--weight-black);
+    text-align: center;
+}
+
+/* Перший екран */
+
+.hero-section {
+    display: grid;
+    gap: var(--space-7);
+    padding: var(--space-8) var(--home-gutter) var(--space-7);
+    border-bottom: var(--border-width) solid var(--soft-border);
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    background:
+        linear-gradient(var(--soft-grid-line) 1px, transparent 1px) 0 0 / var(--grid-cell) var(--grid-cell),
+        linear-gradient(90deg, var(--soft-grid-line) 1px, transparent 1px) 0 0 / var(--grid-cell) var(--grid-cell),
+        linear-gradient(160deg, var(--soft-bg), var(--soft-bg-deep));
+}
+
+.hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-7);
+}
+
+.hero-text {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+}
+
+.hero-eyebrow {
+    padding: var(--space-1) var(--space-3);
+    border: var(--border-width) solid var(--soft-glass-border);
+    border-radius: var(--radius-full);
+    background: var(--soft-glass);
+    color: var(--accent);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+}
+
+.hero-text h1 {
+    color: var(--text-h);
+    font-size: var(--text-hero);
+    line-height: 1.08;
+}
+
+.hero-copy {
+    max-width: 600px;
+    color: var(--text);
+    font-size: var(--text-lg);
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+}
+
+.hero-sample {
+    display: grid;
+    gap: var(--space-2);
+    box-shadow: var(--shadow-2);
+    transform: rotate(1.5deg);
+}
+
+.hero-sample-title {
+    color: var(--text-h);
+    font-size: var(--text-lg);
+}
+
+.hero-sample-task,
+.hero-sample-answer {
+    color: var(--text-h);
+    font-size: var(--text-xl);
+    font-variant-numeric: tabular-nums;
+}
+
+.hero-sample-answer {
+    display: grid;
+    gap: var(--space-1);
+    color: var(--accent);
+}
+
+.hero-sample-pen {
+    color: var(--pen);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+}
+
+.hero-sample-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+}
+
+/* Смуга предметів — напівпрозора біла смуга на мʼякому синьому */
+.hero-offer {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--soft-glass-border);
+    border-radius: var(--radius-lg);
+    background: var(--soft-glass);
+    list-style: none;
+}
+
+.hero-offer li {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    text-align: center;
+}
+
+.hero-offer strong {
+    color: var(--text-h);
+}
+
+.hero-offer span {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+/* Секції */
+
+.home-section {
+    display: grid;
+    gap: var(--space-6);
+    padding-inline: var(--home-gutter);
+}
+
+.home-section--tinted {
+    padding-block: var(--space-8);
+    background: var(--accent-bg);
+}
+
+.home-section h3 {
+    color: var(--text-h);
+    font-size: var(--text-xl);
+}
+
+.goal-grid,
+.feature-grid,
+.review-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+}
+
+.offer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5);
+}
+
+.goal-card,
+.offer-grid > .card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+}
+
+.chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chip-list li {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+}
+
+/* Кроки */
+
+.step-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step-card {
+    display: grid;
+    gap: var(--space-2);
+    height: 100%;
+}
+
+.step-card strong {
+    color: var(--text-h);
+    font-size: var(--text-lg);
+}
+
+.step-number {
+    display: inline-grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    margin-bottom: var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: var(--weight-black);
+}
+
+/* Про викладача */
+
+.teacher-card {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-7);
+}
+
+.teacher-photo {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    background: var(--accent-bg);
+    color: var(--accent);
+}
+
+.teacher-text {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.teacher-role {
+    color: var(--muted);
+}
+
+.teacher-facts {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.teacher-facts li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--text-h);
+}
+
+.teacher-facts svg {
+    flex: none;
+    margin-top: 3px;
+    color: var(--success);
+}
+
+/* Кожному своє */
+
+.feature-points {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    padding-left: var(--space-5);
+}
+
+.feature-note {
+    margin-top: var(--space-3);
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+/* Відгуки */
+
+.review-card {
+    display: grid;
+    align-content: space-between;
+    gap: var(--space-4);
+    margin: 0;
+}
+
+.review-card blockquote {
+    margin: 0;
+    color: var(--text-h);
+    font-size: var(--text-lg);
+}
+
+.review-card figcaption {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+}
+
+/* Питання */
+
+.faq-list {
+    display: grid;
+    gap: var(--space-3);
+    width: min(800px, 100%);
+    margin: 0 auto;
+}
+
+.faq-item {
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+    border: var(--border-width) solid var(--card-border);
+}
+
+.faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--tap);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-lg);
+    color: var(--text-h);
+    font-weight: var(--weight-bold);
+    cursor: pointer;
+    list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-item summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.faq-chevron {
+    flex: none;
+    color: var(--accent);
+    transition: transform var(--duration);
+}
+
+.faq-item[open] .faq-chevron {
+    transform: rotate(180deg);
+}
+
+.faq-item p {
+    padding: 0 var(--space-5) var(--space-4);
+}
+
+/* Заявка */
+
+.request-section {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: var(--space-7);
+    margin-inline: var(--home-gutter);
+    padding: var(--space-7);
+    border: var(--border-width) solid var(--soft-border);
+    border-radius: var(--radius-xl);
+    background: linear-gradient(160deg, var(--soft-bg), var(--soft-bg-deep));
+    scroll-margin-top: calc(72px + var(--space-4));
+}
+
+.request-intro {
+    display: grid;
+    gap: var(--space-3);
+    color: var(--text);
+}
+
+.request-section .request-intro h2 {
+    text-align: left;
+}
+
+/* Для викладача */
+
+.home-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-inline: var(--home-gutter);
+    padding: var(--space-6) var(--space-7);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+}
+
+.home-cta > div {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.home-page .home-cta h2 {
+    font-size: var(--text-2xl);
+    text-align: left;
+}
+
+@media (max-width: 960px) {
+    .offer-grid,
+    .hero-offer {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .request-section {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 880px) {
+    .hero-inner,
+    .step-list,
+    .goal-grid,
+    .feature-grid,
+    .review-grid,
+    .teacher-card {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-text h1 {
+        font-size: var(--text-3xl);
+    }
+
+    .hero-sample {
+        transform: none;
+    }
+
+    .teacher-photo {
+        width: 140px;
+    }
+}
+
+@media (max-width: 560px) {
+    .home-page h2 {
+        font-size: var(--text-2xl);
+    }
+
+    .hero-section {
+        padding-top: var(--space-6);
+    }
+
+    .offer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .request-section {
+        padding: var(--space-5) var(--space-4);
+    }
+
+    .home-cta {
+        padding: var(--space-5);
+    }
+}

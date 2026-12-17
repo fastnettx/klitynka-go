@@ -1,0 +1,49 @@
+/* Форма заявки на пробне заняття (лендінг). */
+.lesson-request-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lesson-request-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.lesson-request-actions {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.lesson-request-consent {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+/* Поле-пастка для ботів: поза екраном, а не display:none — його легше впізнати. */
+.lesson-request-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.lesson-request-done {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.lesson-request-done strong {
+  color: var(--text-h);
+  font-size: var(--text-xl);
+}
+
+@media (max-width: 560px) {
+  .lesson-request-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,64 @@
+.profile-page {
+    display: grid;
+    gap: var(--space-5);
+    max-width: 640px;
+}
+
+.profile-identity {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.profile-identity > div {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.profile-identity strong {
+    color: var(--text-h);
+    font-size: var(--text-lg);
+}
+
+.profile-identity span {
+    overflow-wrap: anywhere;
+}
+
+.profile-roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.profile-section {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.profile-section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.profile-section-text {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.profile-checkboxes {
+    display: grid;
+    gap: var(--space-3);
+    border: 0;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+}
+
+.profile-legal {
+    justify-content: center;
+    padding-top: var(--space-2);
+}

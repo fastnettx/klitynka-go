@@ -1,0 +1,51 @@
+.legal-page {
+    display: grid;
+    place-items: start center;
+    padding: var(--space-6) var(--space-4) var(--space-8);
+}
+
+.legal-card {
+    display: grid;
+    gap: var(--space-4);
+    width: min(760px, 100%);
+}
+
+.legal-card h1 {
+    font-size: var(--text-2xl);
+}
+
+.legal-text {
+    display: grid;
+    gap: var(--space-3);
+    line-height: 1.6;
+}
+
+.legal-text h2 {
+    margin-top: var(--space-3);
+    font-size: var(--text-lg);
+}
+
+.legal-text ul {
+    display: grid;
+    gap: var(--space-1);
+    padding-left: var(--space-5);
+}
+
+.legal-text blockquote {
+    padding: var(--space-3) var(--space-4);
+    border-left: 3px solid var(--status-returned);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+}
+
+.legal-text p,
+.legal-text li {
+    overflow-wrap: anywhere;
+}
+
+.legal-other {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: var(--text-sm);
+}

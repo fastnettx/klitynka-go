@@ -2,46 +2,22 @@ package feature_test
 
 import (
 	"bytes"
+	"fmt"
 	"image"
 	"image/png"
-	"net/url"
 	"strings"
 	"testing"
 
-	laravel "go.laravel.com"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/storage"
 	"go.laravel.com/webtest"
 
-	"app/database/factories"
+	"app/access"
 	"app/tests"
 )
 
 func newPrototypeClient(t *testing.T) *laraveltest.Client {
 	return tests.New(t, laraveltest.FakeDisk("media", "media_public"))
-}
-
-func TestHomePageRendersWithFrameworkVersion(t *testing.T) {
-	client := newPrototypeClient(t)
-
-	client.Get("/").AssertOK().AssertInertia("Home").AssertProp("frameworkVersion", laravel.Version)
-}
-
-func TestGreetingRejectsTooShortName(t *testing.T) {
-	client := tests.New(t)
-
-	client.Post("/prototype/greet", url.Values{"name": {"я"}}).AssertInvalid("name")
-}
-
-func TestGreetingReturnsBusinessRuleErrorOnField(t *testing.T) {
-	client := tests.New(t)
-
-	client.Post("/prototype/greet", url.Values{"name": {"адмін"}}).AssertInvalid("name")
-}
-
-func TestGreetingFlashesStatus(t *testing.T) {
-	client := tests.New(t)
-
-	client.Post("/prototype/greet", url.Values{"name": {"Оля"}}).AssertSessionHas("status", "Вітаємо, Оля!")
 }
 
 func pngBytes(t *testing.T) []byte {
@@ -55,18 +31,28 @@ func pngBytes(t *testing.T) []byte {
 
 func TestPhotoIsStoredOnMediaDiskAndListedWithSignedLink(t *testing.T) {
 	client := newPrototypeClient(t)
-	logIn(t, client, client.Create(factories.User))
+	user := userWithRole(t, client, access.Student)
+	logIn(t, client, user)
 
 	client.Upload("/prototype/attachments", nil, webtest.File{Field: "photo", Name: "розвʼязок.png", Content: pngBytes(t)}).
 		AssertSessionHas("status", "Файл завантажено.")
 
 	client.Upload("/prototype/attachments", nil, webtest.File{Field: "photo", Name: "другий.png", Content: pngBytes(t)})
-	client.Get("/").AssertOK().AssertPropCount("attachments", 2)
+	if n := countFiles(t, client, fmt.Sprintf("prototype/%d", user.ID)); n != 2 {
+		t.Fatalf("files on media disk: %d", n)
+	}
+}
 
-	// Інший користувач чужих файлів не бачить.
-	other := newPrototypeClient(t)
-	logIn(t, other, other.Create(factories.User))
-	other.Get("/").AssertOK().AssertPropCount("attachments", 0)
+func countFiles(t *testing.T, client *laraveltest.Client, dir string) int {
+	t.Helper()
+	n := 0
+	for _, err := range storage.Use("media").Files(client.Context(), dir) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		n++
+	}
+	return n
 }
 
 func TestGuestCannotUpload(t *testing.T) {
@@ -74,12 +60,11 @@ func TestGuestCannotUpload(t *testing.T) {
 
 	client.Upload("/prototype/attachments", nil, webtest.File{Field: "photo", Name: "photo.png", Content: pngBytes(t)}).
 		AssertRedirect("/login")
-	client.Get("/").AssertOK().AssertPropCount("attachments", 0)
 }
 
 func TestUploadRejectsNonImage(t *testing.T) {
 	client := newPrototypeClient(t)
-	logIn(t, client, client.Create(factories.User))
+	logIn(t, client, userWithRole(t, client, access.Student))
 
 	client.Upload("/prototype/attachments", nil, webtest.File{Field: "photo", Name: "photo.png", Content: []byte(strings.Repeat("not an image ", 10))}).
 		AssertInvalid("photo")
