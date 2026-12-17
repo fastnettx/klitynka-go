@@ -1,0 +1,39 @@
+.alert {
+  --alert-color: var(--info);
+  --alert-bg: var(--info-bg);
+
+  display: flex;
+  gap: var(--space-3);
+  border: var(--border-width) solid color-mix(in srgb, var(--alert-color) 35%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--alert-bg);
+  color: var(--text-h);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  padding: var(--space-3);
+}
+
+.alert--success {
+  --alert-color: var(--success);
+  --alert-bg: var(--success-bg);
+}
+
+.alert--error {
+  --alert-color: var(--danger);
+  --alert-bg: var(--danger-bg);
+}
+
+.alert-icon {
+  flex: none;
+  color: var(--alert-color);
+}
+
+.alert-body {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.alert-action {
+  justify-self: start;
+}

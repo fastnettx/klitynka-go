@@ -1,0 +1,80 @@
+.field {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.field-label {
+  color: var(--text-h);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.field-hint {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.field-error {
+  display: flex;
+  gap: var(--space-1);
+  color: var(--danger);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.4;
+}
+
+.field-error::before {
+  content: '!';
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--danger);
+  color: var(--surface);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-black);
+  margin-top: 1px;
+}
+
+/* Спільний вигляд текстових контролів: Input, PasswordInput, Select, Textarea. */
+.control {
+  width: 100%;
+  min-height: var(--tap);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--input-bg);
+  color: var(--text-h);
+  font-size: var(--text-md);
+  padding: var(--space-2) var(--space-3);
+  transition:
+    border-color var(--duration),
+    box-shadow var(--duration);
+}
+
+.control::placeholder {
+  color: var(--muted);
+}
+
+.control:focus,
+.control:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+.control:disabled {
+  background: var(--surface-2);
+  cursor: not-allowed;
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.control[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px var(--danger-bg);
+}
