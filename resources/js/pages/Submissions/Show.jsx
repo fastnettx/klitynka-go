@@ -1,0 +1,145 @@
+import { router, usePage } from '@inertiajs/react';
+import { useEffect, useRef, useState } from 'react';
+import { AppLayout } from '@/layouts/AppLayout';
+import { visit } from '@/utils/inertiaVisit';
+import { deleteAnswerPhoto, saveAnswer, uploadAnswerPhoto } from './partials/answerRequests';
+import { BACK_TO_CABINET } from './partials/answerState';
+import { ResultView } from './partials/ResultView';
+import { SolveView } from './partials/SolveView';
+import { useAutosave } from './partials/useAutosave';
+import './Submissions.css';
+
+/** Вибір варіанта зберігається одразу; набір тексту — після паузи. */
+const IMMEDIATE_TYPES = ['choice', 'multi_choice'];
+
+/**
+ * Посилання на фото й малюнки підписані на 15 хвилин. Здачу перечитуємо
+ * раніше — і коли учень повертається на вкладку після довгої перерви.
+ */
+export const LINKS_REFRESH_MS = 10 * 60 * 1000;
+
+function byProblem(problems, pick) {
+    return Object.fromEntries(problems.map((problem) => [problem.problem_id, pick(problem)]));
+}
+
+/**
+ * Робоче місце над здачею. Відповіді й фото беруться зі здачі один раз, а
+ * далі живуть тут і зберігаються автоматично (JSON-запити, не візити Inertia).
+ * Перечитана здача приносить лише свіжі посилання на фото — набране не губиться.
+ */
+function Workspace({ submission }) {
+    const [values, setValues] = useState(() => byProblem(submission.problems, (problem) => problem.answer.value));
+    const [photos, setPhotos] = useState(() => byProblem(submission.problems, (problem) => problem.answer.photos));
+    const [uploading, setUploading] = useState(0);
+    const autosave = useAutosave((problemId, value, options) => saveAnswer(submission.id, problemId, value, options));
+
+    const changeAnswer = (problem, value) => {
+        setValues((current) => ({ ...current, [problem.problem_id]: value }));
+        autosave.change(problem.problem_id, value, IMMEDIATE_TYPES.includes(problem.answer_type) ? 0 : undefined);
+    };
+
+    const uploadPhoto = async (problem, file) => {
+        setUploading((count) => count + 1);
+
+        try {
+            const photo = await uploadAnswerPhoto(submission.id, problem.problem_id, file);
+            setPhotos((current) => ({
+                ...current,
+                [problem.problem_id]: [...(current[problem.problem_id] ?? []), photo],
+            }));
+        } finally {
+            setUploading((count) => count - 1);
+        }
+    };
+
+    // Фото живуть у стані, а свіжі посилання приходять з перечитаною здачею.
+    const freshUrls = new Map(
+        submission.problems.flatMap((problem) => problem.answer.photos.map((photo) => [photo.id, photo.url])),
+    );
+    const photosWithFreshUrls = Object.fromEntries(
+        Object.entries(photos).map(([problemId, list]) => [
+            problemId,
+            list.map((photo) => (freshUrls.has(photo.id) ? { ...photo, url: freshUrls.get(photo.id) } : photo)),
+        ]),
+    );
+
+    const deletePhoto = async (problem, photo) => {
+        await deleteAnswerPhoto(submission.id, problem.problem_id, photo.id);
+        setPhotos((current) => ({
+            ...current,
+            [problem.problem_id]: (current[problem.problem_id] ?? []).filter((item) => item.id !== photo.id),
+        }));
+    };
+
+    // Сервер оцінює, ставить повідомлення й повертає ту саму сторінку вже зі зданою роботою.
+    const submit = () => visit('post', `/submissions/${submission.id}/submit`);
+
+    return (
+        <SolveView
+            autosave={autosave}
+            onChangeAnswer={changeAnswer}
+            onDeletePhoto={deletePhoto}
+            onSubmit={submit}
+            onUploadPhoto={uploadPhoto}
+            photos={photosWithFreshUrls}
+            submission={submission}
+            uploading={uploading > 0}
+            values={values}
+        />
+    );
+}
+
+/** Перечитує здачу кожні 10 хвилин і коли вкладка знову видима після довгої перерви. */
+function useLinksRefresh() {
+    const lastLoad = useRef(0);
+
+    useEffect(() => {
+        lastLoad.current = Date.now();
+
+        const refresh = () => {
+            lastLoad.current = Date.now();
+            router.reload({ only: ['submission'] });
+        };
+        const refreshIfStale = () => {
+            if (document.visibilityState === 'visible' && Date.now() - lastLoad.current >= LINKS_REFRESH_MS) {
+                refresh();
+            }
+        };
+        const timer = setInterval(refresh, LINKS_REFRESH_MS);
+        document.addEventListener('visibilitychange', refreshIfStale);
+
+        return () => {
+            clearInterval(timer);
+            document.removeEventListener('visibilitychange', refreshIfStale);
+        };
+    }, []);
+}
+
+/**
+ * Здача учня (`/submissions/{id}`). Свою відкриту роботу учень розвʼязує;
+ * здану, пропущену чи роботу дитини (батьки) — лише читає.
+ */
+export default function Show({ submission }) {
+    const { auth } = usePage().props;
+    const roles = auth?.roles ?? [];
+
+    useLinksRefresh();
+
+    // Чужу здачу відкривають лише привʼязані батьки — тільки для читання.
+    const forParent = submission.is_own === false;
+    const isParentOnly = roles.includes('parent') && !roles.includes('student');
+
+    return (
+        <AppLayout title={submission.assignment.title}>
+            {forParent || !submission.accepts_work ? (
+                <ResultView
+                    back={forParent || isParentOnly ? BACK_TO_CABINET : undefined}
+                    forParent={forParent}
+                    submission={submission}
+                />
+            ) : (
+                <Workspace key={submission.id} submission={submission} />
+            )}
+        </AppLayout>
+    );
+}

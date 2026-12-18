@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/access"
+	"app/actions/assignments"
 	"app/actions/courses"
 	"app/handlers/courseroute"
 	"app/models"
@@ -149,7 +150,17 @@ func Show(r *web.Request) *web.Response {
 			"viewStudents":   viewer.CanViewStudents(),
 			"manageStudents": viewer.CanManageStudents(),
 			"manageInvites":  viewer.CanManageInvites(),
+			// Завдання курсу — лише персоналу; обмежений асистент бачить досяжні йому.
+			"manageAssignments": viewer.CanManageAssignments(),
 		},
+		"assignments": []assignments.Summary{},
+	}
+	if viewer.CanManageAssignments() {
+		list, err := assignments.ListForCourse(r, course.ID, viewer)
+		if err != nil {
+			return web.Fail(err)
+		}
+		props["assignments"] = list
 	}
 
 	switch tab {

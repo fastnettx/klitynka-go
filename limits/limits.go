@@ -83,3 +83,15 @@ func asField(err error, field, message string) error {
 
 	return err
 }
+
+// Answers — автозбереження відповідей: 120 на хвилину на користувача, один лічильник
+// на всі здачі й задачі. З запасом на швидкий набір, але без потоку запитів.
+func Answers() middleware.Throttle {
+	return middleware.ThrottlePerMinute(120).WithBucket("answers")
+}
+
+// AnswerPhotos — фото розвʼязку важкі: 20 на хвилину на користувача; зайвий
+// десяток за хвилину вже підозрілий.
+func AnswerPhotos() middleware.Throttle {
+	return middleware.ThrottlePerMinute(20).WithBucket("answer-photos")
+}

@@ -8,6 +8,9 @@
  * `respondWith(({ method, url, data }) => ({ errors }) | ({ flash }))` — як «сервер»
  * відповість на наступні візити: з `errors` спрацює `onError`, інакше `onSuccess`.
  * `visits` — усі надіслані візити з уже перетвореними (`transform`) даними.
+ * Відповідь може містити `props` — вони зливаються в props сторінки (так
+ * приходить частковий `router.reload({ only })`). `router.replace({ url })`
+ * лише міняє `url` сторінки.
  */
 import { useCallback, useRef, useState } from 'react';
 import { vi } from 'vite-plus/test';
@@ -41,9 +44,13 @@ export function resetInertia() {
 }
 
 function send(method, url, data, options = {}) {
-    visits.push({ method, url, data });
+    visits.push({ method, url, data, only: options.only });
     options.onStart?.();
-    const response = responder({ method, url, data }) ?? {};
+    const response = responder({ method, url, data, only: options.only }) ?? {};
+
+    if (response.props) {
+        page = { ...page, props: { ...page.props, ...response.props } };
+    }
 
     if (response.errors && Object.keys(response.errors).length > 0) {
         page = { ...page, props: { ...page.props, errors: response.errors } };
@@ -66,6 +73,10 @@ export const router = {
     post: vi.fn((url, data, options) => send('post', url, data, options)),
     put: vi.fn((url, data, options) => send('put', url, data, options)),
     delete: vi.fn((url, options) => send('delete', url, {}, options)),
+    reload: vi.fn((options = {}) => send('reload', page.url, options.data ?? {}, options)),
+    replace: vi.fn((params = {}) => {
+        page = { ...page, url: params.url ?? page.url };
+    }),
 };
 
 export function useForm(initial) {

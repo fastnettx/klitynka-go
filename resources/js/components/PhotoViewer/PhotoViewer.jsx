@@ -9,8 +9,12 @@ const ZOOM = { min: 1, max: 4, step: 0.5 }
 /**
  * Фото розвʼязку мініатюрами; клік відкриває фото на весь екран, де його
  * можна збільшити й повернути — учні часто знімають зошит боком.
+ *
+ * `thumbLabel(index)` — підпис мініатюри (за замовчуванням «Відкрити фото N»).
+ * `onDelete(photo)` з `deleteLabel(index)` — кнопка видалення на мініатюрі;
+ * `deletingId` — фото, яке зараз видаляється (його кнопка неактивна).
  */
-export function PhotoViewer({ label, photos }) {
+export function PhotoViewer({ deleteLabel, deletingId = null, label, onDelete, photos, thumbLabel }) {
   const [openIndex, setOpenIndex] = useState(null)
   const [zoom, setZoom] = useState(1)
   const [rotation, setRotation] = useState(0)
@@ -31,10 +35,10 @@ export function PhotoViewer({ label, photos }) {
     <>
       <ul aria-label={label} className="photo-viewer-list">
         {photos.map((item, index) => (
-          <li key={item.id}>
+          <li className={onDelete ? 'photo-viewer-item has-action' : 'photo-viewer-item'} key={item.id}>
             {item.url ? (
               <button
-                aria-label={`Відкрити фото ${index + 1}`}
+                aria-label={thumbLabel ? thumbLabel(index) : `Відкрити фото ${index + 1}`}
                 className="photo-viewer-thumb"
                 onClick={() => open(index)}
                 type="button"
@@ -43,6 +47,16 @@ export function PhotoViewer({ label, photos }) {
               </button>
             ) : (
               <span className="photo-viewer-missing">Фото {index + 1} зараз недоступне</span>
+            )}
+            {onDelete && (
+              <IconButton
+                className="photo-viewer-delete"
+                disabled={deletingId === item.id}
+                icon="trash"
+                label={deleteLabel ? deleteLabel(index) : `Видалити фото ${index + 1}`}
+                onClick={() => onDelete(item)}
+                size="sm"
+              />
             )}
           </li>
         ))}

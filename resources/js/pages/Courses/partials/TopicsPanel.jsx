@@ -6,16 +6,33 @@ import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { IconButton } from '@/components/IconButton/IconButton';
 import { Input } from '@/components/Input/Input';
 import { useToast } from '@/components/Toast/toastContext';
+import { AssignmentList } from './AssignmentList';
 import { FALLBACK_MESSAGE, translateFormErrors } from '@/i18n/errors.uk';
 import { firstError, useFocusFallback, visit } from './helpers';
 
 const EMPTY_TITLE = 'Введіть назву теми.';
+const NO_TOPIC = 'none';
+
+function groupByTopic(assignments) {
+    const groups = new Map();
+
+    for (const assignment of assignments ?? []) {
+        const key = assignment.topic_id ?? NO_TOPIC;
+
+        groups.set(key, [...(groups.get(key) ?? []), assignment]);
+    }
+
+    return groups;
+}
 
 /**
  * Теми курсу по порядку. Хто керує темами, той додає, перейменовує, міняє
- * порядок і видаляє; решта бачить лише список. Завдання під темами — G5.
+ * порядок і видаляє; решта бачить лише список.
+ *
+ * Персонал бачить під кожною темою її завдання (`assignments`; null — завдань
+ * не показуємо) і створює нові — з теми одразу з цією темою.
  */
-export function TopicsPanel({ canManage, courseId, topics }) {
+export function TopicsPanel({ assignments = null, canManage, courseId, topics }) {
     const toast = useToast();
     // Оптимістичний порядок (id тем), поки сервер не прислав новий список.
     const [order, setOrder] = useState(null);
@@ -42,6 +59,9 @@ export function TopicsPanel({ canManage, courseId, topics }) {
     }
 
     const byId = new Map(topics.map((topic) => [topic.id, topic]));
+    const byTopic = groupByTopic(assignments);
+    const withoutTopic = byTopic.get(NO_TOPIC) ?? [];
+    const newAssignmentPath = `/courses/${courseId}/assignments/new`;
     const list = order ? order.map((id) => byId.get(id)).filter(Boolean) : topics;
 
     useEffect(() => {
@@ -121,6 +141,14 @@ export function TopicsPanel({ canManage, courseId, topics }) {
                 Теми курсу
             </h2>
 
+            {assignments && (
+                <div className="overview-actions">
+                    <Button icon="plus" to={newAssignmentPath} variant="primary">
+                        Нове завдання
+                    </Button>
+                </div>
+            )}
+
             {list.length === 0 ? (
                 <EmptyState title="Тем поки немає">
                     {canManage
@@ -196,6 +224,13 @@ export function TopicsPanel({ canManage, courseId, topics }) {
                                             label={`Опустити тему «${topic.title}» нижче`}
                                             onClick={() => move(index, 1)}
                                         />
+                                        {assignments && (
+                                            <IconButton
+                                                icon="plus"
+                                                label={`Нове завдання в темі «${topic.title}»`}
+                                                onClick={() => router.visit(`${newAssignmentPath}?topic=${topic.id}`)}
+                                            />
+                                        )}
                                         <IconButton
                                             data-rename={topic.id}
                                             icon="pencil"
@@ -212,10 +247,27 @@ export function TopicsPanel({ canManage, courseId, topics }) {
                                         />
                                     </span>
                                 )}
+
+                                {byTopic.has(topic.id) && (
+                                    <AssignmentList
+                                        assignments={byTopic.get(topic.id)}
+                                        className="topic-assignments"
+                                        courseId={courseId}
+                                    />
+                                )}
                             </li>
                         );
                     })}
                 </ol>
+            )}
+
+            {withoutTopic.length > 0 && (
+                <section aria-labelledby="no-topic-heading" className="no-topic">
+                    <h3 className="no-topic-heading" id="no-topic-heading">
+                        Без теми
+                    </h3>
+                    <AssignmentList assignments={withoutTopic} courseId={courseId} />
+                </section>
             )}
 
             {canManage && <NewTopicForm courseId={courseId} />}

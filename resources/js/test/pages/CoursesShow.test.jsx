@@ -583,4 +583,75 @@ describe('Сторінка курсу', () => {
 
         await waitFor(() => expect(visits[2]).toMatchObject({ method: 'delete', url: '/courses/7' }));
     });
+
+    it('викладач бачить завдання під темами з лічильником здач', () => {
+        renderShow({
+            can: { ...TEACHER_CAN, manageAssignments: true },
+            assignments: [
+                {
+                    id: 11,
+                    topic_id: 1,
+                    title: 'Рівняння, ДЗ 1',
+                    kind: 'homework',
+                    status: 'published',
+                    due_at: null,
+                    problems_count: 4,
+                    submissions_count: 12,
+                    submitted_count: 3,
+                },
+                {
+                    id: 12,
+                    topic_id: 2,
+                    title: 'Системи, чернетка',
+                    kind: 'test',
+                    status: 'draft',
+                    due_at: null,
+                    problems_count: 2,
+                    submissions_count: 0,
+                    submitted_count: 0,
+                },
+                {
+                    id: 13,
+                    topic_id: null,
+                    title: 'Повторення',
+                    kind: 'classwork',
+                    status: 'closed',
+                    due_at: null,
+                    problems_count: 1,
+                    submissions_count: 5,
+                    submitted_count: 5,
+                },
+            ],
+        });
+
+        const published = screen.getByRole('link', { name: 'Рівняння, ДЗ 1' });
+
+        expect(published.getAttribute('href')).toBe('/courses/7/assignments/11');
+        expect(within(published.closest('li')).getByText('здали 3/12')).toBeTruthy();
+        expect(
+            within(screen.getByRole('link', { name: 'Системи, чернетка' }).closest('li')).getByText('2 задачі'),
+        ).toBeTruthy();
+        expect(within(screen.getByRole('region', { name: 'Без теми' })).getByText('Повторення')).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'Нове завдання' }).getAttribute('href')).toBe(
+            '/courses/7/assignments/new',
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Нове завдання в темі «Системи рівнянь»' }));
+        expect(router.visit).toHaveBeenCalledWith('/courses/7/assignments/new?topic=2');
+    });
+
+    it('без права на завдання — ні списку, ні «Нове завдання»', () => {
+        renderShow({ assignments: [] });
+
+        expect(screen.queryByRole('link', { name: 'Нове завдання' })).toBeNull();
+        expect(screen.queryByRole('button', { name: /Нове завдання в темі/ })).toBeNull();
+    });
+
+    it('у групі — «Нове завдання для групи»', () => {
+        renderShow({ can: { ...TEACHER_CAN, manageAssignments: true }, tab: 'groups', groups: [group()] });
+
+        expect(screen.getByRole('link', { name: 'Нове завдання для групи' }).getAttribute('href')).toBe(
+            '/courses/7/assignments/new?group=3',
+        );
+    });
 });

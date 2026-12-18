@@ -8,6 +8,7 @@ import (
 	"math/big"
 	"os"
 	"slices"
+	"time"
 
 	"go.laravel.com/config"
 	"go.laravel.com/date"
@@ -16,7 +17,9 @@ import (
 	"go.laravel.com/model"
 
 	"app/access"
+	"app/actions/assignments"
 	"app/models"
+	"app/policies"
 )
 
 // Демо-дані для ручних перевірок — ті самі акаунти, що в PHP DemoSeeder і README.
@@ -24,8 +27,7 @@ import (
 // поштою, курс створюється один раз, а вже наявне (групи, задачі) не чіпається —
 // його могли змінити під час перевірки. Усе в одній транзакції.
 //
-// Чого ще немає: демо-завдань (зʼявляться з видачею завдань у G5) і курсу-журналу
-// з учнями journal1…6 та історією оцінок (з журналом у G6).
+// Чого ще немає: курсу-журналу з учнями journal1…6 та історією оцінок (з журналом у G6).
 const demoPassword = "password"
 
 const (
@@ -148,7 +150,11 @@ func demo(ctx context.Context) error {
 			return err
 		}
 
-		return seedDemoProblems(ctx, teacher)
+		if err := seedDemoProblems(ctx, teacher); err != nil {
+			return err
+		}
+
+		return seedDemoAssignments(ctx, course, teacher)
 	})
 }
 
@@ -266,6 +272,87 @@ func seedDemoProblems(ctx context.Context, teacher models.User) error {
 			DefaultPoints: p.Points,
 			Tags:          db.NewJSON([]string{"демо"}),
 		}); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// Демо-завдання на весь курс — видані, тож кожен демо-учень одразу має що розвʼязати.
+var demoAssignments = []struct {
+	Title            string
+	Problems         []string
+	DueInDays        int
+	AllowLate        bool
+	ShowAnswersAfter models.ShowAnswersAfter
+}{
+	{"Демо: дроби й корені", []string{"Сума дробів", "Периметр прямокутника", "Корені рівняння"}, 7, false, models.ShowAnswersAfterGrade},
+	{"Демо: система рівнянь", []string{"Система рівнянь"}, 3, true, models.ShowAnswersAfterDue},
+}
+
+// seedDemoAssignments створює й публікує демо-завдання тими самими діями, що й
+// редактор. Пропускає завдання, яке вже є в курсі, і те, для якого в банку викладача
+// немає якоїсь активної задачі (її могли перейменувати чи заархівувати).
+func seedDemoAssignments(ctx context.Context, course models.Course, teacher models.User) error {
+	viewer, err := policies.LoadCourseViewer(ctx, course.ID, teacher.ID)
+	if err != nil {
+		return err
+	}
+	var topicID *int64
+	topic, err := model.Query[models.Topic]().WhereEq("course_id", course.ID).OrderBy("position").OrderBy("id").First(ctx)
+	if err == nil {
+		topicID = &topic.ID
+	} else if !db.IsNotFound(err) {
+		return err
+	}
+
+	for _, a := range demoAssignments {
+		exists, err := model.Query[models.Assignment]().WhereEq("course_id", course.ID).WhereEq("title", a.Title).Exists(ctx)
+		if err != nil {
+			return err
+		}
+		if exists {
+			continue
+		}
+
+		items := []assignments.Item{}
+		for _, title := range a.Problems {
+			problem, err := model.Query[models.Problem]().
+				WhereEq("owner_id", teacher.ID).
+				WhereEq("title", title).
+				WhereNull("archived_at").
+				First(ctx)
+			if db.IsNotFound(err) {
+				break
+			}
+			if err != nil {
+				return err
+			}
+			items = append(items, assignments.Item{ProblemID: problem.ID, Points: problem.DefaultPoints})
+		}
+		if len(items) != len(a.Problems) {
+			continue
+		}
+
+		now := date.Now(ctx).UTC()
+		due := time.Date(now.Year(), now.Month(), now.Day()+a.DueInDays, 18, 0, 0, 0, time.UTC)
+		assignment, err := assignments.Create(ctx, &course, viewer, assignments.Fields{
+			Title:            a.Title,
+			Instructions:     new("Демонстраційне завдання для ручної перевірки."),
+			TopicID:          topicID,
+			Kind:             models.AssignmentHomework,
+			DueAt:            &due,
+			AllowLate:        a.AllowLate,
+			AttemptsLimit:    2,
+			ShowAnswersAfter: a.ShowAnswersAfter,
+			Items:            items,
+			Targets:          assignments.Targets{Course: true, GroupIDs: []int64{}, StudentIDs: []int64{}},
+		})
+		if err != nil {
+			return err
+		}
+		if err := assignments.Publish(ctx, &assignment, viewer); err != nil {
 			return err
 		}
 	}

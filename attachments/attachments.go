@@ -28,6 +28,9 @@ const (
 	LinkTTL    = 15 * time.Minute
 	// MaxKilobytes — 5 МБ, як у PHP (`max:5120`).
 	MaxKilobytes = 5120
+	// PhotoMaxKilobytes — фото розвʼязку до 10 МБ (StoreAnswerPhotoRequest::MAX_SIZE_KB):
+	// знімок телефона більший за рисунок задачі.
+	PhotoMaxKilobytes = 10240
 )
 
 // ImageMimes — розширення для rule.Mimes; ImageTypes — справжній тип за вмістом файла.
@@ -76,6 +79,31 @@ func query(owner Owner, collection string) *model.Builder[models.Attachment] {
 // List — файли колекції в порядку додавання.
 func List(ctx context.Context, owner Owner, collection string) ([]models.Attachment, error) {
 	return query(owner, collection).OrderBy("position").OrderBy("id").Get(ctx)
+}
+
+// ListOf — файли колекції багатьох власників одного типу одним запитом, за
+// власником і в порядку додавання (для сторінки з кількома задачами чи відповідями).
+func ListOf(ctx context.Context, ownerType string, ownerIDs []int64, collection string) (map[int64][]models.Attachment, error) {
+	byOwner := map[int64][]models.Attachment{}
+	if len(ownerIDs) == 0 {
+		return byOwner, nil
+	}
+
+	found, err := model.Query[models.Attachment]().
+		WhereEq("attachable_type", ownerType).
+		WhereIn("attachable_id", ownerIDs).
+		WhereEq("collection", collection).
+		OrderBy("position").
+		OrderBy("id").
+		Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, attachment := range found {
+		byOwner[attachment.AttachableID] = append(byOwner[attachment.AttachableID], attachment)
+	}
+
+	return byOwner, nil
 }
 
 // maxNameLength — колонка original_name; ім'я файла від клієнта буває будь-яким.

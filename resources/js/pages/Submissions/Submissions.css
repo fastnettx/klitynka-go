@@ -1,0 +1,323 @@
+.submission-page {
+    display: grid;
+    gap: var(--space-5);
+    max-width: 48rem;
+}
+
+.submission-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    margin: var(--space-2) 0 0;
+}
+
+.submission-instructions {
+    border-left: var(--space-1) solid var(--accent);
+}
+
+.submission-problems {
+    display: grid;
+    gap: var(--space-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.submission-problem {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.submission-problem-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.submission-problem-header h2 {
+    color: var(--text-h);
+    font-size: var(--text-lg);
+    margin: 0;
+}
+
+.submission-problem-title {
+    color: var(--muted);
+    font-weight: var(--weight-regular);
+}
+
+.submission-problem-points {
+    flex: none;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+/* Варіанти відповіді: уся рядок — зона натискання, вибраний підсвічено. */
+.answer-options {
+    display: grid;
+    gap: var(--space-2);
+    border: 0;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+}
+
+.answer-option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--tap);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--input-bg);
+    color: var(--text-h);
+    cursor: pointer;
+    padding: var(--space-2) var(--space-3);
+    transition:
+        border-color var(--duration),
+        background-color var(--duration);
+}
+
+.answer-option:hover {
+    border-color: var(--border-strong);
+}
+
+.answer-option.is-selected {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+}
+
+.answer-option:has(input:focus-visible) {
+    box-shadow: var(--focus-ring);
+}
+
+.answer-option input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.answer-option-letter {
+    flex: none;
+    color: var(--muted);
+    font-weight: var(--weight-bold);
+}
+
+.answer-option-text {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+}
+
+.answer-photos {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+}
+
+.answer-photos .field-label {
+    margin: 0;
+}
+
+.answer-photos-optional {
+    color: var(--muted);
+    font-weight: var(--weight-regular);
+}
+
+.answer-photo-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.answer-photo {
+    position: relative;
+}
+
+.answer-photo img {
+    display: block;
+    width: 6rem;
+    height: 6rem;
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-md);
+    object-fit: cover;
+}
+
+.answer-photo-missing {
+    display: grid;
+    place-items: center;
+    width: 6rem;
+    height: 6rem;
+    border: var(--border-width) dashed var(--border);
+    border-radius: var(--radius-md);
+    color: var(--muted);
+    font-size: var(--text-xs);
+    padding: var(--space-2);
+    text-align: center;
+}
+
+.answer-photo-delete {
+    position: absolute;
+    top: var(--space-1);
+    right: var(--space-1);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+}
+
+/* Нижня панель: прогрес, збереження й «Здати» завжди під рукою. */
+.submission-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    border-top: var(--border-width) solid var(--border);
+    background: var(--bg);
+    padding: var(--space-3) 0;
+}
+
+.submission-footer-status {
+    display: grid;
+    gap: var(--space-1);
+}
+
+.submission-progress {
+    color: var(--text-h);
+    font-weight: var(--weight-medium);
+    margin: 0;
+}
+
+.save-indicator {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    margin: 0;
+}
+
+.save-indicator.is-saved {
+    color: var(--success);
+}
+
+.save-indicator.is-error {
+    color: var(--danger);
+}
+
+.submit-unanswered {
+    margin-top: 0;
+}
+
+.submission-grade {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.submission-grade-label {
+    color: var(--muted);
+    margin: 0;
+}
+
+.submission-answer,
+.submission-correct {
+    display: grid;
+    gap: var(--space-1);
+}
+
+.submission-answer .field-label,
+.submission-correct .field-label {
+    margin: 0;
+}
+
+.answer-display {
+    color: var(--text-h);
+    font-size: var(--text-md);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.answer-display.is-empty {
+    color: var(--muted);
+    font-style: italic;
+}
+
+.answer-display-options {
+    display: grid;
+    gap: var(--space-1);
+    list-style: none;
+    padding: 0;
+}
+
+.answer-display-options li {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.answer-result {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    margin: 0;
+}
+
+.answer-result.is-correct {
+    color: var(--success);
+}
+
+.answer-result.is-incorrect {
+    color: var(--pen);
+}
+
+.answer-result.is-review {
+    color: var(--muted);
+}
+
+.submission-correct {
+    border-left: var(--space-1) solid var(--success);
+    border-radius: var(--radius-sm);
+    background: var(--success-bg);
+    padding: var(--space-2) var(--space-3);
+}
+
+/* Червона ручка викладача: бал і нотатка до задачі. */
+.teacher-feedback {
+    background: var(--pen-bg);
+    border-left: var(--space-1) solid var(--pen);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: var(--space-2) var(--space-3);
+}
+
+.teacher-feedback-label {
+    color: var(--pen);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    margin: 0;
+}
+
+.teacher-feedback-note {
+    color: var(--pen);
+    margin: var(--space-1) 0 0;
+    white-space: pre-line;
+}
+
+.submission-comments {
+    display: grid;
+    gap: var(--space-3);
+}
