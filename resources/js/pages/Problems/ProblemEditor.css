@@ -1,0 +1,240 @@
+.problem-editor-page {
+    display: grid;
+    gap: var(--space-5);
+}
+
+/* Форма зліва, живий перегляд справа й «прилипає», поки прокручуєш форму. */
+.problem-editor {
+    align-items: start;
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.problem-editor-form {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+}
+
+.problem-editor-heading {
+    color: var(--text-h);
+    font-size: var(--text-lg);
+    margin: 0;
+}
+
+.problem-preview {
+    display: grid;
+    gap: var(--space-4);
+    position: sticky;
+    top: var(--space-5);
+}
+
+.problem-preview-options {
+    display: grid;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.problem-preview-options li {
+    align-items: baseline;
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-md);
+    display: flex;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+}
+
+.problem-statement-field {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+}
+
+.problem-statement-field textarea {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+}
+
+.problem-figures-field {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.answer-grid {
+    align-items: start;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.answer-note {
+    color: var(--muted);
+    margin: 0;
+}
+
+/* Варіанти відповіді */
+.answer-options {
+    border: 0;
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+}
+
+.answer-options legend {
+    color: var(--text-h);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    margin-bottom: var(--space-2);
+    padding: 0;
+}
+
+.answer-option-list {
+    display: grid;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.answer-option {
+    align-items: center;
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.answer-option-mark {
+    align-items: center;
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
+    font-weight: var(--weight-bold);
+    gap: var(--space-2);
+    min-height: var(--tap);
+    min-width: var(--tap);
+}
+
+.answer-option-mark input {
+    accent-color: var(--success);
+    height: 20px;
+    margin: 0;
+    width: 20px;
+}
+
+.answer-options-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+/* Теги */
+.tags-field {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.tags-field-input {
+    align-items: start;
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* Кнопка «Додати» стоїть на рівні поля, а не підпису над ним. */
+.tags-field-input > .button {
+    margin-top: calc(var(--text-sm) * 1.5 + var(--space-2));
+}
+
+.tags-field-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tag-chip {
+    align-items: center;
+    background: var(--accent-bg);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-full);
+    color: var(--accent);
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    gap: var(--space-1);
+    min-height: 32px;
+    padding: 0 var(--space-3);
+}
+
+.tag-chip:hover {
+    border-color: var(--accent);
+}
+
+.tag-chip:focus-visible {
+    box-shadow: var(--focus-ring);
+    outline: none;
+}
+
+/* Малюнки */
+.figures-field {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.figures-field-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.figures-field-list li {
+    align-items: start;
+    display: flex;
+    gap: var(--space-2);
+}
+
+.figures-field-list img {
+    background: var(--surface);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-md);
+    display: block;
+    height: 96px;
+    object-fit: contain;
+    width: 128px;
+}
+
+.figures-field-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+@media (max-width: 880px) {
+    .problem-editor {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .problem-preview {
+        position: static;
+    }
+}
+
+.problem-option-letter {
+    color: var(--muted);
+    font-weight: var(--weight-bold);
+    min-width: 1.5em;
+}

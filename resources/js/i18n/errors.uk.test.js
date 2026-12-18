@@ -200,3 +200,68 @@ describe('повідомлення курсів, груп, запрошень і
         expect(translateMessage(english)).toBe(ukrainian);
     });
 });
+
+describe('повідомлення банку задач (G4)', () => {
+    // Таблиця з PHP-версії (розділ «Банк задач») — точний збіг англійського тексту.
+    const PAIRS = [
+        [
+            'Enter the answer as a number, a decimal or a fraction like 3/4.',
+            'Введіть відповідь числом, десятковим дробом або дробом на зразок 3/4.',
+        ],
+        ['The allowed error must be zero or a positive number.', 'Похибка — нуль або додатне число.'],
+        ['Enter the correct expression.', 'Введіть правильний вираз.'],
+        ['The expression is too long.', 'Вираз задовгий.'],
+        ['Mark the correct option.', 'Позначте правильний варіант.'],
+        ['Mark at least one correct option.', 'Позначте хоча б один правильний варіант.'],
+        ['Add from 2 to 8 options.', 'Додайте від 2 до 8 варіантів.'],
+        ['Every option needs text.', 'Заповніть кожен варіант.'],
+        ['An option is too long.', 'Варіант задовгий.'],
+        ['Options must be different.', 'Варіанти не повинні повторюватися.'],
+        ['The sample answer is too long.', 'Зразок відповіді задовгий.'],
+        ['Use no more than 10 tags.', 'Не більше 10 тегів.'],
+        ['A tag must be at most 30 characters.', 'Тег — не довше 30 символів.'],
+        ['Archive the problem first.', 'Спершу перенесіть задачу в архів, потім видаляйте.'],
+        ['Upload a PNG, JPG or WebP image.', 'Підходять лише малюнки PNG, JPG або WebP.'],
+        ['The image must be at most 5 MB.', 'Малюнок завеликий: не більше 5 МБ.'],
+        ['A problem can have at most 3 images.', 'До задачі можна додати не більше 3 малюнків.'],
+        ['This image does not belong to the problem.', 'Цей малюнок належить іншій задачі.'],
+        [
+            'This problem is used in assignments. Keep it in the archive.',
+            'Задача є в завданнях, тож видалити її не можна. Залиште її в архіві.',
+        ],
+        [
+            'This problem is already in an issued assignment, so its answer cannot be changed. Duplicate it and change the copy.',
+            'Задача вже є у виданому завданні, тож тип і відповідь змінити не можна. Дублюйте її й змініть копію.',
+        ],
+        [
+            "This user's problems are used in issued assignments. Deactivate the account instead.",
+            'Задачі цього користувача є у виданих завданнях. Замість видалення вимкніть акаунт.',
+        ],
+    ];
+
+    it.each(PAIRS)('%s', (english, ukrainian) => {
+        expect(translateMessage(english)).toBe(ukrainian);
+    });
+
+    // Стандартні тексти правил Laravel Go для полів задачі й рисунка.
+    const RULES = [
+        ['The statement field is required.', 'Заповніть це поле.'],
+        ['The default points field is required.', 'Заповніть це поле.'],
+        ['The file field is required.', 'Заповніть це поле.'],
+        ['The title field must not be greater than 120 characters.', 'Не більше 120 символів.'],
+        ['The statement field must not be greater than 10000 characters.', 'Не більше 10000 символів.'],
+        ['The default points field must be between 1 and 100.', 'Від 1 до 100.'],
+        ['The difficulty field must be between 1 and 5.', 'Від 1 до 5.'],
+        ['The selected subject is invalid.', 'Оберіть значення зі списку.'],
+        ['The selected answer type is invalid.', 'Оберіть значення зі списку.'],
+        ['The answer spec field must be an array.', 'Неправильний формат даних.'],
+        ['The tags field must be a list.', 'Неправильний формат даних.'],
+        ['The tags field must be present.', 'Заповніть це поле.'],
+        ['The answer spec field must be present.', 'Заповніть це поле.'],
+        ['The file field must be a file.', 'Оберіть файл.'],
+    ];
+
+    it.each(RULES)('%s', (english, ukrainian) => {
+        expect(translateMessage(english)).toBe(ukrainian);
+    });
+});

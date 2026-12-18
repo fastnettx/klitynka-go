@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
+	"app/attachments"
 	"app/input"
 	"app/models"
 )
@@ -71,7 +72,16 @@ func Delete(ctx context.Context, course *models.Course) error {
 			return input.Invalid("status", "Archive the course before deleting it.")
 		}
 
-		// Фото відповідей курсу (G5) видалятимуться тут після коміту.
+		// Відповіді підуть каскадом у базі, а їхні фото в attachments — ні: прибираємо
+		// рядки зараз, файли після коміту (як DeleteAnswerPhotosService у PHP).
+		answers := db.Table("answers").Select("answers.id").
+			Join("submissions", "submissions.id", "=", "answers.submission_id").
+			Join("assignments", "assignments.id", "=", "submissions.assignment_id").
+			WhereEq("assignments.course_id", fresh.ID)
+		if err := attachments.DeleteOf(ctx, model.MorphName[models.Answer](), answers); err != nil {
+			return err
+		}
+
 		return model.Delete(ctx, &fresh)
 	})
 }

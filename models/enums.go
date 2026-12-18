@@ -60,6 +60,9 @@ const (
 // Subjects — предмети по порядку, як `Subject::cases()`.
 var Subjects = []Subject{SubjectMath, SubjectAlgebra, SubjectGeometry}
 
+// AnswerTypes — типи відповіді по порядку, як `AnswerType::cases()`.
+var AnswerTypes = []AnswerType{AnswerNumber, AnswerExpression, AnswerChoice, AnswerMultiChoice, AnswerText, AnswerFile}
+
 // GroupColors — палітра по порядку, як `GroupColor::cases()`.
 var GroupColors = []GroupColor{GroupBlue, GroupGreen, GroupAmber, GroupRed, GroupPurple, GroupTeal, GroupPink, GroupSlate}
 

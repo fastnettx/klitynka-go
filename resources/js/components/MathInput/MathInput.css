@@ -1,0 +1,29 @@
+.math-input {
+  display: block;
+  font-size: var(--text-lg);
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  width: 100%;
+
+  --caret-color: var(--accent);
+  --primary-color: var(--accent);
+  --selection-background-color: var(--accent-bg);
+  --selection-color: var(--text-h);
+  --contains-highlight-background-color: var(--surface-2);
+  --placeholder-color: var(--muted);
+  --placeholder-opacity: 1;
+}
+
+.math-input:focus-within {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+/* Меню MathLive англійське й дублює клавіатуру — ховаємо кнопку. */
+.math-input::part(menu-toggle) {
+  display: none;
+}
+
+.math-input::part(virtual-keyboard-toggle) {
+  color: var(--accent);
+}

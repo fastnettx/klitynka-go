@@ -18,9 +18,13 @@
         "@inertiajs/react": "^3.8.0",
         "@inertiajs/vite": "^3.8.0",
         "@vitejs/plugin-react": "^6.1.1",
+        "katex": "^0.19.1",
+        "mathlive": "^0.111.4",
         "react": "^19.3.0",
         "react-dom": "^19.3.0",
         "react-markdown": "^10.1.0",
+        "rehype-katex": "^7.0.1",
+        "remark-math": "^6.0.0",
         "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
     },
     "devDependencies": {
@@ -32,6 +36,7 @@
         "vite-plus": "1.8.0"
     },
     "overrides": {
+        "katex": "$katex",
         "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
     },
     "engines": {
