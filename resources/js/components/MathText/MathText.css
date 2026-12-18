@@ -1,0 +1,63 @@
+.math-text {
+  color: var(--text);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.math-text > :first-child {
+  margin-top: 0;
+}
+
+.math-text > :last-child {
+  margin-bottom: 0;
+}
+
+.math-text p,
+.math-text ul,
+.math-text ol,
+.math-text blockquote {
+  margin: 0 0 var(--space-3);
+}
+
+.math-text ul,
+.math-text ol {
+  padding-left: var(--space-6);
+}
+
+.math-text blockquote {
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+  padding-left: var(--space-3);
+}
+
+.math-text code {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 0 var(--space-1);
+}
+
+.math-text a {
+  color: var(--accent);
+}
+
+/* Довга формула окремим рядком прокручується сама, а не розпирає сторінку на телефоні. */
+.math-text .katex-display {
+  margin: var(--space-3) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: var(--space-1) 0;
+}
+
+.math-text .katex {
+  font-size: 1.1em;
+}
+
+.math-text .katex-error {
+  color: var(--danger) !important;
+}
+
+.math-text--inline {
+  display: inline;
+}

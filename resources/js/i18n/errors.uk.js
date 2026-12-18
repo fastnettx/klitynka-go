@@ -239,6 +239,9 @@ const PATTERNS = [
     [/^The .+ field must be true or false\.$/, () => 'Оберіть так або ні.'],
     [/^The selected .+ is invalid\.$/, () => 'Оберіть значення зі списку.'],
     [/^The .+ field must be an array\.$/, () => 'Неправильний формат даних.'],
+    [/^The .+ field must be a list\.$/, () => 'Неправильний формат даних.'],
+    // `rule.Present` у Laravel Go: поле взагалі не надіслали (форма надсилає теги й бали завжди).
+    [/^The .+ field must be present\.$/, () => 'Заповніть це поле.'],
     [/^The .+ field has a duplicate value\.$/, () => 'Значення не повинні повторюватися.'],
     [/^The .+ field must have at least (\d+) items?\.$/, () => 'Оберіть хоча б один варіант.'],
     [/^The .+ field must not have more than (\d+) items?\.$/, (max) => `Не більше ${max}.`],

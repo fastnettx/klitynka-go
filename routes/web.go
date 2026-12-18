@@ -9,7 +9,6 @@ import (
 	"go.laravel.com/web"
 
 	"app/accounts"
-	"app/handlers/attachments"
 	"app/handlers/courseinvites"
 	"app/handlers/coursemembers"
 	"app/handlers/courses"
@@ -29,6 +28,10 @@ import (
 	"app/handlers/notificationsettings"
 	"app/handlers/onboardings"
 	"app/handlers/passwords"
+	"app/handlers/problemarchives"
+	"app/handlers/problemcopies"
+	"app/handlers/problemfigures"
+	"app/handlers/problems"
 	"app/handlers/profilepasswords"
 	"app/handlers/profiles"
 	"app/handlers/registrations"
@@ -113,9 +116,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/me/social-accounts/google", socialaccounts.Store).Name("google.link").
 				Middleware(limits.Sensitive("google-link"))
 			route.Delete("/me/social-accounts/google", socialaccounts.Destroy).Name("google.unlink")
-			route.Post("/prototype/attachments", attachments.Store).Name("prototype.attachments")
 
 			courseRoutes(route)
+			problemRoutes(route)
 		})
 	})
 
@@ -127,6 +130,22 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	})
+}
+
+// problemRoutes — банк задач і рисунки (G4). /problems/create стоїть перед
+// /problems/{problem}, щоб «create» не сприйняло за id.
+func problemRoutes(route *routing.Router) {
+	route.Get("/problems", problems.Index).Name("problems")
+	route.Get("/problems/create", problems.Create).Name("problems.create")
+	route.Post("/problems", problems.Store).Name("problems.store")
+	route.Get("/problems/{problem}", problems.Show).Name("problems.show")
+	route.Put("/problems/{problem}", problems.Update).Name("problems.update")
+	route.Delete("/problems/{problem}", problems.Destroy).Name("problems.destroy")
+	route.Post("/problems/{problem}/copies", problemcopies.Store).Name("problems.copies.store")
+	route.Post("/problems/{problem}/archive", problemarchives.Store).Name("problems.archive")
+	route.Delete("/problems/{problem}/archive", problemarchives.Destroy).Name("problems.restore")
+	route.Post("/problems/{problem}/figures", problemfigures.Store).Name("problems.figures.store")
+	route.Delete("/problems/{problem}/figures/{figure}", problemfigures.Destroy).Name("problems.figures.destroy")
 }
 
 // courseRoutes — курси, теми, групи, запрошення, вступ, учні й нотатки (G3).

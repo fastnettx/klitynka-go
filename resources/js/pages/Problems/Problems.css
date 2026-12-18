@@ -1,0 +1,160 @@
+.problems-page {
+    display: grid;
+    gap: var(--space-5);
+}
+
+.problems-panel {
+    display: grid;
+    gap: var(--space-4);
+}
+
+/* Панель отримує фокус лише програмно, коли список спорожнів: рамка
+   навколо всього списку тут більше заважає, ніж допомагає. */
+.problems-panel:focus {
+    outline: none;
+}
+
+.problem-filters {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
+}
+
+.problem-count {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    margin: 0;
+}
+
+.problem-list {
+    display: grid;
+    gap: var(--space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.problem-item {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.problem-item-head {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    justify-content: space-between;
+}
+
+.problem-item-title {
+    font-size: var(--text-md);
+    margin: 0;
+    min-width: 0;
+}
+
+/* Назва — кнопка перегляду, але виглядає як заголовок-посилання. */
+.problem-item-open {
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--text-h);
+    cursor: pointer;
+    font: inherit;
+    font-weight: var(--weight-bold);
+    padding: 0;
+    text-align: left;
+}
+
+.problem-item-open:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.problem-item-open:focus-visible {
+    box-shadow: var(--focus-ring);
+    outline: none;
+}
+
+.problem-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+/* У списку — лише початок умови: три рядки, решта в перегляді. */
+.problem-item-statement {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    display: -webkit-box;
+    line-clamp: 3;
+    overflow: hidden;
+}
+
+.problem-item-statement .katex-display {
+    display: inline;
+    margin: 0;
+}
+
+.problem-item-tags {
+    color: var(--accent);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--text-sm);
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.problem-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.problem-preview-dialog {
+    display: grid;
+    gap: var(--space-5);
+}
+
+.problem-preview-section {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.problem-preview-section h3 {
+    color: var(--text-h);
+    font-size: var(--text-md);
+    margin: 0;
+}
+
+.problem-preview-tags {
+    color: var(--accent);
+    font-size: var(--text-sm);
+    margin: 0;
+}
+
+@media (max-width: 880px) {
+    .problem-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .problem-filters > :first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+}
+
+.pager span {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}

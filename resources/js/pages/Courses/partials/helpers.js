@@ -1,44 +1,15 @@
-import { router } from '@inertiajs/react';
 import { useCallback, useEffect, useRef } from 'react';
 import { useToast } from '@/components/Toast/toastContext';
 import { FALLBACK_MESSAGE, translateMessage } from '@/i18n/errors.uk';
 import { copyText } from '@/utils/clipboard';
 
-/** Перша помилка з `errors` Inertia — українською. */
-export function firstError(errors) {
-    const message = Object.values(errors ?? {}).find((value) => typeof value === 'string' && value !== '');
-
-    return message ? (translateMessage(message) ?? FALLBACK_MESSAGE) : '';
-}
+export { firstError, visit } from '@/utils/inertiaVisit';
 
 /** Помилка під ключем, якого форма не показує (`group`, `member`, `status`…), — для загального `Alert`. */
 export function hiddenError(errors, fields) {
     const entry = Object.entries(errors ?? {}).find(([field, message]) => !fields.includes(field) && message);
 
     return entry ? (translateMessage(entry[1]) ?? FALLBACK_MESSAGE) : '';
-}
-
-/**
- * Візит Inertia як проміс для `ConfirmDialog`: успіх — resolve, помилка
- * (`errors` з будь-яким ключем) — reject з українським текстом, який діалог
- * покаже в себе. Сторінка лишається тією самою (стан і фокус не губляться).
- */
-export function visit(method, url, data = {}) {
-    return new Promise((resolve, reject) => {
-        const options = {
-            preserveScroll: true,
-            onSuccess: () => resolve(),
-            onError: (errors) => reject(new Error(firstError(errors) || FALLBACK_MESSAGE)),
-            // Відповідь без успіху й без помилок (сторінка помилки, обрив) — діалог не має висіти.
-            onFinish: () => resolve(),
-        };
-
-        if (method === 'delete') {
-            router.delete(url, { ...options, data });
-        } else {
-            router[method](url, data, options);
-        }
-    });
 }
 
 /** Посилання, за яким учень одразу потрапляє на екран вступу з уже введеним кодом. */
