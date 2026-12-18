@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
+	"app/actions/notify"
 	"app/attachments"
 	"app/models"
 )
@@ -105,8 +106,6 @@ func Return(ctx context.Context, submissionID, reviewerID int64, marks []Mark) (
 	return submission, err
 }
 
-// notifyReturned — місце сповіщення «Роботу повернуто» (SubmissionReturnedNotification):
+// notifyReturned — сповіщення «Роботу повернуто» (SubmissionReturnedNotification):
 // учневі, після коміту, з посиланням на нову спробу.
-//
-// TODO(G7): дзвіночок і лист — разом із рештою сповіщень класу.
-var notifyReturned = func(ctx context.Context, returnedID, nextID int64) {}
+var notifyReturned = notify.Returned

@@ -19,7 +19,7 @@ const defaultPage = () => ({
     component: 'Test',
     url: '/',
     flash: {},
-    props: { auth: { user: null, roles: [], permissions: [] }, errors: {}, notifications: { unread: 0 } },
+    props: { auth: { user: null, roles: [], permissions: [] }, errors: {}, notifications_unread: 0 },
 });
 
 let page = defaultPage();

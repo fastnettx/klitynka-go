@@ -2,6 +2,8 @@
 package profiles
 
 import (
+	"slices"
+
 	"go.laravel.com/auth/social"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
@@ -11,6 +13,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/access"
+	"app/actions/parents"
 	"app/actions/users"
 	"app/models"
 )
@@ -30,8 +33,18 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	// Розділ «Батьки» — лише в учня (policies.ManageParents: роль учня).
+	var linkedParents *parents.StudentParents
+	if slices.Contains(roles, access.Student) {
+		overview, err := parents.Overview(r, user.ID)
+		if err != nil {
+			return web.Fail(err)
+		}
+		linkedParents = &overview
+	}
 
 	return inertia.Render("Profile/Show", inertia.Props{
+		"parents": linkedParents,
 		"profile": inertia.Props{
 			"name":       user.Name,
 			"email":      user.Email,

@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
+	"app/actions/notify"
 	"app/input"
 	"app/models"
 )
@@ -108,12 +109,10 @@ func CreateComment(ctx context.Context, submissionID int64, author *models.User,
 	return props, err
 }
 
-// notifyComment — місце сповіщення «Новий коментар» (CommentAddedNotification). Кому —
+// notifyComment — сповіщення «Новий коментар» (CommentAddedNotification). Кому —
 // ResolveCommentRecipientsService: коментар учня — викладачу курсу й асистентам, що
 // бачать групу учня; коментар персоналу — учневі; автор собі не пише. Після коміту.
-//
-// TODO(G7): одержувачі, дзвіночок і лист — разом із рештою сповіщень класу.
-var notifyComment = func(ctx context.Context, commentID, authorID int64) {}
+var notifyComment = notify.Comment
 
 func commentProps(comment *models.Comment, submission *models.Submission) CommentProps {
 	props := CommentProps{

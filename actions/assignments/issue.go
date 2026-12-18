@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
+	"app/actions/notify"
 	"app/input"
 	"app/models"
 )
@@ -121,11 +122,9 @@ func issue(ctx context.Context, assignment *models.Assignment, studentIDs []int6
 	})
 }
 
-// notifyIssued — місце сповіщення «Нове завдання» (AssignmentIssuedNotification):
-// лише нові отримувачі, після коміту, помилка сповіщення не відкочує видачу.
-//
-// TODO(G7): дзвіночок і лист — разом із рештою сповіщень класу.
-var notifyIssued = func(ctx context.Context, assignmentID int64, studentIDs []int64) {}
+// notifyIssued — сповіщення «Нове завдання» (AssignmentIssuedNotification): лише нові
+// отримувачі, після коміту, помилка сповіщення не відкочує видачу.
+var notifyIssued = notify.Issued
 
 // GrantOpen — новачок (вступив у курс, переведений в іншу групу чи з групи в архіві)
 // отримує відкриті завдання курсу цілком і своєї групи, у яких дедлайн не минув або

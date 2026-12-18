@@ -52,6 +52,12 @@ func generateCode(ctx context.Context, length int) (string, error) {
 	return "", errNoUniqueCode
 }
 
+// RandomCode — випадковий код з алфавіту без схожих символів; унікальність перевіряє
+// той, хто його видає (коди груп і запрошень — тут, код для батьків — actions/parents).
+func RandomCode(length int) (string, error) {
+	return randomCode(length)
+}
+
 func randomCode(length int) (string, error) {
 	var code strings.Builder
 	limit := big.NewInt(int64(len(codeAlphabet)))

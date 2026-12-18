@@ -25,7 +25,6 @@ import (
 	"app/handlers/joins"
 	"app/handlers/legal"
 	"app/handlers/lessonrequests"
-	"app/handlers/notificationsettings"
 	"app/handlers/onboardings"
 	"app/handlers/passwords"
 	"app/handlers/problemarchives"
@@ -112,7 +111,6 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Put("/profile", profiles.Update).Name("profile.update")
 			route.Put("/profile/password", profilepasswords.Update).Name("profile.password").
 				Middleware(limits.Sensitive("password"))
-			route.Put("/profile/notification-settings", notificationsettings.Update).Name("profile.notifications")
 			route.Post("/me/social-accounts/google", socialaccounts.Store).Name("google.link").
 				Middleware(limits.Sensitive("google-link"))
 			route.Delete("/me/social-accounts/google", socialaccounts.Destroy).Name("google.unlink")
@@ -123,6 +121,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 			submissionRoutes(route)
 			reviewRoutes(route)
 			gradebookRoutes(route)
+			parentRoutes(route)
+			notificationRoutes(route)
 		})
 	})
 

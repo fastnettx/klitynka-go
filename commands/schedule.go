@@ -2,15 +2,19 @@ package commands
 
 import (
 	"context"
+	"time"
 
-	"go.laravel.com/config"
 	"go.laravel.com/schedule"
 )
 
 func Schedule(ctx context.Context, s *schedule.Schedule) {
-	// G0, крок 12: перевірка планувальника. Тестовий лист не надсилаємо в продакшні —
-	// там цей рядок заміниться нагадуваннями про дедлайн і тижневим листом батькам (G7).
-	if config.From(ctx).App.Env != config.Production {
-		s.Command("prototype:mail").Daily().WithoutOverlapping()
-	}
+	// Нагадування про дедлайн: кожні 15 хвилин — тож приходить за 24 год ± 15 хв.
+	// Замок — на 10 хвилин, а не на типову добу: якщо планувальник перезапустять
+	// посеред запуску, завислий замок не зупинить нагадування до завтра. Подвійного
+	// надсилання й так не буде — кожну здачу команда забирає умовним оновленням.
+	s.Command("notifications:deadline-reminders").EveryFifteenMinutes().WithoutOverlappingFor(10 * time.Minute)
+
+	// Щотижневий лист батькам — у неділю о 18:00 за Києвом. Запуск щогодини: команда
+	// сама знає, кому лист уже пішов, і надолужує пропущене через простій сервера.
+	s.Command("notifications:parent-digest").Hourly().WithoutOverlappingFor(time.Hour)
 }

@@ -8,6 +8,7 @@ import { IconButton } from '@/components/IconButton/IconButton';
 import { Logo } from '@/components/Logo/Logo';
 import { isModalOpen } from '@/components/Modal/modalStack';
 import { Sidebar } from '@/components/Sidebar/Sidebar';
+import { useUnreadNotifications } from '@/hooks/useUnreadNotifications';
 import { unreadLabel } from '@/utils/notifications';
 import { useFlashToasts } from './useFlashToasts';
 import './AppLayout.css';
@@ -19,10 +20,10 @@ import './AppLayout.css';
  * Які пункти в меню — вирішує макет (`AppLayout`, `AdminLayout`).
  */
 export function AppShell({ children, items, title }) {
-    const { auth, notifications, status } = usePage().props;
+    const { auth, status } = usePage().props;
     const { url } = usePage();
     const user = auth?.user ?? null;
-    const unreadCount = notifications?.unread ?? 0;
+    const unreadCount = useUnreadNotifications();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [openedAt, setOpenedAt] = useState(url);
     const menuButtonRef = useRef(null);

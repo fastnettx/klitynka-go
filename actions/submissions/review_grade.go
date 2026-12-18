@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/numeric"
 
+	"app/actions/notify"
 	"app/input"
 	"app/models"
 )
@@ -71,11 +72,9 @@ func GradeByTeacher(ctx context.Context, submissionID, graderID int64, marks []M
 	return submission, err
 }
 
-// notifyGraded — місце сповіщення «Роботу оцінено» (SubmissionGradedNotification):
-// учневі, після коміту; помилка сповіщення не відкочує оцінку.
-//
-// TODO(G7): дзвіночок і лист — разом із рештою сповіщень класу.
-var notifyGraded = func(ctx context.Context, submissionID int64) {}
+// notifyGraded — сповіщення «Роботу оцінено» (SubmissionGradedNotification): учневі,
+// після коміту; помилка сповіщення не відкочує оцінку.
+var notifyGraded = notify.Graded
 
 // applyMarks — ApplyTeacherMarksService: записує бали й нотатки викладача у
 // відповіді. Бал — від 0 до балів задачі в завданні, зокрема частковий. Задачі,

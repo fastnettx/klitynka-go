@@ -76,6 +76,19 @@ func Join(r *web.Request, userID int64) error {
 	return asField(err, "code", TooMany)
 }
 
+// parentLinksPerMinute — спроби батьків ввести код дитини (ліміт `parent-links` у PHP).
+const parentLinksPerMinute = 10
+
+// ParentLinks рахує спробу привʼязати дитину кодом: 10 на хвилину на користувача,
+// вдалі й невдалі, — перебрати коди так не вийде. Рахується після перевірки ролі
+// (у PHP `can:` стоїть перед `throttle:`) і до перевірки коду; відмова — помилка під
+// полем code.
+func ParentLinks(r *web.Request, userID int64) error {
+	_, err := rate.Attempt(r, "parent-links|user:"+strconv.FormatInt(userID, 10), rate.PerMinute(parentLinksPerMinute))
+
+	return asField(err, "code", TooMany)
+}
+
 func asField(err error, field, message string) error {
 	if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
 		return tooMany.On(field, message)

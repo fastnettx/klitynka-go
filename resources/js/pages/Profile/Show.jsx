@@ -15,6 +15,7 @@ import { googleAuthErrorMessage } from '@/constants/googleAuthErrors';
 import { FALLBACK_MESSAGE, translateFormErrors, translateMessage } from '@/i18n/errors.uk';
 import { AppLayout } from '@/layouts/AppLayout';
 import { NOTIFICATION_EVENTS, notificationEventsFor } from '@/utils/notifications';
+import { ParentsSection } from './partials/ParentsSection';
 import './Show.css';
 
 const ROLE_LABELS = {
@@ -25,11 +26,11 @@ const ROLE_LABELS = {
 };
 
 /**
- * Профіль: імʼя, пароль, вхід через Google, листи-сповіщення. Кожен розділ — своя
- * форма; після збереження сервер повертає назад із флешем `toast` (його показує
- * макет), а свіжі дані приходять у props. Розділ «Батьки» — з розділу 11 плану.
+ * Профіль: імʼя, пароль, вхід через Google, батьки (лише в учня — prop `parents`),
+ * листи-сповіщення. Кожен розділ — своя форма; після збереження сервер повертає
+ * назад із флешем `toast` (його показує макет), а свіжі дані приходять у props.
  */
-export default function Show({ emailNotifications, googleLinked, hasPassword, profile }) {
+export default function Show({ emailNotifications, googleLinked, hasPassword, parents = null, profile }) {
     const roles = (profile.roles ?? []).map((role) => ROLE_LABELS[role]).filter(Boolean);
 
     // `/profile#notifications` — посилання зі сторінки сповіщень на налаштування листів.
@@ -64,6 +65,7 @@ export default function Show({ emailNotifications, googleLinked, hasPassword, pr
                 <NameSection name={profile.name} />
                 <PasswordSection hasPassword={hasPassword} key={String(hasPassword)} />
                 <GoogleSection hasPassword={hasPassword} isLinked={googleLinked} />
+                {parents && <ParentsSection parents={parents} />}
                 <NotificationsSection roles={profile.roles ?? []} settings={emailNotifications} />
                 <LegalLinks className="profile-legal" />
             </div>
@@ -279,6 +281,15 @@ function settingsOf(saved) {
 function NotificationsSection({ roles, settings }) {
     const saved = settingsOf(settings);
     const form = useForm({ email: saved });
+    const incoming = JSON.stringify(saved);
+    const [source, setSource] = useState(incoming);
+
+    // Налаштування змінилися поза формою (оновили профіль з іншої вкладки) — беремо їх.
+    // Не через key: перемонтування після власного збереження губило б фокус кнопки.
+    if (incoming !== source) {
+        setSource(incoming);
+        form.setData('email', saved);
+    }
     const events = notificationEventsFor({ roles });
     const isChanged = events.some((event) => form.data.email[event.id] !== saved[event.id]);
     const errors = translateFormErrors(form.errors);
@@ -287,7 +298,7 @@ function NotificationsSection({ roles, settings }) {
     function submit(event) {
         event.preventDefault();
         // Сервер вимагає всі сім подій, навіть ті, яких ця роль не бачить.
-        form.put('/profile/notification-settings', {
+        form.put('/profile/email-notifications', {
             preserveScroll: true,
             onSuccess: () => form.setDefaults(),
         });

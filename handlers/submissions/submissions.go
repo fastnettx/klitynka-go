@@ -11,8 +11,9 @@ import (
 	"app/policies"
 )
 
-// Show — лише сам учень (і, з G7, його батьки). Правильні відповіді — лише коли
-// answers_visible; бали за задачі — лише після оцінки.
+// Show — сам учень або його привʼязані батьки (лише перегляд: is_own і accepts_work —
+// false). Правильні відповіді — лише коли answers_visible; бали за задачі — лише після
+// оцінки.
 func Show(r *web.Request) *web.Response {
 	submission, err := submissionroute.Submission(r, policies.ViewSubmission)
 	if err != nil {
@@ -25,8 +26,8 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	// Розмова через усі спроби (G6). Батьки читатимуть її з G7; поки правило для
-	// них таке саме, як для екрана здачі.
+	// Розмова через усі спроби (G6). Батьки її читають, але не пишуть
+	// (policies.CommentSubmission їх не пускає).
 	comments := []submissions.CommentProps{}
 	canView, err := policies.CanViewSubmissionComments(r, user, &submission)
 	if err != nil {

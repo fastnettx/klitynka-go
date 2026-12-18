@@ -241,6 +241,16 @@ describe('Здача учня', () => {
         expect(screen.queryByRole('textbox')).toBeNull();
     });
 
+    it('нездана робота дитини, яку ще можна здати, батькам — теж лише для читання', () => {
+        renderPage(submission({ accepts_work: true, is_own: false }), PARENT);
+
+        expect(screen.getByRole('link', { name: /До кабінету/ }).getAttribute('href')).toBe('/dashboard');
+        expect(screen.getAllByText('Відповідь дитини')).toHaveLength(3);
+        expect(screen.queryByRole('button', { name: 'Здати роботу' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Написати викладачу' })).toBeNull();
+        expect(screen.queryByRole('textbox')).toBeNull();
+    });
+
     it('учень, який водночас батьки, відкриває роботу дитини лише для читання', () => {
         renderPage(submission({ accepts_work: false, is_own: false }), { ...STUDENT, roles: ['student', 'parent'] });
 

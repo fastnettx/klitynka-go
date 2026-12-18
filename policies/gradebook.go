@@ -46,7 +46,10 @@ func CanViewProgress(ctx context.Context, viewer *CourseViewer, courseID, studen
 	if viewer.UserID == studentID {
 		return true, nil
 	}
-	// Батьки (`User::isParentOf`) — з G7, як і в isParentsView.
+	parent, err := IsParentOf(ctx, viewer.UserID, studentID)
+	if err != nil || parent {
+		return parent, err
+	}
 
 	return viewer.SeesStudentIn(enrollment.StudyGroupID), nil
 }
