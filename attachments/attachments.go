@@ -191,17 +191,20 @@ func nextPosition(ctx context.Context, owner Owner, collection string) (int32, e
 // CopyAll копіює файли колекції до іншого власника — нові файли й нові рядки в тому
 // самому порядку. Якщо копіювання впало посередині, уже скопійовані файли прибираємо.
 //
+// Повертає шляхи нових файлів: якщо транзакція викликача потім відкотиться, їх
+// прибирає він (рядки зникнуть разом із транзакцією, а файли — ні).
+//
 // Власник-джерело має бути заблокований викликачем або незмінним у транзакції.
-func CopyAll(ctx context.Context, from, to Owner, collection string) (err error) {
+func CopyAll(ctx context.Context, from, to Owner, collection string) (copied []string, err error) {
 	sources, err := List(ctx, from, collection)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
-	var copied []string
 	defer func() {
 		if err != nil {
 			removeFiles(ctx, copied...)
+			copied = nil
 		}
 	}()
 
@@ -209,7 +212,7 @@ func CopyAll(ctx context.Context, from, to Owner, collection string) (err error)
 	for _, source := range sources {
 		target := path.Join(directory(to, collection), fileName(strings.TrimPrefix(path.Ext(source.Path), ".")))
 		if err := disk.Copy(ctx, source.Path, target); err != nil {
-			return err
+			return copied, err
 		}
 		copied = append(copied, target)
 
@@ -225,11 +228,11 @@ func CopyAll(ctx context.Context, from, to Owner, collection string) (err error)
 			Position:       source.Position,
 		}
 		if err := model.Create(ctx, &copy); err != nil {
-			return err
+			return copied, err
 		}
 	}
 
-	return nil
+	return copied, nil
 }
 
 // Delete прибирає рядок зараз, а файл — після коміту.
@@ -271,6 +274,12 @@ func removeAfterCommit(ctx context.Context, paths []string) error {
 		removeFiles(ctx, paths...)
 		return nil
 	})
+}
+
+// RemoveFiles прибирає файли, рядки яких відкотилися разом із транзакцією (копії
+// фото поверненої роботи, коли повернення впало вже після копіювання).
+func RemoveFiles(ctx context.Context, paths ...string) {
+	removeFiles(ctx, paths...)
 }
 
 // removeFiles не зупиняється на першій помилці: решта файлів теж має піти. Контекст

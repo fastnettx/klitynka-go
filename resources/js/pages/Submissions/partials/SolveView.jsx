@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert } from '@/components/Alert/Alert';
 import { Button } from '@/components/Button/Button';
 import { Card } from '@/components/Card/Card';
+import { CommentThread } from '@/components/CommentThread/CommentThread';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { GradeBadge } from '@/components/GradeBadge/GradeBadge';
 import { MathText } from '@/components/MathText/MathText';
@@ -57,6 +58,7 @@ function lateNotice(submission) {
  */
 export function SolveView({
     autosave,
+    comments,
     onChangeAnswer,
     onDeletePhoto,
     onSubmit,
@@ -164,10 +166,31 @@ export function SolveView({
                                 photos={photos[problem.problem_id] ?? []}
                                 required={problem.answer_type === 'file'}
                             />
+
+                            {comments.forProblem(problem.problem_id).length > 0 && (
+                                <CommentThread
+                                    comments={comments.forProblem(problem.problem_id)}
+                                    composeLabel="Відповісти"
+                                    disabled={comments.readOnly}
+                                    onSend={(body) => comments.send(body, problem.problem_id)}
+                                    title="Коментарі до задачі"
+                                />
+                            )}
                         </Card>
                     </li>
                 ))}
             </ol>
+
+            <Card as="section" aria-label="Коментарі" className="submission-comments">
+                <CommentThread
+                    comments={comments.forProblem(null)}
+                    composeLabel="Написати викладачу"
+                    disabled={comments.readOnly}
+                    emptyText="Є питання до завдання? Напишіть викладачу."
+                    onSend={(body) => comments.send(body, null)}
+                    title="Коментарі до роботи"
+                />
+            </Card>
 
             <div className="submission-footer">
                 <div className="submission-footer-status">

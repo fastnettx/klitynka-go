@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { Badge } from '@/components/Badge/Badge';
+import { Button } from '@/components/Button/Button';
 import { GroupBadge } from '@/components/GroupBadge/GroupBadge';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { courseColor, courseSubtitle } from '@/constants/courses';
@@ -31,6 +32,7 @@ export default function Show({
     assignments = [],
     can = {},
     course,
+    gradingScale = null,
     groups = [],
     individuals = [],
     invites = [],
@@ -41,6 +43,9 @@ export default function Show({
     topics = [],
 }) {
     const visibleTabs = tabs.filter((id) => TAB_LABELS[id]);
+    // Перевіряє й веде журнал персонал курсу (як `manageAssignments` у PHP-версії).
+    const canReview = can.review ?? can.manageAssignments;
+    const canViewGradebook = can.viewGradebook;
     const activeTab = visibleTabs.includes(tab) ? tab : 'overview';
 
     const panels = {
@@ -79,13 +84,33 @@ export default function Show({
                 members={members}
             />
         ),
-        settings: () => <SettingsPanel can={can} course={course} />,
+        settings: () => <SettingsPanel can={can} course={course} gradingScale={gradingScale} />,
     };
 
     return (
         <AppLayout title={course.title}>
             <div className="course-page" style={{ '--course-color': courseColor(course) }}>
-                <PageHeader back={BACK} eyebrow={courseSubtitle(course)} title={course.title}>
+                <PageHeader
+                    actions={
+                        (canViewGradebook || canReview) && (
+                            <>
+                                {canViewGradebook && (
+                                    <Button icon="table" to={`/courses/${course.id}/gradebook`}>
+                                        Журнал
+                                    </Button>
+                                )}
+                                {canReview && (
+                                    <Button icon="check" to={`/courses/${course.id}/review`} variant="primary">
+                                        Перевірка робіт
+                                    </Button>
+                                )}
+                            </>
+                        )
+                    }
+                    back={BACK}
+                    eyebrow={courseSubtitle(course)}
+                    title={course.title}
+                >
                     <p className="course-meta">
                         <span>Викладач: {course.teacher?.name}</span>
                         {course.my_role === 'student' && <GroupBadge group={course.my_group} />}

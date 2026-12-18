@@ -156,6 +156,13 @@
     margin: 0;
 }
 
+.student-progress-section {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 44rem;
+    margin-bottom: var(--space-6);
+}
+
 .course-settings,
 .student-sections {
     display: grid;
@@ -571,4 +578,52 @@
     .topic-assignments {
         padding-left: 0;
     }
+}
+
+/* Шкала оцінок курсу */
+
+.scale-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--grid-cell) * 8), 1fr));
+    gap: var(--space-2) var(--space-4);
+}
+
+.scale-row {
+    --scale-color: var(--muted);
+
+    display: grid;
+    grid-template-columns: calc(var(--grid-cell) * 1.5) calc(var(--grid-cell) * 3) 1fr;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.scale-row.is-high {
+    --scale-color: var(--level-high);
+}
+
+.scale-row.is-sufficient {
+    --scale-color: var(--level-sufficient);
+}
+
+.scale-row.is-medium {
+    --scale-color: var(--level-medium);
+}
+
+.scale-row.is-initial {
+    --scale-color: var(--level-initial);
+}
+
+.scale-grade {
+    border-radius: var(--radius-sm);
+    padding: var(--space-1);
+    color: var(--scale-color);
+    background: color-mix(in srgb, var(--scale-color) 12%, var(--surface));
+    font-weight: var(--weight-black);
+    text-align: center;
+}
+
+.scale-range {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
 }

@@ -121,6 +121,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 			problemRoutes(route)
 			assignmentRoutes(route)
 			submissionRoutes(route)
+			reviewRoutes(route)
+			gradebookRoutes(route)
 		})
 	})
 

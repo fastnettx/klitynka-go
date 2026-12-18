@@ -6,13 +6,14 @@ import { Card } from '@/components/Card/Card';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { translateFormErrors } from '@/i18n/errors.uk';
 import { COURSE_FIELDS, CourseFields, courseToForm, formToPayload } from './CourseFields';
+import { GradingScaleCard } from './GradingScaleCard';
 import { firstError, hiddenError, visit } from './helpers';
 
 /**
- * Налаштування курсу: поля, архівування й видалення. Видалити можна лише курс
- * в архіві — це пауза, за яку встигаєш передумати. Шкала оцінок — G6.
+ * Налаштування курсу: поля, шкала оцінок, архівування й видалення. Видалити можна
+ * лише курс в архіві — це пауза, за яку встигаєш передумати.
  */
-export function SettingsPanel({ can, course }) {
+export function SettingsPanel({ can, course, gradingScale = null }) {
     const [isArchiving, setIsArchiving] = useState(false);
     const [archiveError, setArchiveError] = useState('');
     const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
@@ -35,6 +36,10 @@ export function SettingsPanel({ can, course }) {
     return (
         <div className="course-section course-settings">
             {can.update && <AboutCard course={course} />}
+
+            {can.manageGradingScale && gradingScale && (
+                <GradingScaleCard courseId={course.id} isArchived={isArchived} scale={gradingScale} />
+            )}
 
             {can.archive && (
                 <Card as="section">

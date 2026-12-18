@@ -1,5 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import { useComments } from '@/hooks/useComments';
 import { AppLayout } from '@/layouts/AppLayout';
 import { visit } from '@/utils/inertiaVisit';
 import { deleteAnswerPhoto, saveAnswer, uploadAnswerPhoto } from './partials/answerRequests';
@@ -27,7 +28,7 @@ function byProblem(problems, pick) {
  * далі живуть тут і зберігаються автоматично (JSON-запити, не візити Inertia).
  * Перечитана здача приносить лише свіжі посилання на фото — набране не губиться.
  */
-function Workspace({ submission }) {
+function Workspace({ comments, submission }) {
     const [values, setValues] = useState(() => byProblem(submission.problems, (problem) => problem.answer.value));
     const [photos, setPhotos] = useState(() => byProblem(submission.problems, (problem) => problem.answer.photos));
     const [uploading, setUploading] = useState(0);
@@ -77,6 +78,7 @@ function Workspace({ submission }) {
     return (
         <SolveView
             autosave={autosave}
+            comments={comments}
             onChangeAnswer={changeAnswer}
             onDeletePhoto={deletePhoto}
             onSubmit={submit}
@@ -119,7 +121,7 @@ function useLinksRefresh() {
  * Здача учня (`/submissions/{id}`). Свою відкриту роботу учень розвʼязує;
  * здану, пропущену чи роботу дитини (батьки) — лише читає.
  */
-export default function Show({ submission }) {
+export default function Show({ comments = [], submission }) {
     const { auth } = usePage().props;
     const roles = auth?.roles ?? [];
 
@@ -128,17 +130,25 @@ export default function Show({ submission }) {
     // Чужу здачу відкривають лише привʼязані батьки — тільки для читання.
     const forParent = submission.is_own === false;
     const isParentOnly = roles.includes('parent') && !roles.includes('student');
+    // Розмова: викладач пише «червоною ручкою», учень відповідає. Батькам і в
+    // архівному курсі — лише читати.
+    const conversation = useComments(submission.id, comments);
+    const thread = {
+        ...conversation,
+        readOnly: forParent || submission.assignment.course?.status === 'archived',
+    };
 
     return (
         <AppLayout title={submission.assignment.title}>
             {forParent || !submission.accepts_work ? (
                 <ResultView
                     back={forParent || isParentOnly ? BACK_TO_CABINET : undefined}
+                    comments={thread}
                     forParent={forParent}
                     submission={submission}
                 />
             ) : (
-                <Workspace key={submission.id} submission={submission} />
+                <Workspace comments={thread} key={submission.id} submission={submission} />
             )}
         </AppLayout>
     );

@@ -95,3 +95,9 @@ func Answers() middleware.Throttle {
 func AnswerPhotos() middleware.Throttle {
 	return middleware.ThrottlePerMinute(20).WithBucket("answer-photos")
 }
+
+// Comments — коментарі до здач: 20 на хвилину на користувача, як ліміт `comments`
+// у PHP. Розмові досить, а потоку повідомлень — ні.
+func Comments() middleware.Throttle {
+	return middleware.ThrottlePerMinute(20).WithBucket("comments")
+}

@@ -1,5 +1,6 @@
 import { Alert } from '@/components/Alert/Alert';
 import { Card } from '@/components/Card/Card';
+import { CommentThread } from '@/components/CommentThread/CommentThread';
 import { GradeBadge } from '@/components/GradeBadge/GradeBadge';
 import { Icon } from '@/components/Icon/Icon';
 import { ProblemAnswer } from '@/components/ProblemAnswer/ProblemAnswer';
@@ -87,7 +88,7 @@ function answersHint(submission) {
  * задачу (після оцінювання) і правильні відповіді, якщо їх уже можна показати.
  * Батьки бачать тут будь-яку роботу дитини, і незданну теж, — лише для читання.
  */
-export function ResultView({ back, forParent = false, submission }) {
+export function ResultView({ back, comments, forParent = false, submission }) {
     const summary = forParent ? parentSummaryText(submission) : summaryText(submission);
     const hint = answersHint(submission);
     const isGraded = submission.status === 'graded';
@@ -116,6 +117,7 @@ export function ResultView({ back, forParent = false, submission }) {
             <ol className="submission-problems">
                 {submission.problems.map((problem, index) => {
                     const result = hasMarks ? RESULTS[problem.answer.result] : null;
+                    const problemComments = comments.forProblem(problem.problem_id);
                     // Для розгорнутої відповіді показуємо лише зразок викладача, якщо він є.
                     const showCorrect =
                         submission.answers_visible &&
@@ -169,6 +171,16 @@ export function ResultView({ back, forParent = false, submission }) {
 
                                 <TeacherFeedback note={problem.answer.teacher_note} />
 
+                                {problemComments.length > 0 && (
+                                    <CommentThread
+                                        comments={problemComments}
+                                        composeLabel="Відповісти"
+                                        disabled={comments.readOnly}
+                                        onSend={(body) => comments.send(body, problem.problem_id)}
+                                        title="Коментарі до задачі"
+                                    />
+                                )}
+
                                 {showCorrect && (
                                     <div className="submission-correct">
                                         <p className="field-label">
@@ -184,6 +196,19 @@ export function ResultView({ back, forParent = false, submission }) {
                     );
                 })}
             </ol>
+
+            <Card as="section" aria-label="Коментарі" className="submission-comments">
+                <CommentThread
+                    comments={comments.forProblem(null)}
+                    composeLabel="Написати викладачу"
+                    disabled={comments.readOnly}
+                    emptyText={
+                        comments.readOnly ? 'Коментарів немає.' : 'Є питання щодо перевірки? Напишіть викладачу.'
+                    }
+                    onSend={(body) => comments.send(body, null)}
+                    title="Коментарі до роботи"
+                />
+            </Card>
         </div>
     );
 }
