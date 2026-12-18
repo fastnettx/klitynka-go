@@ -1,0 +1,303 @@
+.assignment-editor-page {
+    display: grid;
+    gap: var(--space-5);
+    max-width: var(--content-width);
+}
+
+.assignment-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    margin: var(--space-2) 0 0;
+}
+
+.assignment-form {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+}
+
+.assignment-heading {
+    color: var(--text-h);
+    font-size: var(--text-lg);
+    margin: 0;
+}
+
+.assignment-grid {
+    display: grid;
+    align-items: start;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+/* Задачі */
+
+.assignment-problems {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.assignment-problem-list {
+    display: grid;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.assignment-problem {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    padding: var(--space-2) var(--space-3);
+}
+
+.assignment-problem.is-dragging {
+    z-index: var(--z-sticky);
+    box-shadow: var(--shadow-2);
+}
+
+.assignment-problem-handle {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--tap);
+    height: var(--tap);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--muted);
+    cursor: grab;
+    touch-action: none;
+}
+
+.assignment-problem-handle:hover {
+    background: var(--surface-2);
+    color: var(--text-h);
+}
+
+.assignment-problem-handle:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.assignment-problem-number {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--space-7);
+    height: var(--space-7);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-bold);
+}
+
+.assignment-problem-main {
+    display: grid;
+    flex: 1 1 10rem;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.assignment-problem-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    color: var(--text-h);
+    font-weight: var(--weight-bold);
+    overflow-wrap: anywhere;
+}
+
+.assignment-problem-meta {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.assignment-problem-points {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-1);
+}
+
+.assignment-problem-points .control {
+    width: 5rem;
+    text-align: right;
+}
+
+.assignment-problem-unit {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.assignment-problems-footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.assignment-total {
+    color: var(--text);
+    margin: 0;
+}
+
+/* Кому видати */
+
+.recipients {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.recipients-group {
+    display: grid;
+    gap: var(--space-2);
+    border: 0;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+}
+
+.recipients-list {
+    display: grid;
+    gap: var(--space-1);
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.recipients-list--scroll {
+    max-height: 20rem;
+    overflow-y: auto;
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-3);
+}
+
+.recipients-label {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+}
+
+.recipients-meta {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
+}
+
+.assignment-recipients-summary {
+    color: var(--text-h);
+    font-weight: var(--weight-medium);
+    margin: 0;
+}
+
+.assignment-confirm-lead {
+    color: var(--text-h);
+    font-weight: var(--weight-bold);
+}
+
+/* Дії: видалення чи закриття — ліворуч, збереження й видача — праворуч. */
+
+.assignment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-3);
+}
+
+.assignment-actions-start {
+    margin-right: auto;
+}
+
+/* Вибір задач із банку */
+
+.problem-picker {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.problem-picker-list {
+    display: grid;
+    gap: var(--space-2);
+    max-height: min(50vh, 28rem);
+    overflow-y: auto;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.problem-picker-item {
+    display: grid;
+    gap: var(--space-1);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-3);
+}
+
+.problem-picker-label {
+    display: grid;
+    gap: var(--space-1);
+}
+
+.problem-picker-meta {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
+}
+
+/* Умова — лише як підказка: два рядки, решту видно в банку задач. */
+.problem-picker-statement {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    color: var(--text);
+    font-size: var(--text-sm);
+    padding-left: calc(var(--tap) + var(--space-3));
+}
+
+@media (max-width: 560px) {
+    .assignment-problem {
+        flex-wrap: wrap;
+    }
+
+    .assignment-problem-main {
+        flex-basis: calc(100% - var(--tap) - var(--space-7) - var(--space-6));
+    }
+
+    .assignment-problem-points {
+        margin-left: auto;
+    }
+
+    .recipients-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .problem-picker-statement {
+        padding-left: 0;
+    }
+
+    .assignment-actions > * {
+        flex: 1 1 100%;
+    }
+
+    .assignment-actions-start {
+        margin-right: 0;
+    }
+}

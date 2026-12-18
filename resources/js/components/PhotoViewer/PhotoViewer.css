@@ -7,6 +7,19 @@
   padding: 0;
 }
 
+.photo-viewer-item {
+  position: relative;
+}
+
+/* Кнопка видалення — у кутку мініатюри, на власному тлі, щоб її було видно на будь-якому фото. */
+.photo-viewer-delete {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
 .photo-viewer-thumb {
   background: var(--surface-2);
   border: var(--border-width) solid var(--border);

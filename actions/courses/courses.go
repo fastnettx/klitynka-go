@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
+	"app/actions/assignments"
 	"app/attachments"
 	"app/input"
 	"app/models"
@@ -136,22 +137,9 @@ func SyncTeacher(ctx context.Context, course *models.Course) error {
 	})
 }
 
-// lockRoster блокує склад курсу так, як його блокують видача й зміна завдань (G5):
-// FOR NO KEY UPDATE не конфліктує з KEY SHARE, який уже тримає вставка запису в курс,
-// тож два учні, що вступають одночасно, не заблокують один одного.
-func lockRoster(ctx context.Context, courseID int64) error {
-	_, err := db.Select[int64](ctx, `select id from courses where id = ? for no key update`, courseID)
-
-	return err
-}
-
 // grantOpenAssignments видає новому чи переведеному учневі відкриті завдання курсу
-// і його групи. Завдань ще немає (G5): поки що лише блокування складу курсу, щоб
-// порядок блокувань був той самий, коли видача зʼявиться.
+// і його групи — у тій самій транзакції, що й вступ чи перевід (GrantOpenAssignments
+// у PHP слухав події синхронно). Замок складу курсу бере сама видача.
 func grantOpenAssignments(ctx context.Context, enrollment *models.Enrollment) error {
-	if enrollment.Role != models.EnrollmentStudent {
-		return nil
-	}
-
-	return lockRoster(ctx, enrollment.CourseID)
+	return assignments.GrantOpen(ctx, enrollment)
 }

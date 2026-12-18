@@ -20,7 +20,7 @@ const EMPTY_GROUP = { name: '', color: 'blue' };
  * скопіювати код чи посилання й оновити код (`canRegenerate`); створювати,
  * змінювати, архівувати й видаляти групи може лише той, хто керує учнями.
  */
-export function GroupsPanel({ canManage, courseId, groups }) {
+export function GroupsPanel({ canCreateAssignment = false, canManage, courseId, groups }) {
     const [openId, setOpenId] = useState(null);
     const [action, setAction] = useState(null);
     const headingRef = useRef(null);
@@ -36,6 +36,7 @@ export function GroupsPanel({ canManage, courseId, groups }) {
         <ul className="group-list">
             {items.map((group) => (
                 <GroupCard
+                    canCreateAssignment={canCreateAssignment}
                     canManage={canManage}
                     group={group}
                     isOpen={openId === group.id}
@@ -125,7 +126,17 @@ export function GroupsPanel({ canManage, courseId, groups }) {
     );
 }
 
-function GroupCard({ canManage, courseId, group, isOpen, onAction, onCopyCode, onCopyLink, onToggle }) {
+function GroupCard({
+    canCreateAssignment,
+    canManage,
+    courseId,
+    group,
+    isOpen,
+    onAction,
+    onCopyCode,
+    onCopyLink,
+    onToggle,
+}) {
     const count = group.students_count ?? 0;
     const students = group.students ?? [];
 
@@ -197,6 +208,11 @@ function GroupCard({ canManage, courseId, group, isOpen, onAction, onCopyCode, o
                 <Button aria-expanded={isOpen} onClick={onToggle} size="sm" variant="ghost">
                     {isOpen ? 'Сховати учнів' : `Учні: ${count}`}
                 </Button>
+                {canCreateAssignment && !group.is_archived && (
+                    <Button icon="plus" size="sm" to={`/courses/${courseId}/assignments/new?group=${group.id}`}>
+                        Нове завдання для групи
+                    </Button>
+                )}
             </div>
 
             {isOpen &&

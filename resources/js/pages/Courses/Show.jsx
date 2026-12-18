@@ -28,6 +28,7 @@ const BACK = { label: 'До курсів', to: '/courses' };
  * Вкладки — посилання `?tab=`: їх можна відкрити в новій вкладці браузера.
  */
 export default function Show({
+    assignments = [],
     can = {},
     course,
     groups = [],
@@ -46,10 +47,22 @@ export default function Show({
         overview: () => (
             <>
                 {course.description && <p className="course-description">{course.description}</p>}
-                <TopicsPanel canManage={Boolean(can.manageTopics)} courseId={course.id} topics={topics} />
+                <TopicsPanel
+                    assignments={can.manageAssignments ? assignments : null}
+                    canManage={Boolean(can.manageTopics)}
+                    courseId={course.id}
+                    topics={topics}
+                />
             </>
         ),
-        groups: () => <GroupsPanel canManage={Boolean(can.manageStudents)} courseId={course.id} groups={groups} />,
+        groups: () => (
+            <GroupsPanel
+                canCreateAssignment={Boolean(can.manageAssignments)}
+                canManage={Boolean(can.manageStudents)}
+                courseId={course.id}
+                groups={groups}
+            />
+        ),
         individuals: () => (
             <IndividualsPanel
                 canManage={Boolean(can.manageInvites)}
