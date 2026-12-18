@@ -155,6 +155,69 @@ describe('Кабінет', () => {
         expect(screen.queryByText('Завдань поки немає')).toBeNull();
     });
 
+    const TEACHING = {
+        pending_review: 3,
+        courses: [
+            { id: 1, title: 'Алгебра 8 клас', subject: 'algebra', pending_review: 3 },
+            { id: 2, title: 'Геометрія 9', subject: 'geometry', pending_review: 0 },
+        ],
+        upcoming: [
+            {
+                id: 11,
+                title: 'Дроби, ДЗ 2',
+                due_at: '2026-12-08T16:00:00Z',
+                recipients_count: 12,
+                handed_in_count: 5,
+                course: { id: 1, title: 'Алгебра 8 клас' },
+            },
+        ],
+        overdue: [
+            {
+                submission_id: 40,
+                student: { id: 21, name: 'Іван Коваль' },
+                assignment: { id: 12, title: 'Рівняння', due_at: '2026-12-01T16:00:00Z', allow_late: true },
+                course: { id: 1, title: 'Алгебра 8 клас' },
+            },
+        ],
+        overdue_count: 25,
+    };
+
+    it('головна викладача: що чекає перевірки, дедлайни й боржники', () => {
+        renderDashboard(['teacher'], { teaching: TEACHING, todo: { active: [], done: [] } });
+
+        const pending = screen.getByRole('region', { name: /Чекають перевірки/ });
+        expect(within(pending).getByText('3')).toBeTruthy();
+        expect(within(pending).getByRole('link', { name: 'Алгебра 8 клас' }).getAttribute('href')).toBe(
+            '/courses/1/review',
+        );
+        expect(within(pending).getByText('3 роботи')).toBeTruthy();
+        expect(within(pending).getByText('усе перевірено')).toBeTruthy();
+
+        expect(screen.getByRole('link', { name: 'Дроби, ДЗ 2' }).getAttribute('href')).toBe(
+            '/courses/1/assignments/11',
+        );
+        expect(screen.getByText('здали 5 з 12')).toBeTruthy();
+
+        expect(screen.getByRole('heading', { name: 'Не здали вчасно: 25' })).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'Іван Коваль' }).getAttribute('href')).toBe('/courses/1/students/21');
+        expect(screen.getByText('здати ще можна')).toBeTruthy();
+        expect(screen.getByText('Показано найдавніші 1.')).toBeTruthy();
+    });
+
+    it('викладач без активних курсів отримує підказку', () => {
+        renderDashboard(['teacher']);
+
+        expect(screen.getByText('Активних курсів поки немає')).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'До курсів' }).getAttribute('href')).toBe('/courses');
+    });
+
+    it('викладач, який водночас учень, бачить «Сьогодні»', () => {
+        renderDashboard(['teacher', 'student'], { teaching: TEACHING, todo: { active: [], done: [] } });
+
+        expect(screen.getByText('Сьогодні', { selector: 'p.eyebrow' })).toBeTruthy();
+        expect(screen.queryByRole('region', { name: /Чекають перевірки/ })).toBeNull();
+    });
+
     it('батьки без ролі учня не бачать списку завдань', () => {
         renderDashboard(['parent'], { todo: { active: [], done: [] } });
 

@@ -1,0 +1,233 @@
+.gradebook-page {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+}
+
+.gradebook-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-4);
+    max-width: calc(var(--grid-cell) * 12);
+}
+
+/* Таблиця прокручується всередині себе: шапка й колонка учнів закріплені. */
+.gradebook-scroll {
+    overflow: auto;
+    max-height: 70vh;
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+}
+
+.gradebook-scroll:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.gradebook {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.gradebook th,
+.gradebook td {
+    border-right: var(--border-width) solid var(--border);
+    border-bottom: var(--border-width) solid var(--border);
+    padding: 0;
+    background: var(--surface);
+}
+
+.gradebook thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--surface-2);
+    vertical-align: bottom;
+}
+
+.gradebook .gradebook-student,
+.gradebook .gradebook-corner {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+}
+
+.gradebook .gradebook-corner {
+    z-index: 3;
+    min-width: calc(var(--grid-cell) * 8);
+    padding: var(--space-2) var(--space-3);
+    text-align: left;
+}
+
+.gradebook-head {
+    min-width: calc(var(--grid-cell) * 4);
+    max-width: calc(var(--grid-cell) * 6);
+    padding: var(--space-2);
+    text-align: left;
+    font-weight: var(--weight-medium);
+}
+
+.gradebook-head-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--text-h);
+}
+
+.gradebook-head-meta {
+    display: block;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-regular);
+}
+
+.gradebook-student {
+    padding: var(--space-2) var(--space-3);
+    text-align: left;
+    font-weight: var(--weight-medium);
+}
+
+.gradebook-student a {
+    display: block;
+    color: var(--text-h);
+    text-decoration: none;
+    margin-bottom: var(--space-1);
+}
+
+.gradebook-student a:hover {
+    text-decoration: underline;
+}
+
+.gradebook-cell,
+.gradebook-average {
+    --cell-color: var(--muted);
+
+    text-align: center;
+}
+
+.gradebook-cell-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--tap);
+    padding: var(--space-1) var(--space-2);
+    color: var(--cell-color);
+    text-decoration: none;
+    background: color-mix(in srgb, var(--cell-color) 10%, var(--surface));
+}
+
+a.gradebook-cell-inner:hover {
+    background: color-mix(in srgb, var(--cell-color) 22%, var(--surface));
+}
+
+/* Кільце фокуса всередині клітинки: сусідні клітинки його не перекривають. */
+a.gradebook-cell-inner:focus-visible {
+    outline: var(--space-1) solid var(--accent);
+    outline-offset: calc(var(--space-1) * -1);
+}
+
+.gradebook-value {
+    font-weight: var(--weight-bold);
+}
+
+.gradebook-page .is-high {
+    --cell-color: var(--level-high);
+}
+.gradebook-page .is-sufficient {
+    --cell-color: var(--level-sufficient);
+}
+.gradebook-page .is-medium {
+    --cell-color: var(--level-medium);
+}
+.gradebook-page .is-initial {
+    --cell-color: var(--level-initial);
+}
+.gradebook-page .is-submitted {
+    --cell-color: var(--status-submitted);
+}
+.gradebook-page .is-in_progress {
+    --cell-color: var(--status-in-progress);
+}
+.gradebook-page .is-returned {
+    --cell-color: var(--status-returned);
+}
+.gradebook-page .is-missing {
+    --cell-color: var(--status-missing);
+}
+.gradebook-page .is-assigned,
+.gradebook-page .is-none {
+    --cell-color: var(--muted);
+}
+
+.gradebook-cell.is-none .gradebook-cell-inner,
+.gradebook-average.is-none .gradebook-cell-inner {
+    background: transparent;
+}
+
+.gradebook-cell.is-missing .gradebook-value,
+.gradebook-cell.is-submitted .gradebook-value,
+.gradebook-cell.is-in_progress .gradebook-value {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+}
+
+.gradebook-mark {
+    position: absolute;
+    top: 1px;
+    right: var(--space-1);
+    font-size: var(--text-xs);
+    line-height: 1;
+}
+
+.gradebook-mark--late {
+    color: var(--status-missing);
+}
+
+.gradebook-mark--rework {
+    top: auto;
+    bottom: 1px;
+    color: var(--status-returned);
+}
+
+.gradebook-average-head,
+.gradebook-average {
+    border-left: var(--border-width) solid var(--border-strong);
+}
+
+.gradebook-average .gradebook-value,
+.gradebook-average .gradebook-cell-inner {
+    font-weight: var(--weight-black);
+}
+
+.gradebook-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: 0;
+    padding: 0;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    list-style: none;
+}
+
+.gradebook-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.gradebook-legend-swatch {
+    --cell-color: var(--muted);
+
+    border-radius: var(--radius-sm);
+    padding: 1px var(--space-2);
+    color: var(--cell-color);
+    background: color-mix(in srgb, var(--cell-color) 12%, var(--surface));
+    font-weight: var(--weight-bold);
+}

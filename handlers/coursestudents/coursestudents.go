@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions/courses"
+	"app/actions/gradebook"
 	"app/handlers/courseroute"
 	"app/policies"
 )
@@ -48,6 +49,20 @@ func Show(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 		props["notes"] = notes
+	}
+
+	// Прогрес — тим, хто бачить групу учня (CoursePolicy::viewProgress); клітинки
+	// ведуть на екран перевірки здачі.
+	canProgress, err := policies.CanViewProgress(r, viewer, course.ID, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if canProgress {
+		progress, err := gradebook.StudentProgress(r, &course, &user)
+		if err != nil {
+			return web.Fail(err)
+		}
+		props["progress"] = progress
 	}
 
 	return inertia.Render("Courses/Student", props)

@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { GroupBadge } from '@/components/GroupBadge/GroupBadge';
 import { IconButton } from '@/components/IconButton/IconButton';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
+import { StudentProgress } from '@/components/StudentProgress/StudentProgress';
 import { Select } from '@/components/Select/Select';
 import { Textarea } from '@/components/Textarea/Textarea';
 import { translateFormErrors } from '@/i18n/errors.uk';
@@ -18,12 +19,16 @@ import './Courses.css';
 
 const INDIVIDUAL = '';
 
+/** Викладачу клітинка веде на екран перевірки роботи, якщо робота є. */
+const reviewLink = (cell) => (cell.submission_id ? `/review/${cell.submission_id}` : null);
+
 /**
- * Учень курсу очима викладача: група, переведення, нотатки, вилучення.
- * Асистент бачить лише шапку; адміністратор переводить і вилучає, але
- * нотаток викладача не бачить (їх немає в props). Прогрес — G6.
+ * Учень курсу очима викладача: прогрес, група, переведення, нотатки, вилучення.
+ * Асистент бачить шапку й прогрес; адміністратор переводить і вилучає, але
+ * нотаток викладача не бачить (їх немає в props). `progress` — лише коли
+ * сервер дозволяє його бачити (інакше null).
  */
-export default function Student({ can = {}, course, groups = [], notes = [], student }) {
+export default function Student({ can = {}, course, groups = [], notes = [], progress = null, student }) {
     const [isRemoving, setIsRemoving] = useState(false);
     const { user } = student;
     const back = { label: `До курсу «${course.title}»`, to: `/courses/${course.id}` };
@@ -39,6 +44,15 @@ export default function Student({ can = {}, course, groups = [], notes = [], stu
                         {student.joined_at && <span>У курсі з {formatDayMonth(student.joined_at)}</span>}
                     </p>
                 </PageHeader>
+
+                {progress && (
+                    <section aria-labelledby="student-progress-heading" className="student-progress-section">
+                        <h2 className="course-heading" id="student-progress-heading">
+                            Прогрес
+                        </h2>
+                        <StudentProgress linkFor={reviewLink} progress={progress} />
+                    </section>
+                )}
 
                 {can.manageStudents && (
                     <div className="student-sections">

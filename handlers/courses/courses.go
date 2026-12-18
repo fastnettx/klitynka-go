@@ -14,6 +14,7 @@ import (
 	"app/access"
 	"app/actions/assignments"
 	"app/actions/courses"
+	"app/actions/gradebook"
 	"app/handlers/courseroute"
 	"app/models"
 	"app/policies"
@@ -152,6 +153,9 @@ func Show(r *web.Request) *web.Response {
 			"manageInvites":  viewer.CanManageInvites(),
 			// Завдання курсу — лише персоналу; обмежений асистент бачить досяжні йому.
 			"manageAssignments": viewer.CanManageAssignments(),
+			// Журнал — той самий персонал (G6); шкалу змінює викладач чи адміністратор.
+			"viewGradebook":      viewer.CanViewGradebook(),
+			"manageGradingScale": viewer.CanManageGradingScale(),
 		},
 		"assignments": []assignments.Summary{},
 	}
@@ -186,6 +190,14 @@ func Show(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 		props["members"], props["staffGroups"] = members, groups
+	case tabSettings:
+		if viewer.CanViewGradebook() {
+			scale, err := gradebook.Scale(r, &course)
+			if err != nil {
+				return web.Fail(err)
+			}
+			props["gradingScale"] = scale
+		}
 	}
 
 	return inertia.Render("Courses/Show", props)

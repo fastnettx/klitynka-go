@@ -243,6 +243,9 @@ const PATTERNS = [
     // `rule.Present` у Laravel Go: поле взагалі не надіслали (форма надсилає теги й бали завжди).
     [/^The .+ field must be present\.$/, () => 'Заповніть це поле.'],
     [/^The .+ field has a duplicate value\.$/, () => 'Значення не повинні повторюватися.'],
+    // Шкала оцінок: рівно 12 порогів (`size:12`); бал і поріг — не менше нуля.
+    [/^The .+ field must contain (\d+) items?\.$/, () => 'Неправильний формат даних.'],
+    [/^The .+ field must be at least (\d+(?:\.\d+)?)\.$/, (min) => `Не менше ${min.replace('.', ',')}.`],
     [/^The .+ field must have at least (\d+) items?\.$/, () => 'Оберіть хоча б один варіант.'],
     [/^The .+ field must not have more than (\d+) items?\.$/, (max) => `Не більше ${max}.`],
     [/^The .+ field must not be greater than 72 bytes\.$/, () => 'Пароль задовгий: не більше 72 байтів.'],

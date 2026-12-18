@@ -176,10 +176,12 @@ func Duplicate(ctx context.Context, problem *models.Problem, ownerID int64) (mod
 			return err
 		}
 
-		return attachments.CopyAll(ctx,
+		_, err := attachments.CopyAll(ctx,
 			attachments.Of[models.Problem](problem.ID),
 			attachments.Of[models.Problem](copy.ID),
 			models.CollectionFigures)
+
+		return err
 	})
 
 	return copy, err
