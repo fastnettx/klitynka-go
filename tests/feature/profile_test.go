@@ -103,22 +103,22 @@ func TestNotificationSettingsStoreOnlyDisabledEvents(t *testing.T) {
 	}
 
 	partial := url.Values{"email[weekly_digest]": {"0"}}
-	client.Put("/profile/notification-settings", partial).AssertInvalid()
+	client.Put("/profile/email-notifications", partial).AssertInvalid()
 
 	unknown := cloneValues(all)
 	unknown.Set("email[spam]", "1")
-	client.Put("/profile/notification-settings", unknown).AssertInvalid()
+	client.Put("/profile/email-notifications", unknown).AssertInvalid()
 
 	off := cloneValues(all)
 	off.Set("email[weekly_digest]", "0")
-	client.Put("/profile/notification-settings", off).AssertValid()
+	client.Put("/profile/email-notifications", off).AssertValid()
 	fresh := client.Find[models.User](user.ID)
 	if got := fresh.EmailNotifications; got == nil || len(got.V) != 1 || got.V["weekly_digest"] {
 		t.Fatalf("stored settings = %+v", got)
 	}
 	client.Get("/profile").AssertProp("emailNotifications.weekly_digest", false).AssertProp("emailNotifications.deadline_soon", true)
 
-	client.Put("/profile/notification-settings", all).AssertValid()
+	client.Put("/profile/email-notifications", all).AssertValid()
 	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "email_notifications": nil})
 }
 

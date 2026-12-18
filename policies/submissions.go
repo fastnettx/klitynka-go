@@ -58,10 +58,17 @@ func isOwnSubmission(ctx context.Context, user *models.User, submission *models.
 }
 
 // isParentsView — батьки бачать те саме, що й дитина: здачі курсів, де вона досі
-// вчиться. Звʼязки батьків з дітьми (ParentLink, `User::isParentOf`) зʼявляться в
-// G7; до того батьківської гілки немає.
-func isParentsView(context.Context, *models.User, *models.Submission) (bool, error) {
-	return false, nil
+// вчиться.
+func isParentsView(ctx context.Context, user *models.User, submission *models.Submission) (bool, error) {
+	if user == nil || submission.StudentID == user.ID {
+		return false, nil
+	}
+	parent, err := IsParentOf(ctx, user.ID, submission.StudentID)
+	if err != nil || !parent {
+		return false, err
+	}
+
+	return isStudentOfAssignmentCourse(ctx, submission.StudentID, submission.AssignmentID)
 }
 
 // isStudentOfAssignmentCourse — `$assignment->course->roleOf($user) === Student`;

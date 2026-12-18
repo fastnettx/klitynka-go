@@ -154,8 +154,9 @@ func TestRejectedApplicantCanReapplyOnlyAfterSevenDays(t *testing.T) {
 
 	client.Get("/application").AssertProp("application.status", "rejected").AssertProp("canReapply", false)
 	client.Get("/onboarding/teacher").AssertRedirect("/application")
+	// Дата в UTC, як у PHP (app.timezone = UTC).
 	client.Post("/teacher-application", applyForm("math")).
-		AssertInvalidMessage("subjects", "You can apply again after "+reviewed.Add(7*24*time.Hour).Format("2006-01-02")+".")
+		AssertInvalidMessage("subjects", "You can apply again after "+reviewed.UTC().Add(7*24*time.Hour).Format("2006-01-02")+".")
 
 	client.TravelTo(time.Now().Add(25 * time.Hour))
 	logIn(t, client, user) // сесія за добу спливла

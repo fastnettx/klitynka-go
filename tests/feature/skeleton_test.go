@@ -157,7 +157,7 @@ func TestGuestGetsEmptySharedProps(t *testing.T) {
 		AssertProp("auth.user", nil).
 		AssertPropCount("auth.roles", 0).
 		AssertPropCount("auth.permissions", 0).
-		AssertProp("notifications.unread", 0)
+		AssertProp("notifications_unread", 0)
 }
 
 func TestSharedPropsCarryRolesPermissionsAndUnreadCount(t *testing.T) {
@@ -182,7 +182,7 @@ func TestSharedPropsCarryRolesPermissionsAndUnreadCount(t *testing.T) {
 		AssertProp("auth.user.email", user.Email).
 		AssertProp("auth.roles", []any{"teacher"}).
 		AssertProp("auth.permissions", []any{"courses.create", "problems.create"}).
-		AssertProp("notifications.unread", 2)
+		AssertProp("notifications_unread", 2)
 }
 
 func TestErrorsRenderTheErrorPage(t *testing.T) {

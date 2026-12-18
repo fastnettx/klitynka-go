@@ -240,8 +240,32 @@ func Sync(ctx context.Context, userID int64, roles []Role) error {
 			}
 		}
 
-		return nil
+		return DropParentLinksOfLostRoles(ctx, userID)
 	})
+}
+
+// DropParentLinksOfLostRoles — DropParentLinksOfLostRolesService: учень, що став
+// викладачем, — уже не дитина: батьки не мають далі читати його роботи, а він сам не
+// має кабінету учня, щоб відвʼязати їх. Так само й батьки без ролі батьків. Тому разом
+// із роллю зникають і привʼязки цієї ролі. Викликати після кожної зміни ролей, що
+// може роль забрати (Sync; адмінка — G8).
+func DropParentLinksOfLostRoles(ctx context.Context, userID int64) error {
+	roles, err := RolesOf(ctx, userID)
+	if err != nil {
+		return err
+	}
+	if !slices.Contains(roles, Student) {
+		if _, err := db.Table("parent_links").WhereEq("student_id", userID).Delete(ctx); err != nil {
+			return err
+		}
+	}
+	if !slices.Contains(roles, Parent) {
+		if _, err := db.Table("parent_links").WhereEq("parent_id", userID).Delete(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 // ActiveUsersWith — активні користувачі, що мають право через свої ролі: кому писати про
