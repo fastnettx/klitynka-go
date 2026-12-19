@@ -61,7 +61,8 @@ jobs:
         steps:
             - uses: actions/checkout@v5
             - uses: docker/setup-buildx-action@v3
-            # Лише збирання: Go крос-компілює, QEMU не потрібен. Публікація — у G9.
+            # Лише перевірка, що образ збирається: Go крос-компілює, QEMU не потрібен.
+            # На сервер образ не публікується — його збирає сам сервер (deploy/deploy.sh).
             - uses: docker/build-push-action@v6
               with:
                   context: .

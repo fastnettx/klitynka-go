@@ -1,6 +1,9 @@
 package bootstrap
 
 import (
+	"os"
+	"strings"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -36,6 +39,7 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			m.Proxies = trustedProxies()
 			m.Web.Append(auth.Session[models.User]{})
 
 			m.Web.Append(inertia.Middleware{
@@ -118,4 +122,20 @@ func share(r *web.Request) (inertia.Props, error) {
 	props["admin_access"] = policies.NewAdminViewer(user, roles, permissions).CanAccessPanel()
 
 	return props, nil
+}
+
+// trustedProxies — проксі, яким вірити в X-Forwarded-* (TRUSTED_PROXIES через кому).
+// На сервері застосунок стоїть за Caddy, і без цього r.IP() давав би адресу Caddy
+// (ліміти спрацьовували б на всіх разом), а посилання й кукі сесії — http замість
+// https. Читається з оточення процесу: у контейнер його кладе Compose. Порожньо —
+// нікому не віримо (локально проксі немає).
+func trustedProxies() []string {
+	var proxies []string
+	for _, proxy := range strings.Split(os.Getenv("TRUSTED_PROXIES"), ",") {
+		if proxy = strings.TrimSpace(proxy); proxy != "" {
+			proxies = append(proxies, proxy)
+		}
+	}
+
+	return proxies
 }

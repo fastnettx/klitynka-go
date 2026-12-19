@@ -1,0 +1,35 @@
+# «Клітинка» на сервері: сайт і адмінка — один застосунок Go за Caddy (docs/DEPLOY.md).
+# SITE_ADDRESS — зазвичай APP_URL, напр. https://klitynka.pp.ua. Для https-адреси
+# Caddy сам отримує сертифікат Let's Encrypt і переадресовує http на https.
+# MEDIA_ORIGIN — адреса сховища файлів (MEDIA_PUBLIC_ENDPOINT): з неї браузер
+# вантажить фото за підписаними посиланнями, тож CSP має її дозволяти.
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# Фото розвʼязку до 10 МБ разом із формою — як post_max_size у PHP. Більше
+	# відсікається тут, не доходячи до застосунку.
+	request_body {
+		max_size 13MB
+	}
+
+	# X-Frame-Options і X-Content-Type-Options додає сам Laravel (SecurityHeaders).
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# Головний захист сесії від чужого скрипту — не дати йому виконатися.
+		#   script-src 'self' — сторінка Inertia лише з файлів збірки; дані сторінки
+		#     лежать у <script type="application/json">, а він не виконується;
+		#   style 'unsafe-inline' — MathLive і KaTeX вставляють власні стилі;
+		#   img — фото й малюнки за підписаними посиланнями сховища та аватари Google.
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: {$MEDIA_ORIGIN} https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+		-Server
+		-Via
+	}
+
+	# Імена файлів зі збірки Vite містять хеш — кешуються назавжди.
+	@assets path /build/assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	reverse_proxy app:8000
+}
