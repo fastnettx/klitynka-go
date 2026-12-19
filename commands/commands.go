@@ -6,6 +6,7 @@ var All = []laravel.Command{
 	&Inspire{},
 	&DeadlineReminders{},
 	&ParentDigest{},
+	&CreateAdmin{},
 	&PrototypeLocks{},
 	&PrototypeMail{},
 }

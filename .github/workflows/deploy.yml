@@ -1,0 +1,55 @@
+name: Deploy
+
+# Деплой на сервер Oracle (docs/DEPLOY.md, розділ 5): після зеленого CI на main
+# і вручну (Actions → Deploy → Run workflow). Поки змінна репозиторію
+# DEPLOY_ENABLED не дорівнює true, workflow пропускається: сервера ще немає.
+
+on:
+    workflow_run:
+        workflows: [CI]
+        types: [completed]
+        branches: [main]
+    workflow_dispatch:
+
+# Деплої йдуть по черзі; той, що вже почався, не обривається.
+concurrency:
+    group: deploy-production
+    cancel-in-progress: false
+
+permissions:
+    contents: read
+
+jobs:
+    deploy:
+        name: Deploy
+        if: >-
+            vars.DEPLOY_ENABLED == 'true' && (
+              (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+              (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+            )
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        environment: production
+
+        steps:
+            - name: SSH key
+              env:
+                  DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+                  DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+              run: |
+                  install -m 700 -d ~/.ssh
+                  printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+                  chmod 600 ~/.ssh/deploy_key
+                  # Відбиток сервера заданий заздалегідь: підмінений сервер не отримає з'єднання.
+                  printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+            # Той самий коміт, що пройшов CI, а не «що зараз у main». Ключ обмежений
+            # на сервері command="…/deploy.sh": передати можна лише хеш коміту.
+            - name: Deploy
+              env:
+                  DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+                  DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+                  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+              run: |
+                  ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+                    "$DEPLOY_USER@$DEPLOY_HOST" "$SHA"

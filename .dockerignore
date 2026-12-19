@@ -8,3 +8,5 @@ storage/logs/*
 /app
 /LOCAL_SETUP.md
 .claude
+.env.*
+deploy
