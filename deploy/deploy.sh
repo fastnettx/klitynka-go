@@ -61,11 +61,9 @@ main() {
 
     # Перестворюємо, а не перезапускаємо: так контейнери отримують новий образ і
     # свіжий .env, а воркер черги точно не лишається зі старим кодом.
+    # Збій перезапуску — так само привід для відкату, а не обрив посередині.
     step "Перезапуск"
-    restart_app
-
-    step "Перевірка"
-    if ! check_health "$(env_value APP_URL)"; then
+    if ! restart_app || ! { step "Перевірка" && check_health "$(env_value APP_URL)"; }; then
         rollback "$previous"
         exit 1
     fi
@@ -84,10 +82,20 @@ compose() {
 }
 
 restart_app() {
-    compose up -d --remove-orphans --force-recreate --no-deps app queue scheduler
+    compose up -d --remove-orphans --force-recreate --no-deps app queue scheduler || return 1
     # Caddy перестворювати не треба: образ сторонній, а Caddyfile підхоплює reload.
-    compose up -d --no-deps web
-    compose exec -T web caddy reload --config /etc/caddy/Caddyfile > /dev/null
+    # Щойно створений контейнер (перший деплой, зміна змінних) ще кілька секунд
+    # піднімає адмін-API — тож reload із повторами.
+    compose up -d --no-deps web || return 1
+    local attempt
+    for attempt in $(seq 1 10); do
+        if compose exec -T web caddy reload --config /etc/caddy/Caddyfile > /dev/null 2>&1; then
+            return 0
+        fi
+        sleep 1
+    done
+    echo "Caddy не перезавантажив конфігурацію." >&2
+    return 1
 }
 
 # Тег образу, з яким зараз працює сайт; порожньо — це перший деплой.
@@ -110,8 +118,7 @@ rollback() {
 
     step "Відкат на $previous"
     local failed="$APP_IMAGE_TAG"
-    APP_IMAGE_TAG="$previous" restart_app
-    if check_health "$(env_value APP_URL)"; then
+    if APP_IMAGE_TAG="$previous" restart_app && check_health "$(env_value APP_URL)"; then
         echo "Сайт працює на попередній версії $previous. Нову ($failed) треба виправити." >&2
     else
         echo "Попередня версія теж не відповідає — потрібне ручне втручання." >&2
@@ -143,10 +150,20 @@ env_value() {
     grep -E "^$1=" "$ENV_FILE" | tail -n 1 | cut -d= -f2- | sed -E 's/^"(.*)"$/\1/; s/^'"'"'(.*)'"'"'$/\1/'
 }
 
+# Звертаємося до Caddy на самій машині з потрібним хостом (--connect-to лишає
+# адресу, заголовок Host і SNI для сертифіката тими самими): так
+# перевірка не залежить від DNS (на першому деплої запис ще може поширюватися)
+# і від того, чи пускає хмара машину на її ж публічну IP.
 check_health() {
-    local url="$1/up"
+    local url="$1/up" host port
+    host="$(printf '%s' "$1" | sed -E 's#^[a-z]+://##; s#[/:].*$##')"
+    case "$1" in
+        https://*) port="$(env_value HTTPS_PORT)"; port="${port:-443}" ;;
+        *) port="$(env_value HTTP_PORT)"; port="${port:-80}" ;;
+    esac
     for _ in $(seq 1 30); do
-        if curl --fail --silent --show-error --max-time 5 --output /dev/null "$url" 2> /dev/null; then
+        if curl --fail --silent --show-error --max-time 5 --output /dev/null \
+            --connect-to "$host::127.0.0.1:$port" "$url" 2> /dev/null; then
             echo "$url відповідає"
             return 0
         fi
