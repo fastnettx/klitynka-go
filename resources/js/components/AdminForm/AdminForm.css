@@ -1,0 +1,89 @@
+.admin-form {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.admin-form-card {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.admin-form-grid {
+  display: grid;
+  /* Поле з підказкою чи помилкою вище за сусідні — сусіди не мають розтягуватись. */
+  align-items: start;
+  gap: var(--space-4) var(--space-5);
+  min-width: 0;
+}
+
+.admin-form-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-form-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-form-wide,
+.admin-form-section {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.admin-form-section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.admin-form-section h2 {
+  font-size: var(--text-lg);
+  margin: 0 0 var(--space-1);
+}
+
+.admin-form-section p {
+  margin: 0;
+}
+
+/* Поле з одиницею праворуч («% і більше») */
+.admin-suffix-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.admin-suffix-input .control {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.admin-suffix {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+/* Список прапорців (ролі) */
+.admin-checkbox-group {
+  display: grid;
+  gap: var(--space-2);
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.admin-checkbox-group legend {
+  color: var(--text-h);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+@media (max-width: 760px) {
+  .admin-form-grid--2,
+  .admin-form-grid--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

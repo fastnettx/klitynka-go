@@ -1,0 +1,56 @@
+.admin-page {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+}
+
+/* Блок «назва — значення» на картці (заявка викладача) */
+.admin-details {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    margin: 0;
+}
+
+.admin-details > div {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.admin-details dt {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+}
+
+.admin-details dd {
+    color: var(--text-h);
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.admin-details .is-wide {
+    grid-column: 1 / -1;
+}
+
+.admin-section {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.admin-section h2 {
+    font-size: var(--text-lg);
+    margin: 0;
+}
+
+.admin-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+}
+
+.admin-muted {
+    color: var(--muted);
+}
