@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { adminNavItemsFor, navItemsFor } from './navItems';
+import { adminNavItems, navItemsFor } from './navItems';
 
 const labels = (user) => navItemsFor(user).map((item) => item.label);
 
@@ -40,11 +40,17 @@ describe('navItemsFor', () => {
         expect(items.filter((item) => item.to === '/dashboard').map((item) => item.label)).toEqual(['Сьогодні']);
     });
 
-    it('адміністратор отримує посилання на заявки в адмінці', () => {
-        const items = navItemsFor({ roles: ['admin'], permissions: ['teacher-applications.view'] });
+    it('посилання на адмінку — лише з admin_access', () => {
+        const auth = { roles: ['admin'], permissions: ['teacher-applications.view'] };
 
-        expect(items.map((item) => item.label)).toEqual(['Курси', 'Сповіщення', 'Профіль', 'Заявки викладачів']);
-        expect(items.at(-1).to).toBe('/admin/teacher-applications');
+        expect(navItemsFor(auth, 0, true).map((item) => item.label)).toEqual([
+            'Курси',
+            'Сповіщення',
+            'Профіль',
+            'Адмінка',
+        ]);
+        expect(navItemsFor(auth, 0, true).at(-1).to).toBe('/admin');
+        expect(navItemsFor(auth, 0, false).map((item) => item.label)).not.toContain('Адмінка');
     });
 
     it('лічильник непрочитаних стоїть на пункті «Сповіщення»', () => {
@@ -54,10 +60,23 @@ describe('navItemsFor', () => {
     });
 });
 
-describe('adminNavItemsFor', () => {
-    it('показує лише розділи, на які є право, і дорогу назад до кабінету', () => {
-        const items = adminNavItemsFor({ roles: ['admin'], permissions: ['users.view', 'lesson-requests.view'] });
+describe('adminNavItems', () => {
+    it('бере розділи з props, зберігає групу й лічильник і додає дорогу до кабінету', () => {
+        const items = adminNavItems([
+            {
+                key: 'lesson-requests',
+                label: 'Заявки на заняття',
+                href: '/admin/lesson-requests',
+                badge: 2,
+                group: null,
+            },
+            { key: 'roles', label: 'Ролі', href: '/admin/roles', badge: null, group: 'Доступ' },
+        ]);
 
-        expect(items.map((item) => item.to)).toEqual(['/admin/users', '/admin/lesson-requests', '/courses']);
+        expect(items.map((item) => [item.to, item.badge, item.group])).toEqual([
+            ['/admin/lesson-requests', 2, null],
+            ['/admin/roles', 0, 'Доступ'],
+            ['/dashboard', undefined, null],
+        ]);
     });
 });

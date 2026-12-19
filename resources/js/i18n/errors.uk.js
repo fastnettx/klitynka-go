@@ -234,6 +234,8 @@ const PATTERNS = [
     [/^The .+ field must be a number\.$/, () => 'Введіть число.'],
     [/^The .+ field must be a valid date\.$/, () => 'Введіть дату.'],
     [/^The .+ field must be between (\d+) and (\d+)\.$/, (min, max) => `Від ${min} до ${max}.`],
+    // Числове `max` (пороги шкали в адмінці: 1–100).
+    [/^The .+ field must not be greater than (\d+(?:\.\d+)?)\.$/, (max) => `Не більше ${max.replace('.', ',')}.`],
     [/^The .+ field format is invalid\.$/, () => 'Неправильний формат.'],
     [/^The .+ field must be a date after or equal to .+\.$/, () => 'Дата не може бути раніше за дозволену.'],
     [/^The .+ field must be true or false\.$/, () => 'Оберіть так або ні.'],
@@ -299,6 +301,8 @@ function moreErrorsSuffix(count) {
     return ` (і ще ${count})`;
 }
 
+const CYRILLIC = /[\u0400-\u04FF]/;
+
 // Лише власні ключі: «constructor» чи «toString» не мають ставати «перекладом».
 function lookup(dictionary, key) {
     return Object.hasOwn(dictionary, key) ? dictionary[key] : null;
@@ -324,6 +328,12 @@ export function translateMessage(message) {
                 break;
             }
         }
+    }
+
+    // Адмінка (G8) подекуди відповідає вже українською — так, як писала Filament
+    // («Ця пошта вже зайнята іншим користувачем.»). Такий текст показуємо як є.
+    if (!translated && CYRILLIC.test(base)) {
+        translated = base;
     }
 
     if (!translated) {

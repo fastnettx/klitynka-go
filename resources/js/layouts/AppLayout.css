@@ -142,3 +142,15 @@
 .app-layout-status {
     margin-bottom: var(--space-5);
 }
+
+/* Підпис частини застосунку поруч із логотипом («адмінка») */
+.app-layout-area {
+    align-self: center;
+    border-radius: var(--radius-full);
+    background: var(--pen-bg);
+    color: var(--pen);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    margin-left: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+}

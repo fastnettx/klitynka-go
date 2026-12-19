@@ -21,6 +21,7 @@ import (
 	"app/listeners"
 	"app/mails"
 	"app/models"
+	"app/policies"
 	"app/resources"
 	"app/routes"
 	"app/services"
@@ -79,7 +80,7 @@ func Options() laravel.Options {
 // на кожен запит: три короткі запити, зате зміна ролі видна одразу. Лічильник —
 // окремий ключ верхнього рівня `notifications_unread`: клієнт оновлює лише його
 // (router.reload({only: ['notifications_unread']})), а `notifications` — prop
-// сторінки сповіщень.
+// сторінки сповіщень. `admin_access` — чи відкривається адмінка (User::canAccessPanel).
 func share(r *web.Request) (inertia.Props, error) {
 	props := inertia.Props{
 		"name":                 config.From(r).App.Name,
@@ -88,6 +89,7 @@ func share(r *web.Request) (inertia.Props, error) {
 		"auth.roles":           []access.Role{},
 		"auth.permissions":     []access.Permission{},
 		"notifications_unread": 0,
+		"admin_access":         false,
 	}
 
 	user := models.CurrentUser(r)
@@ -112,6 +114,8 @@ func share(r *web.Request) (inertia.Props, error) {
 	props["auth.roles"] = roles
 	props["auth.permissions"] = permissions
 	props["notifications_unread"] = unread
+	// Посилання «Адмінка» в меню — з уже прочитаних ролей і прав, без запиту.
+	props["admin_access"] = policies.NewAdminViewer(user, roles, permissions).CanAccessPanel()
 
 	return props, nil
 }

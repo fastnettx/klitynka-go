@@ -17,9 +17,10 @@ import './AppLayout.css';
  * Каркас кабінету й адмінки: бічне меню на широкому екрані, верхня смуга з кнопкою
  * меню — на телефоні. Відкрите мобільне меню робить решту сторінки `inert`:
  * Tab не тікає під затемнення, а Esc закриває меню й повертає фокус на кнопку.
- * Які пункти в меню — вирішує макет (`AppLayout`, `AdminLayout`).
+ * Які пункти в меню — вирішує макет (`AppLayout`, `AdminLayout`). `area` — підпис
+ * поруч із логотипом («адмінка»), щоб було видно, в якій частині застосунку людина.
  */
-export function AppShell({ children, items, title }) {
+export function AppShell({ area, children, items, title }) {
     const { auth, status } = usePage().props;
     const { url } = usePage();
     const user = auth?.user ?? null;
@@ -74,12 +75,17 @@ export function AppShell({ children, items, title }) {
                 </a>
 
                 <aside className="app-layout-sidebar">
-                    <Sidebar currentUrl={url} items={items} onLogout={logout} user={user} />
+                    <Sidebar area={area} currentUrl={url} items={items} onLogout={logout} user={user} />
                 </aside>
 
                 <header className="app-layout-topbar" inert={isMenuOpen}>
-                    <Link aria-label="Клітинка — на головну" className="app-layout-topbar-brand" href="/">
+                    <Link
+                        aria-label={area ? `Клітинка — ${area}` : 'Клітинка — на головну'}
+                        className="app-layout-topbar-brand"
+                        href="/"
+                    >
                         <Logo size={28} />
+                        {area && <span className="app-layout-area">{area}</span>}
                     </Link>
                     <div className="app-layout-topbar-actions">
                         <Link
@@ -121,6 +127,7 @@ export function AppShell({ children, items, title }) {
                                 onClick={closeMenu}
                             />
                             <Sidebar
+                                area={area}
                                 currentUrl={url}
                                 items={items}
                                 onLogout={logout}

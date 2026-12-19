@@ -126,6 +126,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		})
 	})
 
+	adminRoutes(route)
+
 	// Вітрина компонентів — інструмент розробки, у продакшні її немає.
 	if cfg.App.Env != config.Production {
 		route.Get("/dev/ui", devui.Show).Name("dev.ui")

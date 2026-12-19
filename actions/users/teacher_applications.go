@@ -2,6 +2,7 @@ package users
 
 import (
 	"context"
+	"slices"
 	"strings"
 
 	"go.laravel.com/date"
@@ -116,4 +117,94 @@ func notifyReviewers(ctx context.Context, applicant models.User, application mod
 	}
 
 	return nil
+}
+
+// alreadyDecided — відмова LockPendingTeacherApplicationService.
+const alreadyDecided = "Only an application under review can be decided."
+
+// lockPending — LockPendingTeacherApplicationService: блокує рядки заявника й заявки
+// (у такому порядку, як онбординг, що теж скасовує заявку) і перевіряє, що заявка ще
+// на розгляді. Тоді «Підтвердити» адміністратора й «увійти як учень» заявника йдуть по
+// черзі, а двоє адміністраторів не вирішать ту саму заявку двічі. Викликати в транзакції.
+func lockPending(ctx context.Context, applicationID int64) (models.TeacherApplication, models.User, error) {
+	application, err := model.Find[models.TeacherApplication](ctx, applicationID)
+	if err != nil {
+		return application, models.User{}, err
+	}
+	user, err := model.Query[models.User]().WhereEq("id", application.UserID).LockForUpdate().First(ctx)
+	if err != nil {
+		return application, user, err
+	}
+	application, err = model.Query[models.TeacherApplication]().WhereEq("id", applicationID).LockForUpdate().First(ctx)
+	if err != nil {
+		return application, user, err
+	}
+	if application.Status != models.ApplicationPending {
+		return application, user, input.Invalid("application", alreadyDecided)
+	}
+
+	return application, user, nil
+}
+
+// Approve — ApproveTeacherApplicationService: людина отримує роль викладача й лист.
+// Одна глобальна роль на людину: учень чи батьки, що стали викладачем, більше не мають
+// кабінету учня чи батьків (і привʼязок батьків — Sync їх прибирає). Лист у черзі
+// чекає коміту.
+func Approve(ctx context.Context, applicationID, reviewerID int64, appURL string) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		application, user, err := lockPending(ctx, applicationID)
+		if err != nil {
+			return err
+		}
+
+		if err := model.Update(ctx, &application, db.Values{
+			"status":      models.ApplicationApproved,
+			"reviewed_by": reviewerID,
+			"reviewed_at": date.Now(ctx),
+		}); err != nil {
+			return err
+		}
+
+		current, err := access.RolesOf(ctx, user.ID)
+		if err != nil {
+			return err
+		}
+		roles := []access.Role{}
+		for _, role := range append(current, access.Teacher) {
+			if !slices.Contains(access.SelfAssignable, role) && !slices.Contains(roles, role) {
+				roles = append(roles, role)
+			}
+		}
+		if err := access.Sync(ctx, user.ID, roles); err != nil {
+			return err
+		}
+
+		return mail.To(&user).Queue(ctx, mails.TeacherApplicationApproved{URL: appURL})
+	})
+}
+
+// Reject — RejectTeacherApplicationService: відмова з причиною й лист заявнику.
+func Reject(ctx context.Context, applicationID, reviewerID int64, reason, appURL string) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		application, user, err := lockPending(ctx, applicationID)
+		if err != nil {
+			return err
+		}
+
+		now := date.Now(ctx)
+		if err := model.Update(ctx, &application, db.Values{
+			"status":        models.ApplicationRejected,
+			"reviewed_by":   reviewerID,
+			"reviewed_at":   now,
+			"reject_reason": reason,
+		}); err != nil {
+			return err
+		}
+
+		return mail.To(&user).Queue(ctx, mails.TeacherApplicationRejected{
+			Reason:      reason,
+			ReapplyFrom: now.Add(accounts.ReapplyAfter).Format("02.01.2006"),
+			URL:         appURL,
+		})
+	})
 }

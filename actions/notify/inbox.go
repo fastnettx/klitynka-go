@@ -89,3 +89,11 @@ func MarkAllRead(ctx context.Context, userID int64) error {
 
 	return err
 }
+
+// DeleteAllOf — усі сповіщення користувача (перед видаленням акаунта: у таблиці
+// поліморфний звʼязок без зовнішнього ключа, каскаду немає).
+func DeleteAllOf(ctx context.Context, userID int64) error {
+	_, err := own(userID).Delete(ctx)
+
+	return err
+}

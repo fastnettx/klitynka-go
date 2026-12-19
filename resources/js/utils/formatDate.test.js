@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { formatDayMonth, formatDeadline, formatMoment } from './formatDate';
+import {
+    formatDateTime,
+    formatDayMonth,
+    formatDeadline,
+    formatMoment,
+    fromDateTimeLocal,
+    toDateTimeLocal,
+} from './formatDate';
 
 describe('formatDayMonth', () => {
     const now = new Date(2026, 11, 5);
@@ -41,5 +48,22 @@ describe('formatMoment', () => {
 
     it('порожнє — порожній рядок', () => {
         expect(formatMoment(null, now)).toBe('');
+    });
+});
+
+describe('formatDateTime', () => {
+    it('показує дату й час цифрами', () => {
+        expect(formatDateTime(new Date(2026, 11, 5, 9, 7))).toBe('05.12.2026, 09:07');
+        expect(formatDateTime(null)).toBe('');
+    });
+});
+
+describe('datetime-local', () => {
+    it('переводить ISO в значення поля й назад без зсуву', () => {
+        const local = toDateTimeLocal(new Date(2026, 11, 5, 9, 7).toISOString());
+
+        expect(local).toBe('2026-12-05T09:07');
+        expect(fromDateTimeLocal(local)).toBe(new Date(2026, 11, 5, 9, 7).toISOString());
+        expect(fromDateTimeLocal('')).toBeNull();
     });
 });
