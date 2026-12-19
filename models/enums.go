@@ -185,3 +185,53 @@ const (
 	GoogleAlreadyLinked   GoogleAuthError = "google_already_linked"
 	AccountInactive       GoogleAuthError = "account_inactive"
 )
+
+// Label — назва статусу заявки викладача (TeacherApplicationStatus::label).
+func (s TeacherApplicationStatus) Label() string {
+	switch s {
+	case ApplicationPending:
+		return "На розгляді"
+	case ApplicationApproved:
+		return "Підтверджено"
+	case ApplicationRejected:
+		return "Відхилено"
+	case ApplicationCancelled:
+		return "Скасовано"
+	default:
+		return string(s)
+	}
+}
+
+// TeacherApplicationStatuses — статуси заявки по порядку, як `cases()`.
+var TeacherApplicationStatuses = []TeacherApplicationStatus{
+	ApplicationPending, ApplicationApproved, ApplicationRejected, ApplicationCancelled,
+}
+
+// Label — назва статусу заявки на заняття (LessonRequestStatus::label).
+func (s LessonRequestStatus) Label() string {
+	switch s {
+	case LessonRequestNew:
+		return "Нова"
+	case LessonRequestContacted:
+		return "Звʼязалися"
+	case LessonRequestClosed:
+		return "Закрита"
+	default:
+		return string(s)
+	}
+}
+
+// Color — колір бейджа в адмінці (LessonRequestStatus::color).
+func (s LessonRequestStatus) Color() string {
+	switch s {
+	case LessonRequestNew:
+		return "warning"
+	case LessonRequestContacted:
+		return "info"
+	default:
+		return "gray"
+	}
+}
+
+// LessonRequestStatuses — статуси заявки на заняття по порядку, як `cases()`.
+var LessonRequestStatuses = []LessonRequestStatus{LessonRequestNew, LessonRequestContacted, LessonRequestClosed}

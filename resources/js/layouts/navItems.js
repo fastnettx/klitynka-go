@@ -1,3 +1,5 @@
+import { plural } from '@/utils/plural';
+
 /**
  * Пункти меню за ролями зі shared props `auth` (`{ roles, permissions }`).
  * Ролей може бути кілька (викладач, який водночас учень), тож меню — їхнє
@@ -9,7 +11,7 @@ const has = (auth, role) => (auth?.roles ?? []).includes(role);
 const can = (auth, permission) => (auth?.permissions ?? []).includes(permission);
 const isTeacherOrAdmin = (auth) => has(auth, 'teacher') || has(auth, 'admin');
 
-export function navItemsFor(auth, unreadCount = 0) {
+export function navItemsFor(auth, unreadCount = 0, adminAccess = false) {
     const items = [];
 
     // Викладач починає з головної: що перевірити й хто не здав. Викладач, який
@@ -45,32 +47,39 @@ export function navItemsFor(auth, unreadCount = 0) {
     items.push({ to: '/notifications', label: 'Сповіщення', icon: 'bell', badge: unreadCount });
     items.push({ to: '/profile', label: 'Профіль', icon: 'settings' });
 
-    if (can(auth, 'teacher-applications.view')) {
-        items.push({ to: '/admin/teacher-applications', label: 'Заявки викладачів', icon: 'users' });
+    // Адмінка — лише тим, кого туди пустить сервер (shared prop `admin_access`).
+    if (adminAccess) {
+        items.push({ to: '/admin', label: 'Адмінка', icon: 'table' });
     }
 
     return items;
 }
 
-/** Меню адмінки: лише розділи, на які є право. */
-export function adminNavItemsFor(auth) {
-    return [
-        { to: '/admin/users', label: 'Користувачі', icon: 'users', permission: 'users.view' },
-        { to: '/admin/roles', label: 'Ролі', icon: 'settings', permission: 'roles.view' },
-        {
-            to: '/admin/teacher-applications',
-            label: 'Заявки викладачів',
-            icon: 'folder',
-            permission: 'teacher-applications.view',
-        },
-        {
-            to: '/admin/lesson-requests',
-            label: 'Заявки на заняття',
-            icon: 'message',
-            permission: 'lesson-requests.view',
-        },
-    ]
-        .filter((item) => can(auth, item.permission))
-        .map(({ permission: _permission, ...item }) => item)
-        .concat({ to: '/courses', label: 'До кабінету', icon: 'arrowLeft' });
+const ADMIN_ICONS = {
+    'lesson-requests': 'message',
+    'teacher-applications': 'folder',
+    users: 'users',
+    courses: 'book',
+    groups: 'layers',
+    'grading-scales': 'chart',
+    roles: 'settings',
+    permissions: 'check',
+};
+
+/**
+ * Меню адмінки з props `admin.nav` (`{ key, label, href, badge, group }`): сервер уже
+ * лишив тільки дозволені розділи в потрібному порядку. Наприкінці — дорога назад.
+ */
+export function adminNavItems(nav = []) {
+    return nav
+        .map((item) => ({
+            to: item.href,
+            label: item.label,
+            icon: ADMIN_ICONS[item.key] ?? 'folder',
+            badge: item.badge ?? 0,
+            // Лічильник в адмінці — нові заявки, а не непрочитані сповіщення.
+            badgeLabel: item.badge ? plural(item.badge, 'нова', 'нові', 'нових') : undefined,
+            group: item.group ?? null,
+        }))
+        .concat({ to: '/dashboard', label: 'До кабінету', icon: 'arrowLeft', group: null });
 }

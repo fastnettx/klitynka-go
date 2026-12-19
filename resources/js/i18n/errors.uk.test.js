@@ -265,3 +265,23 @@ describe('повідомлення банку задач (G4)', () => {
         expect(translateMessage(english)).toBe(ukrainian);
     });
 });
+
+describe('адмінка (G8)', () => {
+    it('український текст сервера показує як є', () => {
+        expect(translateMessage('Ця пошта вже зайнята іншим користувачем.')).toBe(
+            'Ця пошта вже зайнята іншим користувачем.',
+        );
+        expect(translateMessage('Користувача не видалено. Свій акаунт видалити не можна.')).toBe(
+            'Користувача не видалено. Свій акаунт видалити не можна.',
+        );
+    });
+
+    it('перекладає числовий максимум порога', () => {
+        expect(translateMessage('The min 12 field must not be greater than 100.')).toBe('Не більше 100.');
+        expect(translateMessage('The min 12 field must be at least 1.')).toBe('Не менше 1.');
+    });
+
+    it('незнайомий англійський текст лишається без перекладу', () => {
+        expect(translateMessage('Something unexpected happened.')).toBeNull();
+    });
+});

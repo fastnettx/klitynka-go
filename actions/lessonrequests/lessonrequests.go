@@ -5,6 +5,7 @@ import (
 	"context"
 	"log/slog"
 
+	"go.laravel.com/db"
 	"go.laravel.com/mail"
 	"go.laravel.com/model"
 
@@ -54,4 +55,14 @@ func Create(ctx context.Context, request Request, listURL string) error {
 	}
 
 	return nil
+}
+
+// SetStatus — UpdateLessonRequestStatusService: адмін звʼязався з людиною чи закрив заявку.
+func SetStatus(ctx context.Context, request *models.LessonRequest, status models.LessonRequestStatus) error {
+	return model.Update(ctx, request, db.Values{"status": status})
+}
+
+// Delete — дані заявки (імʼя й контакт людини) видаляються назавжди.
+func Delete(ctx context.Context, request *models.LessonRequest) error {
+	return model.Delete(ctx, request)
 }
