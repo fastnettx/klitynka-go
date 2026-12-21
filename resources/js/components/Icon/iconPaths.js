@@ -36,6 +36,8 @@ export const ICON_PATHS = {
   zoomOut: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 4.5 4.5M8 11h6',
   message: 'M4.5 5h15v10.5H9L4.5 19.5Z',
   arrowRight: 'M5 12h14m-6-6 6 6-6 6',
+  star: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z',
+  trophy: 'M8 20.5h8M12 16v4.5M7 4h10v5a5 5 0 0 1-10 0ZM17 5.5h3v1.5a3 3 0 0 1-3 3M7 5.5H4v1.5a3 3 0 0 0 3 3',
 }
 
 export const ICON_NAMES = Object.keys(ICON_PATHS)

@@ -232,3 +232,37 @@ func (m ParentDigest) Build() mail.Message {
 func (m ParentDigest) DigestText() string {
 	return strings.Join(m.Build().Data.(Message).Lines, "\n")
 }
+
+// BonusLessonEarned — викладачу чи адміністратору: учень набрав зірок на безкоштовне
+// заняття (G10). Course порожній у листі адміністратору.
+type BonusLessonEarned struct {
+	Student string
+	Stars   int
+	Course  string
+	URL     string
+}
+
+func (m BonusLessonEarned) Build() mail.Message {
+	who := m.Student
+	if m.Course != "" {
+		who += " (курс " + quoted(m.Course) + ")"
+	}
+
+	return classroom("Учень заробив безкоштовне заняття", []string{
+		who + " отримує безкоштовне заняття за " + starsFor(m.Stars) + " у «Цікавих задачах».",
+		"Після заняття позначте його проведеним.",
+	}, Button{Label: "Відкрити", URL: m.URL})
+}
+
+// starsFor — «за 21 зірку», «за 52 зірки», «за 50 зірок».
+func starsFor(count int) string {
+	word := "зірок"
+	switch {
+	case count%10 == 1 && count%100 != 11:
+		word = "зірку"
+	case count%10 >= 2 && count%10 <= 4 && (count%100 < 12 || count%100 > 14):
+		word = "зірки"
+	}
+
+	return fmt.Sprint(count) + " " + word
+}

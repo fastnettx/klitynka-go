@@ -114,3 +114,9 @@ func AnswerPhotos() middleware.Throttle {
 func Comments() middleware.Throttle {
 	return middleware.ThrottlePerMinute(20).WithBucket("comments")
 }
+
+// PuzzleAnswers — відповіді на головоломки: 30 на хвилину на користувача. Пауза після
+// помилки стримує перебір на одній головоломці, цей ліміт — потік запитів загалом.
+func PuzzleAnswers() middleware.Throttle {
+	return middleware.ThrottlePerMinute(30).WithBucket("puzzle-answers")
+}

@@ -14,6 +14,7 @@ import (
 
 	"app/access"
 	"app/actions/parents"
+	"app/actions/puzzles"
 	"app/actions/users"
 	"app/models"
 )
@@ -35,16 +36,31 @@ func Show(r *web.Request) *web.Response {
 	}
 	// Розділ «Батьки» — лише в учня (policies.ManageParents: роль учня).
 	var linkedParents *parents.StudentParents
+	// Зірки й відзнаки за головоломки (G10) — теж лише в учня.
+	var puzzleSummary *puzzles.Summary
 	if slices.Contains(roles, access.Student) {
 		overview, err := parents.Overview(r, user.ID)
 		if err != nil {
 			return web.Fail(err)
 		}
 		linkedParents = &overview
+
+		puzzlesOn, err := puzzles.Enabled(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		if puzzlesOn {
+			summary, err := puzzles.SummaryOf(r, user.ID)
+			if err != nil {
+				return web.Fail(err)
+			}
+			puzzleSummary = &summary
+		}
 	}
 
 	return inertia.Render("Profile/Show", inertia.Props{
 		"parents": linkedParents,
+		"puzzles": puzzleSummary,
 		"profile": inertia.Props{
 			"name":       user.Name,
 			"email":      user.Email,

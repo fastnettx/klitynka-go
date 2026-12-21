@@ -35,10 +35,10 @@ function ChoiceOptions({ disabled, legend, onChange, options, value }) {
 /**
  * Поле відповіді за типом задачі. Значення одразу йде в `onChange` —
  * зберігає його автозбереження сторінки. Для задачі «файл» поля немає:
- * відповідь — фото.
+ * відповідь — фото. `label` замінює підпис «Відповідь до задачі N» (головоломки).
  */
-export function AnswerField({ disabled, number, onChange, problem, value }) {
-    const label = `Відповідь до задачі ${number}`;
+export function AnswerField({ disabled, label: customLabel, number, onChange, problem, value }) {
+    const label = customLabel ?? `Відповідь до задачі ${number}`;
 
     switch (problem.answer_type) {
         case 'number':

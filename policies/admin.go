@@ -54,6 +54,7 @@ func (v *AdminViewer) can(permission access.Permission) bool {
 var panelPermissions = []access.Permission{
 	access.UsersView, access.CoursesView, access.RolesView, access.PermissionsView,
 	access.TeacherApplicationsView, access.LessonRequestsView,
+	access.PuzzlesView, access.BonusLessonsView,
 }
 
 // CanAccessPanel — User::canAccessPanel: активний акаунт і роль адміністратора або
@@ -130,6 +131,22 @@ func (v *AdminViewer) CanViewGradingScales() bool { return v.can(access.CoursesV
 func (v *AdminViewer) CanEditGradingScale(isSystem bool) bool {
 	return isSystem && v.can(access.CoursesUpdate)
 }
+
+// Головоломки (G10) — без відповідника у Filament.
+
+func (v *AdminViewer) CanViewPuzzles() bool  { return v.can(access.PuzzlesView) }
+func (v *AdminViewer) CanCreatePuzzle() bool { return v.can(access.PuzzlesCreate) }
+func (v *AdminViewer) CanEditPuzzle() bool   { return v.can(access.PuzzlesUpdate) }
+
+// CanDeletePuzzle — лише чернетку: за опубліковану вже могли дати зірки.
+func (v *AdminViewer) CanDeletePuzzle(puzzle *models.Puzzle) bool {
+	return puzzle.Status == models.PuzzleDraft && v.can(access.PuzzlesDelete)
+}
+
+// Бонусні заняття (G10).
+
+func (v *AdminViewer) CanViewBonusLessons() bool   { return v.can(access.BonusLessonsView) }
+func (v *AdminViewer) CanManageBonusLessons() bool { return v.can(access.BonusLessonsManage) }
 
 // Доступ (RoleResource, PermissionResource) — лише перегляд.
 

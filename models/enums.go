@@ -170,7 +170,38 @@ const (
 	EventCommentAdded       NotificationEvent = "comment_added"
 	EventParentLinked       NotificationEvent = "parent_linked"
 	EventWeeklyDigest       NotificationEvent = "weekly_digest"
+	// EventBonusLessonEarned — викладачам курсів учня й адміністраторам: учень набрав
+	// зірок на безкоштовне заняття (G10).
+	EventBonusLessonEarned NotificationEvent = "bonus_lesson_earned"
 )
+
+// PuzzleStatus — чернетку бачить лише адмінка, опубліковану — учні, архівна зникає зі
+// списку, але зароблені за неї зірки лишаються.
+type PuzzleStatus string
+
+const (
+	PuzzleDraft     PuzzleStatus = "draft"
+	PuzzlePublished PuzzleStatus = "published"
+	PuzzleArchived  PuzzleStatus = "archived"
+)
+
+// PuzzleStatuses — статуси по порядку.
+var PuzzleStatuses = []PuzzleStatus{PuzzleDraft, PuzzlePublished, PuzzleArchived}
+
+// Label — назва статусу головоломки для адмінки.
+func (s PuzzleStatus) Label() string {
+	switch s {
+	case PuzzlePublished:
+		return "Опубліковано"
+	case PuzzleArchived:
+		return "В архіві"
+	default:
+		return "Чернетка"
+	}
+}
+
+// PuzzleAnswerTypes — головоломку перевіряє лише система, тому тексту й фото немає.
+var PuzzleAnswerTypes = []AnswerType{AnswerNumber, AnswerExpression, AnswerChoice, AnswerMultiChoice}
 
 // GoogleAuthError — код невдалого входу через Google; фронтенд перекладає його.
 type GoogleAuthError string

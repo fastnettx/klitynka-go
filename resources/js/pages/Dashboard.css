@@ -124,3 +124,29 @@
 .parent-link-card {
     max-width: 32rem;
 }
+
+.dashboard-puzzle {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    justify-content: space-between;
+}
+
+.dashboard-puzzle-text {
+    align-items: flex-start;
+    display: flex;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+}
+
+.dashboard-puzzle-text svg {
+    color: var(--warning);
+    flex: none;
+    margin-top: 2px;
+}
+
+.parent-puzzles-title {
+    font-size: var(--text-md);
+    margin: 0 0 var(--space-3);
+}

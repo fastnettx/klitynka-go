@@ -9,11 +9,13 @@ import (
 	"go.laravel.com/numeric"
 )
 
-// Attachable — модель, до якої чіпляються файли: *Problem (рисунки) чи *Answer (фото).
+// Attachable — модель, до якої чіпляються файли: *Problem і *Puzzle (рисунки) чи
+// *Answer (фото).
 type Attachable interface{ attachable() }
 
 func (*Problem) attachable() {}
 func (*Answer) attachable()  {}
+func (*Puzzle) attachable()  {}
 
 // Колекції вкладень, як у medialibrary PHP-версії.
 const (

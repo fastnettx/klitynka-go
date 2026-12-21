@@ -101,7 +101,8 @@ func demo(ctx context.Context) error {
 			return u, access.Sync(ctx, u.ID, []access.Role{role})
 		}
 
-		if _, err := user(demoAdmin, "Адміністратор", access.Admin); err != nil {
+		admin, err := user(demoAdmin, "Адміністратор", access.Admin)
+		if err != nil {
 			return err
 		}
 		teacher, err := user(demoTeacher, "Наталія Петрівна", access.Teacher)
@@ -154,7 +155,11 @@ func demo(ctx context.Context) error {
 			return err
 		}
 
-		return seedDemoAssignments(ctx, course, teacher)
+		if err := seedDemoAssignments(ctx, course, teacher); err != nil {
+			return err
+		}
+
+		return seedDemoPuzzles(ctx, admin, students)
 	})
 }
 

@@ -26,6 +26,7 @@ import (
 	"go.laravel.com/notification"
 	"go.laravel.com/numeric"
 
+	"app/access"
 	"app/mails"
 	"app/models"
 	"app/notifications"
@@ -391,4 +392,80 @@ func ParentLinked(ctx context.Context, linkID int64) {
 		Email: parent.Email,
 		URL:   link(ctx, "/profile#parents"),
 	})
+}
+
+// BonusLessonEarned — учень набрав зірок на безкоштовне заняття (G10): викладачам
+// активних курсів, де він учень, і адміністраторам з правом bonus-lessons.manage.
+// Викладач відкриває рейтинг курсу (там список занять), адміністратор — адмінку.
+// Викликати після коміту розвʼязання.
+func BonusLessonEarned(ctx context.Context, bonusID int64) {
+	bonus, err := model.Query[models.BonusLesson]().With("user").WhereEq("id", bonusID).First(ctx)
+	if db.IsNotFound(err) || (err == nil && bonus.User == nil) {
+		return
+	}
+	if err != nil {
+		report(ctx, "loading bonus lesson", err)
+		return
+	}
+	student := bonus.User
+
+	type teaching struct {
+		UserID   int64
+		CourseID int64
+		Title    string
+	}
+	courses, err := db.Select[teaching](ctx,
+		`select t.user_id, c.id as course_id, c.title from enrollments s
+		 join courses c on c.id = s.course_id and c.status = ?
+		 join enrollments t on t.course_id = c.id and t.role = ?
+		 where s.user_id = ? and s.role = ?
+		 order by c.id`,
+		models.CourseActive, models.EnrollmentTeacher, student.ID, models.EnrollmentStudent)
+	if err != nil {
+		report(ctx, "finding teachers of bonus lesson student", err)
+		return
+	}
+
+	// Перший курс кожного викладача: один дзвіночок, навіть якщо учень у двох його курсах.
+	notified := map[int64]bool{}
+	for _, course := range courses {
+		if notified[course.UserID] {
+			continue
+		}
+		notified[course.UserID] = true
+
+		teacher, err := model.Find[models.User](ctx, course.UserID)
+		if err != nil {
+			report(ctx, "loading teacher of bonus lesson student", err)
+			continue
+		}
+		path := fmt.Sprintf("/courses/%d/leaderboard", course.CourseID)
+		deliver(ctx, &teacher, models.EventBonusLessonEarned, bonusLessonData(&bonus, student, audienceStaff, path, &course.Title),
+			mails.BonusLessonEarned{Student: student.Name, Stars: int(bonus.StarsThreshold), Course: course.Title, URL: link(ctx, path)})
+	}
+
+	admins, err := access.ActiveUsersWith(ctx, access.BonusLessonsManage)
+	if err != nil {
+		report(ctx, "finding admins for bonus lesson", err)
+		return
+	}
+	for i := range admins {
+		if notified[admins[i].ID] {
+			continue
+		}
+		path := "/admin/bonus-lessons"
+		deliver(ctx, &admins[i], models.EventBonusLessonEarned, bonusLessonData(&bonus, student, "admin", path, nil),
+			mails.BonusLessonEarned{Student: student.Name, Stars: int(bonus.StarsThreshold), URL: link(ctx, path)})
+	}
+}
+
+func bonusLessonData(bonus *models.BonusLesson, student *models.User, audience, path string, course *string) map[string]any {
+	return map[string]any{
+		"bonus_lesson_id": bonus.ID,
+		"stars":           bonus.StarsThreshold,
+		"student":         map[string]any{"id": student.ID, "name": student.Name},
+		"course_title":    course,
+		"path":            path,
+		"audience":        audience,
+	}
 }

@@ -110,7 +110,8 @@ func TestAccessSeedIsIdempotentAndMatchesPHP(t *testing.T) {
 	if n, _ := db.Table("roles").Count(ctx); n != 4 {
 		t.Fatalf("roles: %d", n)
 	}
-	if n, _ := db.Table("permissions").Count(ctx); n != 21 {
+	// 21 право PHP-версії + 6 розділу G10 (головоломки й бонусні заняття).
+	if n, _ := db.Table("permissions").Count(ctx); n != 27 {
 		t.Fatalf("permissions: %d", n)
 	}
 
@@ -229,6 +230,13 @@ func TestDemoSeederIsRepeatableAndMatchesTheReadme(t *testing.T) {
 	}
 	if n, _ := db.Table("problems").Count(ctx); n != 4 {
 		t.Fatalf("problems: %d", n)
+	}
+	// Головоломки (G10): 15 опублікованих, розвʼязання трьох учнів — один раз.
+	if n, _ := db.Table("puzzles").WhereEq("status", "published").Count(ctx); n != 15 {
+		t.Fatalf("puzzles: %d", n)
+	}
+	if n, _ := db.Table("puzzle_solves").Count(ctx); n != 12 {
+		t.Fatalf("puzzle solves: %d", n)
 	}
 	admin, err := model.Query[models.User]().WhereEq("email", "admin@klitynka.test").First(ctx)
 	if err != nil {

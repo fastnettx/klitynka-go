@@ -15,6 +15,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions/admin"
+	"app/actions/puzzles"
 	"app/models"
 	"app/policies"
 )
@@ -94,6 +95,16 @@ func Nav(ctx context.Context, viewer *policies.AdminViewer) ([]NavItem, error) {
 	}
 	if viewer.CanViewGradingScales() {
 		items = append(items, NavItem{Key: "grading-scales", Label: "Шкали оцінок", Href: "/admin/grading-scales"})
+	}
+	if viewer.CanViewPuzzles() {
+		items = append(items, NavItem{Key: "puzzles", Label: "Головоломки", Href: "/admin/puzzles"})
+	}
+	if viewer.CanViewBonusLessons() {
+		count, err := puzzles.PendingBonusLessonsCount(ctx)
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, NavItem{Key: "bonus-lessons", Label: "Бонусні заняття", Href: "/admin/bonus-lessons", Badge: badge(count)})
 	}
 	if viewer.CanViewRoles() {
 		items = append(items, NavItem{Key: "roles", Label: "Ролі", Href: "/admin/roles", Group: &group})

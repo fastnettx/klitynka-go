@@ -1,7 +1,10 @@
 import { usePage } from '@inertiajs/react';
 import { Button } from '@/components/Button/Button';
+import { Card } from '@/components/Card/Card';
+import { Icon } from '@/components/Icon/Icon';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { AppLayout } from '@/layouts/AppLayout';
+import { plural } from '@/utils/plural';
 import { ParentView } from './Dashboard/partials/ParentView';
 import { TeachingView } from './Dashboard/partials/TeachingView';
 import { TodayView } from './Dashboard/partials/TodayView';
@@ -18,7 +21,42 @@ const NO_SELECTION = { child: null, course: null, progress: null };
  * учень, бачить кабінет учня. Кабінет батьків (батьки, які не вчаться самі) —
  * діти, їхні курси, оцінки й пропущені роботи, лише перегляд (`children`, `parent`).
  */
-export default function Dashboard({ children = [], parent = NO_SELECTION, teaching = NO_TEACHING, todo = NO_TODO }) {
+/** «Головоломка дня» учня: найновіша нерозвʼязана й зібрані зірки. */
+function PuzzleOfTheDay({ block }) {
+    return (
+        <Card aria-labelledby="dashboard-puzzle-heading" as="section" className="dashboard-puzzle">
+            <div>
+                <h2 className="today-heading" id="dashboard-puzzle-heading">
+                    Цікаві задачі
+                </h2>
+                <p className="dashboard-puzzle-text">
+                    <Icon name="star" size={18} />
+                    <span>
+                        У вас {plural(block.stars, 'зірка', 'зірки', 'зірок')}.{' '}
+                        {block.next
+                            ? `Головоломка дня: «${block.next.title}».`
+                            : 'Усі головоломки розвʼязано — чекайте нових.'}
+                    </span>
+                </p>
+            </div>
+            <Button
+                to={block.next ? `/puzzles/${block.next.id}` : '/puzzles'}
+                variant={block.next ? 'primary' : 'secondary'}
+            >
+                {block.next ? 'Розвʼязати' : 'До головоломок'}
+            </Button>
+        </Card>
+    );
+}
+
+export default function Dashboard({
+    child_puzzles: childPuzzles = null,
+    children = [],
+    parent = NO_SELECTION,
+    puzzles = null,
+    teaching = NO_TEACHING,
+    todo = NO_TODO,
+}) {
     const { auth } = usePage().props;
     const roles = auth?.roles ?? [];
     const isStudent = roles.includes('student');
@@ -40,7 +78,7 @@ export default function Dashboard({ children = [], parent = NO_SELECTION, teachi
             <AppLayout title="Мій кабінет">
                 <div className="dashboard-page">
                     <PageHeader eyebrow="Кабінет батьків" title={greeting} />
-                    <ParentView linked={children} selection={parent} />
+                    <ParentView linked={children} puzzles={childPuzzles} selection={parent} />
                 </div>
             </AppLayout>
         );
@@ -68,6 +106,7 @@ export default function Dashboard({ children = [], parent = NO_SELECTION, teachi
                     eyebrow="Сьогодні"
                     title={greeting}
                 />
+                {puzzles && <PuzzleOfTheDay block={puzzles} />}
                 <TodayView todo={todo} />
             </div>
         </AppLayout>
