@@ -15,6 +15,7 @@ import (
 
 	"app/access"
 	"app/actions/notify"
+	"app/actions/puzzles"
 	"app/channels"
 	"app/commands"
 	"app/database/migrations"
@@ -84,7 +85,8 @@ func Options() laravel.Options {
 // на кожен запит: три короткі запити, зате зміна ролі видна одразу. Лічильник —
 // окремий ключ верхнього рівня `notifications_unread`: клієнт оновлює лише його
 // (router.reload({only: ['notifications_unread']})), а `notifications` — prop
-// сторінки сповіщень. `admin_access` — чи відкривається адмінка (User::canAccessPanel).
+// сторінки сповіщень. `admin_access` — чи відкривається адмінка (User::canAccessPanel);
+// `puzzles_enabled` — чи ввімкнено розділ «Цікаві задачі».
 func share(r *web.Request) (inertia.Props, error) {
 	props := inertia.Props{
 		"name":                 config.From(r).App.Name,
@@ -94,6 +96,7 @@ func share(r *web.Request) (inertia.Props, error) {
 		"auth.permissions":     []access.Permission{},
 		"notifications_unread": 0,
 		"admin_access":         false,
+		"puzzles_enabled":      false,
 	}
 
 	user := models.CurrentUser(r)
@@ -120,6 +123,10 @@ func share(r *web.Request) (inertia.Props, error) {
 	props["notifications_unread"] = unread
 	// Посилання «Адмінка» в меню — з уже прочитаних ролей і прав, без запиту.
 	props["admin_access"] = policies.NewAdminViewer(user, roles, permissions).CanAccessPanel()
+	// Пункт меню «Цікаві задачі» й кнопка рейтингу ховаються, коли розділ вимкнено.
+	if props["puzzles_enabled"], err = puzzles.Enabled(r); err != nil {
+		return nil, err
+	}
 
 	return props, nil
 }

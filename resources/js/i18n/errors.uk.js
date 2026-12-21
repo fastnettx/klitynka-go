@@ -20,6 +20,20 @@ import { GOOGLE_AUTH_ERRORS } from '../constants/googleAuthErrors';
 import { formatDayMonth } from '../utils/formatDate';
 
 const EXACT = {
+    // Головоломки й бонусні заняття (G10)
+    'Enter an answer.': 'Введіть відповідь.',
+    'Wait a little before the next attempt.': 'Зачекайте пів хвилини перед наступною спробою.',
+    'This puzzle is no longer available.': 'Цю головоломку сховано — відповісти вже не можна.',
+    'A puzzle must be checked automatically.': 'Головоломку має перевіряти система: оберіть число, вираз або варіанти.',
+    'A published puzzle cannot become a draft again.': 'Опубліковану головоломку не можна повернути в чернетки.',
+    'Publish the puzzle first or delete the draft.': 'Спершу опублікуйте головоломку або видаліть чернетку.',
+    'Only a draft can be deleted. Archive the puzzle instead.':
+        'Видалити можна лише чернетку. Опубліковану сховайте в архів.',
+    'A puzzle can have at most 3 images.': 'У головоломці може бути щонайбільше 3 малюнки.',
+    'This image does not belong to the puzzle.': 'Цей малюнок не належить до головоломки.',
+    'Enter 0 to turn the bonus off, or a number from 5 to 10000.':
+        'Введіть 0, щоб вимкнути бонус, або число від 5 до 10000.',
+
     // Автентифікація
     'The provided credentials are incorrect.': 'Неправильна пошта або пароль.',
     'This account has been deactivated.': 'Цей акаунт вимкнено. Зверніться до адміністратора.',

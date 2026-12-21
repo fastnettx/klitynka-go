@@ -9,6 +9,7 @@ describe('navItemsFor', () => {
             'Головна',
             'Курси',
             'Банк задач',
+            'Цікаві задачі',
             'Сповіщення',
             'Профіль',
         ]);
@@ -23,9 +24,17 @@ describe('navItemsFor', () => {
             'Сьогодні',
             'Прогрес',
             'Мої курси',
+            'Цікаві задачі',
             'Сповіщення',
             'Профіль',
         ]);
+    });
+
+    it('вимкнений розділ «Цікаві задачі» зникає з меню', () => {
+        const auth = { roles: ['student'], permissions: [] };
+
+        expect(navItemsFor(auth, 0, false, false).map((item) => item.label)).not.toContain('Цікаві задачі');
+        expect(navItemsFor(auth, 0, false, true).map((item) => item.label)).toContain('Цікаві задачі');
     });
 
     it('батьки не бачать курсів', () => {
@@ -45,6 +54,7 @@ describe('navItemsFor', () => {
 
         expect(navItemsFor(auth, 0, true).map((item) => item.label)).toEqual([
             'Курси',
+            'Цікаві задачі',
             'Сповіщення',
             'Профіль',
             'Адмінка',

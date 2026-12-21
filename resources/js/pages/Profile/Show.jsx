@@ -11,6 +11,7 @@ import { Input } from '@/components/Input/Input';
 import { LegalLinks } from '@/components/LegalLinks/LegalLinks';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { PasswordInput } from '@/components/PasswordInput/PasswordInput';
+import { PuzzleSummary } from '@/components/PuzzleSummary/PuzzleSummary';
 import { googleAuthErrorMessage } from '@/constants/googleAuthErrors';
 import { FALLBACK_MESSAGE, translateFormErrors, translateMessage } from '@/i18n/errors.uk';
 import { AppLayout } from '@/layouts/AppLayout';
@@ -30,7 +31,14 @@ const ROLE_LABELS = {
  * листи-сповіщення. Кожен розділ — своя форма; після збереження сервер повертає
  * назад із флешем `toast` (його показує макет), а свіжі дані приходять у props.
  */
-export default function Show({ emailNotifications, googleLinked, hasPassword, parents = null, profile }) {
+export default function Show({
+    emailNotifications,
+    googleLinked,
+    hasPassword,
+    parents = null,
+    profile,
+    puzzles = null,
+}) {
     const roles = (profile.roles ?? []).map((role) => ROLE_LABELS[role]).filter(Boolean);
 
     // `/profile#notifications` — посилання зі сторінки сповіщень на налаштування листів.
@@ -61,6 +69,18 @@ export default function Show({ emailNotifications, googleLinked, hasPassword, pa
                         )}
                     </div>
                 </Card>
+
+                {puzzles && (
+                    <Card aria-labelledby="profile-puzzles-title" as="section" className="profile-section">
+                        <h2 id="profile-puzzles-title">Цікаві задачі</h2>
+                        <PuzzleSummary summary={puzzles} />
+                        <div>
+                            <Button icon="star" size="sm" to="/puzzles">
+                                До головоломок
+                            </Button>
+                        </div>
+                    </Card>
+                )}
 
                 <NameSection name={profile.name} />
                 <PasswordSection hasPassword={hasPassword} key={String(hasPassword)} />

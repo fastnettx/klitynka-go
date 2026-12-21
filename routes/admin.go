@@ -5,6 +5,8 @@ import (
 	"go.laravel.com/routing"
 
 	"app/accounts"
+	adminbonuslessons "app/handlers/admin/bonuslessons"
+	"app/handlers/admin/bonusthresholds"
 	admincourses "app/handlers/admin/courses"
 	admingradingscales "app/handlers/admin/gradingscales"
 	admingroups "app/handlers/admin/groups"
@@ -13,12 +15,17 @@ import (
 	"app/handlers/admin/lessonrequeststatuses"
 	"app/handlers/admin/panel"
 	adminpermissions "app/handlers/admin/permissions"
+	"app/handlers/admin/puzzlefigures"
+	adminpuzzles "app/handlers/admin/puzzles"
+	"app/handlers/admin/puzzlesections"
+	"app/handlers/admin/puzzlestatuses"
 	adminroles "app/handlers/admin/roles"
 	adminapplications "app/handlers/admin/teacherapplications"
 	"app/handlers/admin/teacherapprovals"
 	"app/handlers/admin/teacherrejections"
 	"app/handlers/admin/useractivations"
 	adminusers "app/handlers/admin/users"
+	"app/handlers/bonuslessonredemptions"
 )
 
 // adminRoutes — адмінка на Inertia замість Filament (G8). Підтвердження пошти й
@@ -58,6 +65,23 @@ func adminRoutes(route *routing.Router) {
 			route.Get("/grading-scales", admingradingscales.Index).Name("admin.grading-scales")
 			route.Get("/grading-scales/{scale}/edit", admingradingscales.Edit).Name("admin.grading-scales.edit")
 			route.Put("/grading-scales/{scale}", admingradingscales.Update).Name("admin.grading-scales.update")
+
+			// Головоломки й бонусні заняття (G10).
+			route.Get("/puzzles", adminpuzzles.Index).Name("admin.puzzles")
+			route.Put("/puzzles/section", puzzlesections.Update).Name("admin.puzzles.section")
+			route.Get("/puzzles/create", adminpuzzles.Create).Name("admin.puzzles.create")
+			route.Post("/puzzles", adminpuzzles.Store).Name("admin.puzzles.store")
+			route.Get("/puzzles/{puzzle}/edit", adminpuzzles.Edit).Name("admin.puzzles.edit")
+			route.Put("/puzzles/{puzzle}", adminpuzzles.Update).Name("admin.puzzles.update")
+			route.Delete("/puzzles/{puzzle}", adminpuzzles.Destroy).Name("admin.puzzles.destroy")
+			route.Put("/puzzles/{puzzle}/status", puzzlestatuses.Update).Name("admin.puzzles.status")
+			route.Post("/puzzles/{puzzle}/figures", puzzlefigures.Store).Name("admin.puzzles.figures.store")
+			route.Delete("/puzzles/{puzzle}/figures/{figure}", puzzlefigures.Destroy).Name("admin.puzzles.figures.destroy")
+
+			route.Get("/bonus-lessons", adminbonuslessons.Index).Name("admin.bonus-lessons")
+			route.Put("/bonus-lessons/threshold", bonusthresholds.Update).Name("admin.bonus-lessons.threshold")
+			// Той самий обробник, що й у викладача: адмін може не мати ролі в кабінеті.
+			route.Post("/bonus-lessons/{bonus}/redemption", bonuslessonredemptions.Store).Name("admin.bonus-lessons.redeem")
 
 			route.Get("/roles", adminroles.Index).Name("admin.roles")
 			route.Get("/permissions", adminpermissions.Index).Name("admin.permissions")

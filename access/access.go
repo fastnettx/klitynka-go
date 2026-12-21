@@ -74,6 +74,12 @@ const (
 	TeacherApplicationsReview Permission = "teacher-applications.review"
 	LessonRequestsView        Permission = "lesson-requests.view"
 	LessonRequestsUpdate      Permission = "lesson-requests.update"
+	PuzzlesView               Permission = "puzzles.view"
+	PuzzlesCreate             Permission = "puzzles.create"
+	PuzzlesUpdate             Permission = "puzzles.update"
+	PuzzlesDelete             Permission = "puzzles.delete"
+	BonusLessonsView          Permission = "bonus-lessons.view"
+	BonusLessonsManage        Permission = "bonus-lessons.manage"
 )
 
 // Permissions — усі права по порядку.
@@ -84,6 +90,8 @@ var Permissions = []Permission{
 	TopicsManage, ProblemsCreate, ProblemsManage,
 	TeacherApplicationsView, TeacherApplicationsReview,
 	LessonRequestsView, LessonRequestsUpdate,
+	PuzzlesView, PuzzlesCreate, PuzzlesUpdate, PuzzlesDelete,
+	BonusLessonsView, BonusLessonsManage,
 }
 
 // RolePermissions — права кожної ролі. Адміністратор має всі. Решту доступу

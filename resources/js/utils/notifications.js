@@ -62,6 +62,7 @@ const EVENT_TITLES = {
     submission_graded: 'Роботу оцінено',
     comment_added: 'Новий коментар',
     parent_linked: 'Привʼязано батьків',
+    bonus_lesson_earned: 'Учень заробив безкоштовне заняття',
 };
 
 /** Налаштування листів з `/me`: подія, якої там немає, — увімкнена. */
@@ -78,6 +79,11 @@ export function emailSettingsOf(user) {
 function linkOf(event, data) {
     if (event === 'parent_linked') {
         return '/profile#parents';
+    }
+
+    // Викладачу — рейтинг курсу зі списком занять, адміністратору — адмінка.
+    if (event === 'bonus_lesson_earned') {
+        return data.path ?? null;
     }
 
     if (data.submission_id) {
@@ -105,6 +111,10 @@ function detailOf(event, data) {
             return data.author?.name ? `${data.author.name}: ${data.excerpt ?? ''}`.trim() : (data.excerpt ?? '');
         case 'parent_linked':
             return data.parent ? `${data.parent.name} (${data.parent.email}) тепер бачить ваші оцінки й роботи.` : '';
+        case 'bonus_lesson_earned':
+            return data.student
+                ? `${data.student.name} отримує безкоштовне заняття за ${plural(data.stars ?? 0, 'зірку', 'зірки', 'зірок')} у «Цікавих задачах». Після заняття позначте його проведеним.`
+                : '';
         default:
             return '';
     }
@@ -125,7 +135,7 @@ export function describeNotification(notification) {
     return {
         title: EVENT_TITLES[event] ?? 'Сповіщення',
         assignment: data.assignment?.title ?? '',
-        course: data.course?.title ?? '',
+        course: data.course?.title ?? data.course_title ?? '',
         detail: detailOf(event, data),
         link: linkOf(event, data),
         grade:

@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { GroupBadge } from '@/components/GroupBadge/GroupBadge';
@@ -42,6 +42,9 @@ export default function Show({
     tabs = ['overview'],
     topics = [],
 }) {
+    // Рейтинг — частина розділу «Цікаві задачі». Вимкнули розділ — кнопка лишається
+    // тільки викладачеві курсу: там він відмічає вже зароблені заняття проведеними.
+    const showLeaderboard = usePage().props.puzzles_enabled !== false || Boolean(can.manageStudents);
     const visibleTabs = tabs.filter((id) => TAB_LABELS[id]);
     // Перевіряє й веде журнал персонал курсу (як `manageAssignments` у PHP-версії).
     const canReview = can.review ?? can.manageAssignments;
@@ -92,20 +95,23 @@ export default function Show({
             <div className="course-page" style={{ '--course-color': courseColor(course) }}>
                 <PageHeader
                     actions={
-                        (canViewGradebook || canReview) && (
-                            <>
-                                {canViewGradebook && (
-                                    <Button icon="table" to={`/courses/${course.id}/gradebook`}>
-                                        Журнал
-                                    </Button>
-                                )}
-                                {canReview && (
-                                    <Button icon="check" to={`/courses/${course.id}/review`} variant="primary">
-                                        Перевірка робіт
-                                    </Button>
-                                )}
-                            </>
-                        )
+                        <>
+                            {showLeaderboard && (
+                                <Button icon="trophy" to={`/courses/${course.id}/leaderboard`}>
+                                    Рейтинг
+                                </Button>
+                            )}
+                            {canViewGradebook && (
+                                <Button icon="table" to={`/courses/${course.id}/gradebook`}>
+                                    Журнал
+                                </Button>
+                            )}
+                            {canReview && (
+                                <Button icon="check" to={`/courses/${course.id}/review`} variant="primary">
+                                    Перевірка робіт
+                                </Button>
+                            )}
+                        </>
                     }
                     back={BACK}
                     eyebrow={courseSubtitle(course)}

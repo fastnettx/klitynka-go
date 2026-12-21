@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { Input } from '@/components/Input/Input';
 import { Select } from '@/components/Select/Select';
+import { PuzzleSummary } from '@/components/PuzzleSummary/PuzzleSummary';
 import { StudentProgress } from '@/components/StudentProgress/StudentProgress';
 import { Tabs } from '@/components/Tabs/Tabs';
 import { translateFormErrors } from '@/i18n/errors.uk';
@@ -79,7 +80,7 @@ function LinkChildForm({ onCancel }) {
     );
 }
 
-function ChildPanel({ child, course, progress }) {
+function ChildPanel({ child, course, progress, puzzles }) {
     const [isConfirming, setIsConfirming] = useState(false);
 
     return (
@@ -114,6 +115,13 @@ function ChildPanel({ child, course, progress }) {
 
             {course && progress && <StudentProgress linkFor={linkFor} progress={progress} />}
 
+            {puzzles && (puzzles.solved > 0 || puzzles.stars > 0) && (
+                <Card aria-label="Цікаві задачі" as="section">
+                    <h3 className="parent-puzzles-title">Цікаві задачі</h3>
+                    <PuzzleSummary summary={puzzles} />
+                </Card>
+            )}
+
             {isConfirming && (
                 <ConfirmDialog
                     confirmLabel="Прибрати"
@@ -137,7 +145,7 @@ function ChildPanel({ child, course, progress }) {
  * перегляд. `linked` — діти з курсами (prop `children`); `selection` — `{ child, course,
  * progress }` від сервера (обране з `?child=&course=`, за замовчуванням перші).
  */
-export function ParentView({ linked: list = [], selection }) {
+export function ParentView({ linked: list = [], puzzles = null, selection }) {
     const [isAdding, setIsAdding] = useState(false);
 
     if (list.length === 0) {
@@ -157,7 +165,15 @@ export function ParentView({ linked: list = [], selection }) {
     const child = list.find((item) => String(item.id) === String(selection?.child)) ?? list[0];
     const course =
         child.courses.find((item) => String(item.id) === String(selection?.course)) ?? child.courses[0] ?? null;
-    const panel = <ChildPanel child={child} course={course} key={child.id} progress={selection?.progress ?? null} />;
+    const panel = (
+        <ChildPanel
+            child={child}
+            course={course}
+            key={child.id}
+            progress={selection?.progress ?? null}
+            puzzles={puzzles}
+        />
+    );
 
     return (
         <div className="parent-home">
