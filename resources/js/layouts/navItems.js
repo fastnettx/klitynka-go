@@ -11,7 +11,7 @@ const has = (auth, role) => (auth?.roles ?? []).includes(role);
 const can = (auth, permission) => (auth?.permissions ?? []).includes(permission);
 const isTeacherOrAdmin = (auth) => has(auth, 'teacher') || has(auth, 'admin');
 
-export function navItemsFor(auth, unreadCount = 0, adminAccess = false, puzzlesEnabled = true) {
+export function navItemsFor(auth, unreadCount = 0, adminAccess = false, puzzlesEnabled = true, messagesUnread = 0) {
     const items = [];
 
     // Викладач починає з головної: що перевірити й хто не здав. Викладач, який
@@ -49,6 +49,11 @@ export function navItemsFor(auth, unreadCount = 0, adminAccess = false, puzzlesE
         items.push({ to: '/puzzles', label: 'Цікаві задачі', icon: 'star' });
     }
 
+    // Розмови учня з викладачами курсу; батьки читають розмови дитини.
+    if (has(auth, 'student') || has(auth, 'teacher') || has(auth, 'parent')) {
+        items.push({ to: '/messages', label: 'Повідомлення', icon: 'message', badge: messagesUnread });
+    }
+
     // Сповіщення приходять кожній ролі: учню — про завдання, викладачу — коментарі учнів.
     items.push({ to: '/notifications', label: 'Сповіщення', icon: 'bell', badge: unreadCount });
     items.push({ to: '/profile', label: 'Профіль', icon: 'settings' });
@@ -70,6 +75,7 @@ const ADMIN_ICONS = {
     'grading-scales': 'chart',
     puzzles: 'star',
     'bonus-lessons': 'trophy',
+    'message-reports': 'message',
     roles: 'settings',
     permissions: 'check',
 };

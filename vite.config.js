@@ -17,6 +17,8 @@ export default defineConfig(({ isSsrBuild }) => ({
             '**/*.md',
             '.claude/**',
             'docker-compose.yml',
+            // YAML деплою — у звичному для Compose стилі (2 пробіли, подвійні лапки).
+            'deploy/**',
             'resources/views/**',
             'resources/css/**',
             'resources/js/components/**',

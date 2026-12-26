@@ -266,3 +266,16 @@ func starsFor(count int) string {
 
 	return fmt.Sprint(count) + " " + word
 }
+
+// MessageReceived — у розмові з курсу є непрочитане повідомлення. Текст у лист не йде.
+type MessageReceived struct {
+	Course string
+	URL    string
+}
+
+func (m MessageReceived) Build() mail.Message {
+	return classroom("Нове повідомлення: "+m.Course, []string{
+		"У розмові з курсу " + quoted(m.Course) + " на вас чекає нове повідомлення.",
+		"Щоб відповісти, відкрийте розмову в Клітинці.",
+	}, Button{Label: "Відкрити розмову", URL: m.URL})
+}

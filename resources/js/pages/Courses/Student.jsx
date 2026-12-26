@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import { Alert } from '@/components/Alert/Alert';
 import { Avatar } from '@/components/Avatar/Avatar';
@@ -36,7 +36,21 @@ export default function Student({ can = {}, course, groups = [], notes = [], pro
     return (
         <AppLayout title={user.name}>
             <div className="student-page">
-                <PageHeader back={back} eyebrow={course.title} title={user.name}>
+                <PageHeader
+                    actions={
+                        can.message && (
+                            <Button
+                                icon="message"
+                                onClick={() => router.post('/messages', { course_id: course.id, student_id: user.id })}
+                            >
+                                Написати учню
+                            </Button>
+                        )
+                    }
+                    back={back}
+                    eyebrow={course.title}
+                    title={user.name}
+                >
                     <p className="student-meta">
                         <Avatar name={user.name} size="sm" src={user.avatar_url} />
                         <span>{user.email}</span>

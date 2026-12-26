@@ -15,6 +15,8 @@ import './MathText.css'
  * тож `\href` і `\includegraphics` у формулах не спрацюють.
  *
  * `inline` — без абзаців: для варіантів відповіді, заголовків, рядків списку.
+ * `plainLinks` — посилання стають звичайним текстом: для листування, де підпис
+ * посилання міг би приховати від учня справжню адресу.
  */
 const REMARK_PLUGINS = [remarkMath]
 
@@ -43,13 +45,20 @@ function Link({ children, href }) {
 
 const COMPONENTS = { a: Link }
 
-export function MathText({ children, className = '', inline = false }) {
+// Замість підпису показуємо саму адресу — видно, куди вона веде.
+function PlainLink({ children, href }) {
+  return <span>{href || children}</span>
+}
+
+const PLAIN_COMPONENTS = { a: PlainLink }
+
+export function MathText({ children, className = '', inline = false, plainLinks = false }) {
   const Tag = inline ? 'span' : 'div'
 
   return (
     <Tag className={`math-text${inline ? ' math-text--inline' : ''}${className ? ` ${className}` : ''}`}>
       <ReactMarkdown
-        components={COMPONENTS}
+        components={plainLinks ? PLAIN_COMPONENTS : COMPONENTS}
         disallowedElements={inline ? BLOCKED_INLINE : BLOCKED}
         rehypePlugins={REHYPE_PLUGINS}
         remarkPlugins={REMARK_PLUGINS}

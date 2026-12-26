@@ -16,6 +16,7 @@ var NotificationEvents = []models.NotificationEvent{
 	models.EventSubmissionReturned,
 	models.EventSubmissionGraded,
 	models.EventCommentAdded,
+	models.EventMessageReceived,
 	models.EventParentLinked,
 	models.EventWeeklyDigest,
 }

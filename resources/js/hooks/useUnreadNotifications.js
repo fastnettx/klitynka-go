@@ -26,7 +26,7 @@ export function useUnreadNotifications() {
             }
 
             lastAt = Date.now();
-            router.reload({ only: ['notifications_unread'] });
+            router.reload({ only: ['notifications_unread', 'messages_unread'] });
         };
 
         const timerId = window.setInterval(refresh, POLL_INTERVAL_MS);

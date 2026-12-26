@@ -54,7 +54,7 @@ func (v *AdminViewer) can(permission access.Permission) bool {
 var panelPermissions = []access.Permission{
 	access.UsersView, access.CoursesView, access.RolesView, access.PermissionsView,
 	access.TeacherApplicationsView, access.LessonRequestsView,
-	access.PuzzlesView, access.BonusLessonsView,
+	access.PuzzlesView, access.BonusLessonsView, access.MessageReportsView,
 }
 
 // CanAccessPanel — User::canAccessPanel: активний акаунт і роль адміністратора або
@@ -157,3 +157,8 @@ func (v *AdminViewer) CanViewPermissions() bool { return v.can(access.Permission
 func Admin(allowed bool) auth.Ability[models.User] {
 	return func(context.Context, *models.User) error { return auth.Allow(allowed) }
 }
+
+// Скарги на повідомлення (G16).
+
+func (v *AdminViewer) CanViewMessageReports() bool   { return v.can(access.MessageReportsView) }
+func (v *AdminViewer) CanReviewMessageReports() bool { return v.can(access.MessageReportsReview) }

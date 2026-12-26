@@ -148,6 +148,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			gradebookRoutes(route)
 			parentRoutes(route)
 			notificationRoutes(route)
+			messageRoutes(route)
 			puzzleRoutes(route)
 		})
 	})

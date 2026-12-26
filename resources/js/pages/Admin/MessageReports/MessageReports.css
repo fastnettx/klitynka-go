@@ -1,0 +1,53 @@
+.report-list,
+.report-context {
+    display: grid;
+    gap: var(--space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.report {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.report-head,
+.report-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+}
+
+.report-actions {
+    justify-content: space-between;
+}
+
+.report-meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.report-message {
+    display: grid;
+    gap: var(--space-1);
+    border-left: var(--space-1) solid var(--border);
+    padding-left: var(--space-3);
+}
+
+.report-message.is-reported {
+    border-left-color: var(--pen);
+}
+
+.report-message-meta {
+    color: var(--muted);
+    font-size: var(--text-xs);
+}
+
+.report-message-body {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
