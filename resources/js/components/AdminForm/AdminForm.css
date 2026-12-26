@@ -87,3 +87,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Окрема дія під формою курсу: «Відкритий курс» (G17). */
+.admin-open-course {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}
+
+.admin-open-course h2,
+.admin-open-course p {
+    margin: 0;
+}
+
+.admin-open-course h2 {
+    font-size: var(--text-lg);
+    color: var(--text-h);
+}

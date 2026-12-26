@@ -16,6 +16,7 @@ import (
 
 	"app/actions/admin"
 	"app/actions/conversations"
+	"app/actions/openreviews"
 	"app/actions/puzzles"
 	"app/models"
 	"app/policies"
@@ -113,6 +114,14 @@ func Nav(ctx context.Context, viewer *policies.AdminViewer) ([]NavItem, error) {
 			return nil, err
 		}
 		items = append(items, NavItem{Key: "message-reports", Label: "Скарги на повідомлення", Href: "/admin/message-reports", Badge: badge(count)})
+	}
+	if viewer.CanManageOpenCourses() {
+		// Число — роботи відкритих курсів, які чекають у черзі й ніким не взяті.
+		count, err := openreviews.WaitingCount(ctx)
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, NavItem{Key: "free-learning", Label: "Навчання без оплати", Href: "/admin/free-learning", Badge: badge(count)})
 	}
 	if viewer.CanViewRoles() {
 		items = append(items, NavItem{Key: "roles", Label: "Ролі", Href: "/admin/roles", Group: &group})

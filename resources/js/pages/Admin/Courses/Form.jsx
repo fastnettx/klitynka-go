@@ -1,7 +1,9 @@
-import { useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { AdminForm, AdminFormWide } from '@/components/AdminForm/AdminForm';
+import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
+import { Card } from '@/components/Card/Card';
 import { Input } from '@/components/Input/Input';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { Select } from '@/components/Select/Select';
@@ -140,7 +142,42 @@ export default function Form({ can: pageCan, course = null, subjects = DEFAULT_S
                 </AdminFormWide>
             </AdminForm>
 
+            {isEdit && can.open && <OpenCourseCard course={course} />}
+
             {isDeleting && <DeleteCourseDialog course={course} onClose={() => setIsDeleting(false)} />}
         </AdminLayout>
+    );
+}
+
+/** «Відкритий курс» (G17): окрема дія з власним правом, а не поле форми. */
+function OpenCourseCard({ course }) {
+    const [saving, setSaving] = useState(false);
+
+    const toggle = () =>
+        router.put(
+            `/admin/courses/${course.id}/open`,
+            { is_open: !course.is_open },
+            { preserveScroll: true, onStart: () => setSaving(true), onFinish: () => setSaving(false) },
+        );
+
+    return (
+        <Card as="section" aria-labelledby="open-course-title" className="admin-open-course">
+            <h2 id="open-course-title">
+                Відкритий курс{' '}
+                <Badge dot tone={course.is_open ? 'success' : 'neutral'}>
+                    {course.is_open ? 'Відкритий' : 'Звичайний'}
+                </Badge>
+            </h2>
+            <p>
+                {course.is_open
+                    ? 'Курс є на сторінці «Навчання без оплати»: вступити може будь-який учень із підтвердженою поштою, без коду. Роботи з розгорнутими розвʼязками йдуть у спільну чергу перевірки.'
+                    : 'У відкритий курс учень вступає сам, без коду й без оплати. Перш ніж відкривати, перевірте, що в завдань є дедлайни: графік — умова безкоштовного навчання.'}
+            </p>
+            <div>
+                <Button loading={saving} onClick={toggle} variant={course.is_open ? 'secondary' : 'primary'}>
+                    {course.is_open ? 'Закрити вступ без коду' : 'Зробити курс відкритим'}
+                </Button>
+            </div>
+        </Card>
     );
 }

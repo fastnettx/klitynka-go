@@ -1,5 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import { Alert } from '@/components/Alert/Alert';
 import { useComments } from '@/hooks/useComments';
 import { AppLayout } from '@/layouts/AppLayout';
 import { visit } from '@/utils/inertiaVisit';
@@ -117,6 +118,16 @@ function useLinksRefresh() {
     }, []);
 }
 
+/** Відкритий курс (G17): що сталося з задачами, які перевіряє людина. */
+const FREE_REVIEW_NOTES = {
+    counted:
+        'Це відкритий курс: розгорнуті розвʼязки перевірить викладач-волонтер. Перевірка може тривати кілька днів.',
+    skipped_limit:
+        'Ліміт перевірок викладачем цього місяця вичерпано, тож задачі з розгорнутим розвʼязком у цій роботі не перевіряються й на оцінку не впливають. Оцінка — за задачі з автоперевіркою.',
+    skipped_late:
+        'Роботу здано після дедлайну. У відкритому курсі такі роботи викладач не перевіряє, тож задачі з розгорнутим розвʼязком на оцінку не впливають. Оцінка — за задачі з автоперевіркою.',
+};
+
 /**
  * Здача учня (`/submissions/{id}`). Свою відкриту роботу учень розвʼязує;
  * здану, пропущену чи роботу дитини (батьки) — лише читає.
@@ -138,8 +149,15 @@ export default function Show({ comments = [], submission }) {
         readOnly: forParent || submission.assignment.course?.status === 'archived',
     };
 
+    // «Перевірить волонтер» має сенс, лише поки робота чекає; після оцінки — зайве.
+    const freeNote =
+        submission.free_review === 'counted' && submission.status !== 'submitted'
+            ? null
+            : FREE_REVIEW_NOTES[submission.free_review];
+
     return (
         <AppLayout title={submission.assignment.title}>
+            {freeNote && <Alert>{freeNote}</Alert>}
             {forParent || !submission.accepts_work ? (
                 <ResultView
                     back={forParent || isParentOnly ? BACK_TO_CABINET : undefined}

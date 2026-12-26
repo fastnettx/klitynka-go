@@ -116,7 +116,7 @@ func Show(r *web.Request) *web.Response {
 	if props["messages_unread"], err = actions.UnreadCount(r, user.ID); err != nil {
 		return web.Fail(err)
 	}
-	summary, err := actions.Summary(r, &conversation, user.ID)
+	summary, err := actions.Summary(r, &conversation, viewer)
 	if err != nil {
 		return web.Fail(err)
 	}

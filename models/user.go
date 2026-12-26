@@ -31,8 +31,10 @@ type User struct {
 	OnboardedAt        *time.Time                `json:"onboarded_at"`
 	EmailNotifications *db.JSON[map[string]bool] `json:"-"`
 	ParentDigestSentAt *time.Time                `json:"-"`
-	CreatedAt          time.Time                 `json:"created_at"`
-	UpdatedAt          time.Time                 `json:"updated_at"`
+	// ReviewsOpenCourses — викладач бере роботи відкритих курсів зі спільної черги (G17).
+	ReviewsOpenCourses bool      `json:"-"`
+	CreatedAt          time.Time `json:"created_at"`
+	UpdatedAt          time.Time `json:"updated_at"`
 
 	Roles               []Role               `json:"roles,omitzero" model:"belongs_to_many,table=user_roles"`
 	SocialAccounts      []SocialAccount      `json:"social_accounts,omitzero" model:"has_many"`

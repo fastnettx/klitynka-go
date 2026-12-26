@@ -5,6 +5,7 @@ import { GroupBadge } from '@/components/GroupBadge/GroupBadge';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { courseColor, courseSubtitle } from '@/constants/courses';
 import { AppLayout } from '@/layouts/AppLayout';
+import { FreeUsage } from '@/pages/Free/Show';
 import { GroupsPanel } from './partials/GroupsPanel';
 import { IndividualsPanel } from './partials/IndividualsPanel';
 import { SettingsPanel } from './partials/SettingsPanel';
@@ -32,6 +33,7 @@ export default function Show({
     assignments = [],
     can = {},
     course,
+    freeUsage = null,
     gradingScale = null,
     groups = [],
     individuals = [],
@@ -128,9 +130,20 @@ export default function Show({
                     <p className="course-meta">
                         <span>Викладач: {course.teacher?.name}</span>
                         {course.my_role === 'student' && <GroupBadge group={course.my_group} />}
+                        {course.is_open && <Badge tone="accent">Відкритий курс</Badge>}
                         {course.status === 'archived' && <Badge>В архіві</Badge>}
                     </p>
                 </PageHeader>
+
+                {freeUsage && (
+                    <>
+                        <FreeUsage usage={freeUsage} />
+                        <p className="course-free-note">
+                            Це відкритий курс: навчання без оплати, але за графіком. Роботу, здану після дедлайну,
+                            викладач не перевіряє. <Link href="/free">Як це працює</Link>
+                        </p>
+                    </>
+                )}
 
                 {visibleTabs.length > 1 && (
                     <nav aria-label="Розділи курсу" className="tabs">

@@ -57,8 +57,11 @@ type Summary struct {
 	Score       *float64   `json:"score"`
 	MaxScore    *float64   `json:"max_score"`
 	// Повернена без балів за розгорнуті задачі спроба відсотка й оцінки не має.
-	Percent    *float64          `json:"percent"`
-	Grade12    *int16            `json:"grade_12"`
+	Percent *float64 `json:"percent"`
+	Grade12 *int16   `json:"grade_12"`
+	// FreeReview — відкритий курс (G17): "counted" — роботу перевірить людина;
+	// "skipped_limit" / "skipped_late" — задачі ручної перевірки не перевіряються.
+	FreeReview *string           `json:"free_review"`
 	Assignment SummaryAssignment `json:"assignment"`
 }
 
@@ -255,6 +258,7 @@ func summaryOf(submission *models.Submission, problemsCount int, viewer *models.
 		IsOwn:       isOwn,
 		AcceptsWork: isOwn && state.AcceptsWork(),
 		SubmittedAt: submission.SubmittedAt,
+		FreeReview:  submission.FreeReview,
 		Assignment: SummaryAssignment{
 			ID:            assignment.ID,
 			Title:         assignment.Title,

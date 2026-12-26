@@ -21,4 +21,10 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	// Листи про непрочитані повідомлення в розмовах: кожні 5 хвилин — лист приходить
 	// через 15–20 хвилин після повідомлення, якщо розмову не відкрили.
 	s.Command("notifications:message-reminders").EveryFiveMinutes().WithoutOverlappingFor(5 * time.Minute)
+
+	// Відкриті курси (G17): роботу, яку взяли й не перевірили за 48 годин, повертаємо
+	// в спільну чергу; раз на день зранку (07:00 UTC — 9:00 чи 10:00 за Києвом) — зведення
+	// перевіряльникам.
+	s.Command("open-reviews:release").Hourly().WithoutOverlappingFor(10 * time.Minute)
+	s.Command("notifications:open-review-digest").DailyAt("07:00").WithoutOverlappingFor(time.Hour)
 }

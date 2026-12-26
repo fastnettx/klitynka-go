@@ -2,13 +2,16 @@ package courses
 
 import (
 	"context"
+	"net/http"
 	"strings"
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
+	"go.laravel.com/web"
 
 	"app/access"
+	"app/actions/freelearning"
 	"app/input"
 	"app/models"
 )
@@ -139,4 +142,57 @@ func enroll(ctx context.Context, user *models.User, courseID int64, groupID *int
 	}
 
 	return grantOpenAssignments(ctx, &enrollment)
+}
+
+// JoinOpen записує учня у відкритий курс без коду (G17) — індивідуально, без групи.
+// Умови: розділ увімкнено, акаунт учня з підтвердженою поштою, курс відкритий і не в
+// архіві. Чого саме бракує курсу, не уточнюємо: невідкритий курс для учня не існує.
+func JoinOpen(ctx context.Context, user *models.User, courseID int64) (models.Course, error) {
+	var course models.Course
+
+	enabled, err := freelearning.Enabled(ctx)
+	if err != nil {
+		return course, err
+	}
+	if !enabled {
+		return course, &web.Error{Status: http.StatusNotFound}
+	}
+	student, err := access.HasRole(ctx, user.ID, access.Student)
+	if err != nil {
+		return course, err
+	}
+	if !student {
+		return course, input.Invalid("course", "Only student accounts can join a course.")
+	}
+	if user.EmailVerifiedAt == nil {
+		return course, input.Invalid("course", "Confirm your email to join a free course.")
+	}
+
+	err = db.Transaction(ctx, func(ctx context.Context) error {
+		var err error
+		course, err = model.Query[models.Course]().WhereEq("id", courseID).WhereEq("is_open", true).SharedLock().First(ctx)
+		if db.IsNotFound(err) {
+			return &web.Error{Status: http.StatusNotFound}
+		}
+		if err != nil {
+			return err
+		}
+		if course.Status == models.CourseArchived {
+			return input.Invalid("course", "This course is archived.")
+		}
+		member, err := model.Query[models.Enrollment]().WhereEq("course_id", course.ID).WhereEq("user_id", user.ID).Exists(ctx)
+		if err != nil {
+			return err
+		}
+		if member {
+			return input.Invalid("course", alreadyInCourse)
+		}
+
+		return enroll(ctx, user, course.ID, nil)
+	})
+	if db.IsUniqueViolation(err) {
+		return course, input.Invalid("course", alreadyInCourse)
+	}
+
+	return course, err
 }

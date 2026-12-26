@@ -35,6 +35,9 @@ type ConversationViewer struct {
 	Open bool
 	// ClosedReason — чому писати не можна (для підпису на сторінці): "left" | "archived".
 	ClosedReason string
+	// Reviewer — не персонал курсу, а той, хто взяв роботу учня з черги відкритих
+	// курсів (G17): пише як персонал, але учня бачить лише на імʼя.
+	Reviewer bool
 }
 
 // CanWrite — пишуть учень і персонал, поки розмова відкрита. Батьки — ніколи.
@@ -75,6 +78,16 @@ func LoadConversationViewer(ctx context.Context, conversation *models.Conversati
 	}
 	if course.teachesStudent(enrolled, groupID) {
 		viewer.Side = SideStaff
+
+		return viewer, nil
+	}
+	// Відкритий курс (G17): з боку курсу ще й ті, хто брав роботи цього учня з черги.
+	reviewer, err := TookWorkOf(ctx, conversation.CourseID, conversation.StudentID, user)
+	if err != nil {
+		return nil, err
+	}
+	if reviewer {
+		viewer.Side, viewer.Reviewer = SideStaff, true
 
 		return viewer, nil
 	}
@@ -119,7 +132,11 @@ func CanMessageStudent(ctx context.Context, courseID, studentID int64, user *mod
 		return false, err
 	}
 
-	return course.teachesStudent(true, groupID), nil
+	if course.teachesStudent(true, groupID) {
+		return true, nil
+	}
+
+	return TookWorkOf(ctx, courseID, studentID, user)
 }
 
 // IsStudentOf — чи записаний користувач у курс учнем.

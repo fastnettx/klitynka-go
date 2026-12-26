@@ -111,6 +111,7 @@ type CourseForm struct {
 	TeacherID   int64               `json:"teacher_id"`
 	Status      models.CourseStatus `json:"status"`
 	Description *string             `json:"description"`
+	IsOpen      bool                `json:"is_open"`
 	CanDelete   bool                `json:"can_delete"`
 }
 
@@ -124,6 +125,7 @@ func EditCourse(course *models.Course, canDelete bool) CourseForm {
 		TeacherID:   course.TeacherID,
 		Status:      course.Status,
 		Description: course.Description,
+		IsOpen:      course.IsOpen,
 		CanDelete:   canDelete,
 	}
 }

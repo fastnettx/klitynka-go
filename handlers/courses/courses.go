@@ -14,6 +14,7 @@ import (
 	"app/access"
 	"app/actions/assignments"
 	"app/actions/courses"
+	"app/actions/freelearning"
 	"app/actions/gradebook"
 	"app/handlers/courseroute"
 	"app/models"
@@ -158,6 +159,15 @@ func Show(r *web.Request) *web.Response {
 			"manageGradingScale": viewer.CanManageGradingScale(),
 		},
 		"assignments": []assignments.Summary{},
+		"freeUsage":   nil,
+	}
+	// Відкритий курс (G17): учень бачить, скільки ручних перевірок лишилося цього місяця.
+	if course.IsOpen && card.MyRole != nil && *card.MyRole == models.EnrollmentStudent {
+		usage, err := freelearning.UsageOf(r, models.CurrentUser(r).ID)
+		if err != nil {
+			return web.Fail(err)
+		}
+		props["freeUsage"] = usage
 	}
 	if viewer.CanManageAssignments() {
 		list, err := assignments.ListForCourse(r, course.ID, viewer)

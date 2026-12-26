@@ -11,6 +11,7 @@ import (
 
 	"app/input"
 	"app/models"
+	"app/settings"
 )
 
 // Бонусне заняття: учень, що набрав задану кількість зірок, отримує безкоштовне
@@ -29,7 +30,7 @@ const (
 
 // Threshold — поточний поріг зірок; 0 — бонус вимкнено.
 func Threshold(ctx context.Context) (int, error) {
-	value, ok, err := setting(ctx, thresholdKey)
+	value, ok, err := settings.Get(ctx, thresholdKey)
 	if err != nil {
 		return 0, err
 	}
@@ -51,7 +52,7 @@ func SetThreshold(ctx context.Context, threshold int) error {
 		return input.Invalid("threshold", "Enter 0 to turn the bonus off, or a number from 5 to 10000.")
 	}
 
-	return saveSetting(ctx, thresholdKey, strconv.Itoa(threshold))
+	return settings.Save(ctx, thresholdKey, strconv.Itoa(threshold))
 }
 
 func starsOf(ctx context.Context, userID int64) (int, error) {

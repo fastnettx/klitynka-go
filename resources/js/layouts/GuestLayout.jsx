@@ -19,7 +19,7 @@ const LESSON_REQUEST_PATH = '/#lesson-request';
  * Сторінка сама малює свій `<main>`.
  */
 export function GuestLayout({ children, title }) {
-    const { auth, puzzles_enabled: puzzlesEnabled, status } = usePage().props;
+    const { auth, free_learning: freeLearning, puzzles_enabled: puzzlesEnabled, status } = usePage().props;
     const { url } = usePage();
     const user = auth?.user ?? null;
 
@@ -45,6 +45,11 @@ export function GuestLayout({ children, title }) {
                             </nav>
                         ) : (
                             <nav aria-label="Вхід і реєстрація" className="public-header-actions">
+                                {freeLearning && (
+                                    <Link className="public-header-link" href="/free">
+                                        Без оплати
+                                    </Link>
+                                )}
                                 {puzzlesEnabled && (
                                     <Link className="public-header-link" href="/puzzles">
                                         Головоломки
@@ -90,13 +95,20 @@ export function GuestLayout({ children, title }) {
                             </ul>
                         </div>
 
-                        {puzzlesEnabled && (
+                        {(puzzlesEnabled || freeLearning) && (
                             <div className="public-footer-column">
                                 <h2>Безкоштовно</h2>
                                 <ul>
-                                    <li>
-                                        <Link href="/puzzles">Цікаві задачі й головоломки</Link>
-                                    </li>
+                                    {freeLearning && (
+                                        <li>
+                                            <Link href="/free">Навчання без оплати</Link>
+                                        </li>
+                                    )}
+                                    {puzzlesEnabled && (
+                                        <li>
+                                            <Link href="/puzzles">Цікаві задачі й головоломки</Link>
+                                        </li>
+                                    )}
                                 </ul>
                             </div>
                         )}

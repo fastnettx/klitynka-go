@@ -18,6 +18,7 @@ import (
 	"app/handlers/dashboard"
 	"app/handlers/devui"
 	"app/handlers/emailverifications"
+	"app/handlers/freelearning"
 	"app/handlers/googlecallbacks"
 	"app/handlers/googlelogins"
 	"app/handlers/grouparchives"
@@ -74,6 +75,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 	})
 	route.Get("/robots.txt", robots.Show).Name("robots")
 	route.Get("/sitemap.xml", sitemaps.Show).Name("sitemap")
+
+	// «Навчання без оплати» (G17) — теж відкрита сторінка.
+	route.Get("/free", freelearning.Show).Name("free").WithHead(head.Head{
+		Title:       "Навчання без оплати — математика, алгебра, геометрія",
+		Description: "Хочете вивчати математику, але немає коштів? Відкриті курси «Клітинки»: задачі з автоперевіркою без обмежень і кілька робіт на місяць, які перевіряє викладач.",
+		Robots:      indexed.Robots,
+	})
 
 	// «Цікаві задачі» відкриті й гостю (G11).
 	publicPuzzleRoutes(route.WithHead(indexed))
@@ -149,6 +157,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			parentRoutes(route)
 			notificationRoutes(route)
 			messageRoutes(route)
+			freeLearningRoutes(route)
 			puzzleRoutes(route)
 		})
 	})

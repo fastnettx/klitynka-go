@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/web"
 
+	"app/actions/freelearning"
 	"app/actions/puzzles"
 )
 
@@ -47,6 +48,14 @@ func Show(r *web.Request) *web.Response {
 				LastMod: puzzle.UpdatedAt.UTC().Format(time.DateOnly),
 			})
 		}
+	}
+
+	free, err := freelearning.Enabled(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if free {
+		set.URLs = append(set.URLs, entry{Loc: base + "/free"})
 	}
 
 	body, err := xml.MarshalIndent(set, "", "  ")

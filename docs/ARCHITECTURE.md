@@ -146,6 +146,43 @@ props учасникам текст не потрапляє, фото видал
 **Видалення курсу чи акаунта** прибирає фото повідомлень явно (`attachments.DeleteOf`):
 каскаду на `attachments` немає.
 
+## Навчання без оплати (G17)
+
+Відкритий курс — прапорець `courses.is_open`; окремої сутності немає, тож теми,
+завдання, журнал і розмови працюють як у звичайному курсі.
+
+| Що | Де |
+|---|---|
+| Вимикач розділу й місячний ліміт | `actions/freelearning` поверх `settings` (таблиця `app_settings`: `free_learning_enabled`, `free_reviews_per_month`) |
+| Вступ без коду | `courses.JoinOpen` → `POST /free/courses/{course}/enrollments` |
+| Доля ручних задач у здачі | `submissions.free_review`: `counted` / `skipped_limit` / `skipped_late`; `nil` — звичайний курс, робота без ручних задач або повторна спроба |
+| Спільна черга | `actions/openreviews`: `Queue`, `Claim`, `Release`, `ReleaseExpired`; `submissions.claimed_by`, `claimed_at` |
+| Хто перевіряє | `policies.CanReviewSubmission`: персонал курсу або `holdsOpenClaim` |
+| Розклад | `open-reviews:release` щогодини; `notifications:open-review-digest` щодня о 07:00 UTC |
+
+**Ліміт.** `freelearning.Reserve` викликається всередині транзакції здачі й бере
+`pg_advisory_xact_lock` на учня: дві одночасні здачі не пройдуть удвох останнім
+місцем. Рахуються здачі з `free_review = 'counted'`, подані від початку місяця за
+Києвом (межа передається в базу вже в UTC); доопрацювання прийнятої роботи теж має
+`counted`, але рахується лише перша прийнята спроба завдання. Коли ручну перевірку пропущено, `Grade` одразу ставить оцінку й викидає
+задачі, що чекають людини, і з балів, і з максимуму.
+
+**Закріплення.** `Claim` бере advisory-замок на перевіряльника (щоб дві його заявки
+не обійшли «не більше 3»), потім `for update` на рядок здачі. Закріплення чинне
+`policies.OpenClaimTTL` (48 годин), поки робота чекає перевірки; оцінену роботу той,
+хто її перевірив, бачить і далі. Якщо взяту роботу оцінив чи повернув хтось інший
+(викладач курсу), `Grade` знімає закріплення. У черзі робота лишається й після того,
+як курс перестав бути відкритим, — умова `c.is_open or s.free_review is not null`. Хто вимкнув згоду, втратив право чи став неактивним —
+втрачає доступ одразу, бо `holdsOpenClaim` щоразу питає `CanTakeOpenReviews`.
+
+**Що бачить перевіряльник.** Він не записаний у курс, тож `LoadCourseViewer` йому
+нічого не дозволяє: сторінка курсу, журнал, черга курсу й чужі здачі — 403. На
+екрані перевірки (`reviews.Show`, prop `openReview`) і в розмовах
+(`ConversationViewer.Reviewer`, `conversations.maskForReviewer`) імʼя учня
+скорочується до першого слова — `openreviews.FirstName`. Тест
+`TestReviewerSeesOnlyTheFirstNameAndNothingElseOfTheCourse` шукає прізвище, пошту й
+назву групи в тілі відповіді.
+
 ## Відкриті сторінки й пошук (G11)
 
 **Серверний рендеринг.** `INERTIA_SSR=true` — перше завантаження сторінки рендерить

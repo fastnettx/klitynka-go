@@ -8,7 +8,9 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/numeric"
 
+	"app/actions/freelearning"
 	"app/answercheck"
+	"app/input"
 	"app/models"
 )
 
@@ -54,7 +56,7 @@ func Submit(ctx context.Context, submissionID int64) (models.Submission, error) 
 			return err
 		}
 
-		needsReview := false
+		needsReview, manual := false, 0
 		for _, item := range items {
 			answer := answers[item.ProblemID]
 			hasPhotos := answer != nil && withPhotos[answer.ID]
@@ -79,19 +81,31 @@ func Submit(ctx context.Context, submissionID int64) (models.Submission, error) 
 				return err
 			}
 
-			needsReview = needsReview || result == models.AnswerNeedsReview
+			if result == models.AnswerNeedsReview {
+				needsReview = true
+				manual++
+			}
+		}
+
+		// Повернена робота здається без огляду на дедлайн (розділ 8).
+		isLate := !isRework(&submission) && StateOf(&submission, date.Now(ctx)).DeadlinePassed()
+		freeReview, err := freeReviewOf(ctx, &submission, needsReview, isLate, len(items)-manual)
+		if err != nil {
+			return err
 		}
 
 		if err := model.Update(ctx, &submission, db.Values{
 			"status":       models.SubmissionSubmitted,
 			"submitted_at": date.Now(ctx),
-			// Повернена робота здається без огляду на дедлайн (розділ 8).
-			"is_late": !isRework(&submission) && StateOf(&submission, date.Now(ctx)).DeadlinePassed(),
+			"is_late":      isLate,
+			"free_review":  freeReview,
 		}); err != nil {
 			return err
 		}
+		submission.FreeReview = freeReview
 
-		if !needsReview {
+		// Ручні задачі ніхто не перевірятиме — оцінка одразу, лише за автоперевірку.
+		if !needsReview || submission.ManualReviewSkipped() {
 			return Grade(ctx, &submission, nil, models.SubmissionGraded)
 		}
 
@@ -126,4 +140,55 @@ func answersWithPhotos(ctx context.Context, answers map[int64]*models.Answer) (m
 	}
 
 	return found, nil
+}
+
+// Messages of the free-learning limit — англійською, перекладає фронтенд.
+const (
+	freeLimitReached = "The monthly limit of teacher-checked works is used up. This work has only such problems — hand it in next month."
+	freeTooLate      = "The deadline has passed. In a free course late work is not checked by a teacher."
+)
+
+// freeReviewOf — доля ручних задач у здачі відкритого курсу (G17): nil — звичайний
+// курс, без ручних задач або повторна спроба (за неї ліміт уже сплачено першою);
+// інакше одне з models.FreeReview*. Графік — умова безкоштовного навчання, тож після
+// дедлайну людина роботу не перевіряє. Якщо перевіряти нема кому, а задач з
+// автоперевіркою в роботі немає (auto == 0), здавати нічого — відмова.
+func freeReviewOf(ctx context.Context, submission *models.Submission, needsReview, isLate bool, auto int) (*string, error) {
+	if !submission.Assignment.Course.IsOpen || !needsReview {
+		return nil, nil
+	}
+	if isRework(submission) {
+		// Доопрацювання роботи, яку вже прийняли на перевірку, ліміт удруге не
+		// витрачає. Якщо ж попередні спроби людина не перевіряла (ліміт чи дедлайн),
+		// ця йде загальним шляхом — інакше повернення обходило б ліміт.
+		counted := models.FreeReviewCounted
+		paid, err := db.Table("submissions").
+			WhereEq("assignment_id", submission.AssignmentID).
+			WhereEq("student_id", submission.StudentID).
+			WhereEq("free_review", counted).
+			Exists(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if paid {
+			return &counted, nil
+		}
+	}
+
+	verdict := models.FreeReviewSkippedLate
+	if !isLate {
+		var err error
+		if verdict, err = freelearning.Reserve(ctx, submission.StudentID); err != nil {
+			return nil, err
+		}
+	}
+	if verdict != models.FreeReviewCounted && auto == 0 {
+		if verdict == models.FreeReviewSkippedLate {
+			return nil, input.Invalid("submission", freeTooLate)
+		}
+
+		return nil, input.Invalid("submission", freeLimitReached)
+	}
+
+	return &verdict, nil
 }
