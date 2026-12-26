@@ -1,6 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Alert } from '@/components/Alert/Alert';
 import { Button } from '@/components/Button/Button';
+import { CookieConsent } from '@/components/CookieConsent/CookieConsent';
 import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary';
 import { LegalLinks } from '@/components/LegalLinks/LegalLinks';
 import { Logo } from '@/components/Logo/Logo';
@@ -18,7 +19,7 @@ const LESSON_REQUEST_PATH = '/#lesson-request';
  * Сторінка сама малює свій `<main>`.
  */
 export function GuestLayout({ children, title }) {
-    const { auth, status } = usePage().props;
+    const { auth, puzzles_enabled: puzzlesEnabled, status } = usePage().props;
     const { url } = usePage();
     const user = auth?.user ?? null;
 
@@ -44,6 +45,11 @@ export function GuestLayout({ children, title }) {
                             </nav>
                         ) : (
                             <nav aria-label="Вхід і реєстрація" className="public-header-actions">
+                                {puzzlesEnabled && (
+                                    <Link className="public-header-link" href="/puzzles">
+                                        Головоломки
+                                    </Link>
+                                )}
                                 <Button className="public-header-register" size="sm" to="/register" variant="ghost">
                                     Зареєструватися
                                 </Button>
@@ -84,6 +90,17 @@ export function GuestLayout({ children, title }) {
                             </ul>
                         </div>
 
+                        {puzzlesEnabled && (
+                            <div className="public-footer-column">
+                                <h2>Безкоштовно</h2>
+                                <ul>
+                                    <li>
+                                        <Link href="/puzzles">Цікаві задачі й головоломки</Link>
+                                    </li>
+                                </ul>
+                            </div>
+                        )}
+
                         <div className="public-footer-column">
                             <h2>Документи</h2>
                             <LegalLinks className="public-footer-legal" />
@@ -92,6 +109,8 @@ export function GuestLayout({ children, title }) {
 
                     <p className="public-footer-copy">© Клітинка</p>
                 </footer>
+                {/* Малюється й для того, хто увійшов: там він лише зупиняє лічильник. */}
+                <CookieConsent />
             </div>
         </>
     );

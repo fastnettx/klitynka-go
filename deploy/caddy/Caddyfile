@@ -21,8 +21,10 @@
 		#   script-src 'self' — сторінка Inertia лише з файлів збірки; дані сторінки
 		#     лежать у <script type="application/json">, а він не виконується;
 		#   style 'unsafe-inline' — MathLive і KaTeX вставляють власні стилі;
-		#   img — фото й малюнки за підписаними посиланнями сховища та аватари Google.
-		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: {$MEDIA_ORIGIN} https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+		#   img — фото й малюнки за підписаними посиланнями сховища та аватари Google;
+		#   googletagmanager / google-analytics — лічильник відкритих сторінок, який
+		#     вмикається лише після згоди відвідувача (GOOGLE_ANALYTICS_ID).
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: {$MEDIA_ORIGIN} https://*.googleusercontent.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 		-Server
 		-Via
 	}

@@ -9,6 +9,7 @@ import { Logo } from '@/components/Logo/Logo';
 import { isModalOpen } from '@/components/Modal/modalStack';
 import { Sidebar } from '@/components/Sidebar/Sidebar';
 import { useUnreadNotifications } from '@/hooks/useUnreadNotifications';
+import { pauseAnalytics } from '@/utils/analytics';
 import { unreadLabel } from '@/utils/notifications';
 import { useFlashToasts } from './useFlashToasts';
 import './AppLayout.css';
@@ -22,6 +23,14 @@ import './AppLayout.css';
  */
 export function AppShell({ area, children, items, title }) {
     const { auth, status } = usePage().props;
+
+    // Кабінет аналітика не рахує: якщо гість погодився на лічильник і увійшов без
+    // перезавантаження сторінки, тут він зупиняється.
+    useEffect(() => {
+        if (auth?.user) {
+            pauseAnalytics();
+        }
+    }, [auth?.user]);
     const { url } = usePage();
     const user = auth?.user ?? null;
     const unreadCount = useUnreadNotifications();

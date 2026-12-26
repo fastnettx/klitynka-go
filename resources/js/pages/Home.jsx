@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { Button } from '@/components/Button/Button';
 import { Card } from '@/components/Card/Card';
@@ -5,7 +6,7 @@ import { GradeBadge } from '@/components/GradeBadge/GradeBadge';
 import { Icon } from '@/components/Icon/Icon';
 import { LessonRequestForm } from '@/components/LessonRequestForm/LessonRequestForm';
 import { StatusPill } from '@/components/StatusPill/StatusPill';
-import { FAQ, GOALS, LESSON_REQUEST_ANCHOR, OFFER, REVIEWS, ROLES, STEPS, TEACHER } from '@/constants/landingContent';
+import { GOALS, LESSON_REQUEST_ANCHOR, OFFER, REVIEWS, ROLES, STEPS, TEACHER } from '@/constants/landingContent';
 import { GuestLayout } from '@/layouts/GuestLayout';
 import './Home.css';
 
@@ -14,7 +15,7 @@ import './Home.css';
  * заявка на пробне заняття. Тексти — у `constants/landingContent.js`.
  * Хто увійшов, сюди не потрапляє: сервер веде його на домашній екран.
  */
-export default function Home() {
+export default function Home({ faq = [], puzzles = [] }) {
     // Кнопка «Записатися» в шапці веде на `/#lesson-request` — докручуємо до форми,
     // і на повторному кліку теж (адреса та сама, тож слухаємо подію `hashchange`).
     useEffect(() => {
@@ -33,7 +34,7 @@ export default function Home() {
     }, []);
 
     return (
-        <GuestLayout title="Клітинка — репетитор з математики онлайн">
+        <GuestLayout>
             <main className="home-page">
                 <section className="hero-section">
                     <div className="hero-inner">
@@ -49,9 +50,15 @@ export default function Home() {
                                 <Button href={`#${LESSON_REQUEST_ANCHOR}`} size="lg" variant="primary">
                                     Записатися на пробне заняття
                                 </Button>
-                                <Button size="lg" to="/login">
-                                    Увійти
-                                </Button>
+                                {puzzles.length > 0 ? (
+                                    <Button size="lg" to="/puzzles">
+                                        Спробувати головоломку
+                                    </Button>
+                                ) : (
+                                    <Button size="lg" to="/login">
+                                        Увійти
+                                    </Button>
+                                )}
                             </div>
                         </div>
 
@@ -177,10 +184,35 @@ export default function Home() {
                     </div>
                 </section>
 
+                {puzzles.length > 0 && (
+                    <section aria-labelledby="puzzles-title" className="home-section">
+                        <h2 id="puzzles-title">Спробуйте головоломку</h2>
+                        <p className="home-section-lead">
+                            Без реєстрації: відповідь перевіряється одразу, а за правильну — зірки.
+                        </p>
+                        <ul className="home-puzzles">
+                            {puzzles.map((puzzle) => (
+                                <li key={puzzle.id}>
+                                    <Link className="home-puzzle" href={puzzle.path}>
+                                        <span className="home-puzzle-title">{puzzle.title}</span>
+                                        <span aria-hidden="true" className="home-puzzle-stars">
+                                            {'★'.repeat(puzzle.difficulty)}
+                                        </span>
+                                        <span className="visually-hidden">Складність: {puzzle.difficulty} із 3</span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                        <p>
+                            <Button to="/puzzles">Усі головоломки</Button>
+                        </p>
+                    </section>
+                )}
+
                 <section aria-labelledby="faq-title" className="home-section">
                     <h2 id="faq-title">Питання й відповіді</h2>
                     <div className="faq-list">
-                        {FAQ.map((item) => (
+                        {faq.map((item) => (
                             <details className="faq-item" key={item.question}>
                                 <summary>
                                     {item.question}

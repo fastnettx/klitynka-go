@@ -7,6 +7,7 @@ import (
 	"errors"
 	"strconv"
 	"strings"
+	"time"
 
 	"go.laravel.com/middleware"
 	"go.laravel.com/rate"
@@ -119,4 +120,24 @@ func Comments() middleware.Throttle {
 // помилки стримує перебір на одній головоломці, цей ліміт — потік запитів загалом.
 func PuzzleAnswers() middleware.Throttle {
 	return middleware.ThrottlePerMinute(30).WithBucket("puzzle-answers")
+}
+
+// Пауза гостя після неправильної відповіді тримається ще й на сервері, за адресою IP і
+// головоломкою: прогрес гостя живе в сесії, і без цього нова сесія (без куки) знімала б
+// паузу — головоломку з вибором можна було б вгадати перебором, а зірки перенести в акаунт.
+
+func guestPuzzleKey(r *web.Request, puzzleID int64) string {
+	return "puzzle-guest|" + r.IP() + "|" + strconv.FormatInt(puzzleID, 10)
+}
+
+// GuestPuzzleWait — чи ще триває пауза після неправильної відповіді гостя з цієї адреси.
+func GuestPuzzleWait(r *web.Request, puzzleID int64, cooldown time.Duration) error {
+	_, err := rate.Check(r, guestPuzzleKey(r, puzzleID), rate.Per(1, cooldown))
+
+	return asField(err, "value", "Wait a little before the next attempt.")
+}
+
+// GuestPuzzleMiss запускає паузу після неправильної відповіді гостя.
+func GuestPuzzleMiss(r *web.Request, puzzleID int64, cooldown time.Duration) error {
+	return rate.Hit(r, guestPuzzleKey(r, puzzleID), rate.Per(1, cooldown))
 }

@@ -2,6 +2,7 @@ package bootstrap
 
 import (
 	"os"
+	"regexp"
 	"strings"
 
 	laravel "go.laravel.com"
@@ -9,6 +10,7 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
+	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/notification"
 	"go.laravel.com/web"
@@ -50,6 +52,20 @@ func Options() laravel.Options {
 			})
 		},
 		Views: resources.Views,
+		// Метадані сторінок. За замовчуванням сторінка в пошук не йде: відкриті
+		// (лендінг, юридичні, головоломки) вмикають індексацію самі в routes/web.go.
+		Head: head.Config{
+			Defaults: head.Head{
+				Description: "Онлайн-заняття з математики, алгебри й геометрії для 5–11 класів і підготовка до НМТ: завдання, перевірка з коментарями, оцінки й кабінет для батьків.",
+				Canonical:   head.CurrentURL(),
+				Robots:      "noindex, nofollow",
+				Type:        "website",
+				SiteName:    "Клітинка",
+				TwitterCard: "summary_large_image",
+				Images:      []head.Image{{URL: "/og.png", Alt: "Клітинка — математика зрозуміло", Width: 1200, Height: 630}},
+				Meta:        map[string]string{"og:locale": "uk_UA"},
+			},
+		},
 
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,
@@ -69,6 +85,10 @@ func Options() laravel.Options {
 		NotificationChannels: []notification.Channel{channels.InAppChannel},
 		Register: func(app *laravel.Registrar) error {
 			env := app.Env()
+			// Лічильник Google Analytics; порожньо — аналітики немає.
+			if id := env.String("GOOGLE_ANALYTICS_ID"); analyticsIDPattern.MatchString(id) {
+				analyticsID = id
+			}
 			app.Mailer("smtp", mails.SMTP{
 				Host:     env.String("MAIL_HOST"),
 				Port:     env.Int("MAIL_PORT", 587),
@@ -80,6 +100,12 @@ func Options() laravel.Options {
 		},
 	}
 }
+
+// analyticsID — ідентифікатор лічильника Google Analytics із GOOGLE_ANALYTICS_ID.
+var (
+	analyticsID        string
+	analyticsIDPattern = regexp.MustCompile(`^G-[A-Z0-9]{4,20}$`)
+)
 
 // share — props кожної сторінки. Ролі, права й лічильник дзвіночка читаються
 // на кожен запит: три короткі запити, зате зміна ролі видна одразу. Лічильник —
@@ -97,10 +123,22 @@ func share(r *web.Request) (inertia.Props, error) {
 		"notifications_unread": 0,
 		"admin_access":         false,
 		"puzzles_enabled":      false,
+		"analytics_id":         "",
 	}
+
+	// Розділ відкритий і гостю: посилання «Головоломки» в шапці лендінгу й пункт меню
+	// кабінету ховаються, коли адміністратор його вимкнув.
+	enabled, err := puzzles.Enabled(r)
+	if err != nil {
+		return nil, err
+	}
+	props["puzzles_enabled"] = enabled
 
 	user := models.CurrentUser(r)
 	if user == nil {
+		// Аналітика — лише на відкритих сторінках і лише після згоди відвідувача
+		// (банер у GuestLayout); у кабінеті лічильника немає.
+		props["analytics_id"] = analyticsID
 		return props, nil
 	}
 
@@ -123,11 +161,6 @@ func share(r *web.Request) (inertia.Props, error) {
 	props["notifications_unread"] = unread
 	// Посилання «Адмінка» в меню — з уже прочитаних ролей і прав, без запиту.
 	props["admin_access"] = policies.NewAdminViewer(user, roles, permissions).CanAccessPanel()
-	// Пункт меню «Цікаві задачі» й кнопка рейтингу ховаються, коли розділ вимкнено.
-	if props["puzzles_enabled"], err = puzzles.Enabled(r); err != nil {
-		return nil, err
-	}
-
 	return props, nil
 }
 

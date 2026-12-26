@@ -28,6 +28,8 @@ type Outcome struct {
 	Badges []Badge `json:"badges"`
 	// BonusLesson — щойно зароблено безкоштовне заняття.
 	BonusLesson bool `json:"bonus_lesson"`
+	// Guest — відповів гість: зірки поки лише в його сесії.
+	Guest bool `json:"guest"`
 }
 
 // lockSolver — замок рядка учня на час відповіді: дві одночасні правильні відповіді

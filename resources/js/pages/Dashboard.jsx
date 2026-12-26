@@ -40,7 +40,7 @@ function PuzzleOfTheDay({ block }) {
                 </p>
             </div>
             <Button
-                to={block.next ? `/puzzles/${block.next.id}` : '/puzzles'}
+                to={block.next ? (block.next.path ?? `/puzzles/${block.next.id}`) : '/puzzles'}
                 variant={block.next ? 'primary' : 'secondary'}
             >
                 {block.next ? 'Розвʼязати' : 'До головоломок'}

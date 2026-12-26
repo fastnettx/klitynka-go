@@ -171,7 +171,43 @@ describe('Цікаві задачі', () => {
 
         expect(screen.queryByRole('button', { name: 'Перевірити' })).toBeNull();
         expect(screen.getByText('Підказка.')).toBeTruthy();
-        expect(screen.getByText(/відповідають лише учні/)).toBeTruthy();
+        expect(screen.getByText(/лише переглядаєте головоломку/)).toBeTruthy();
+    });
+
+    it('гість розвʼязує без акаунта й бачить запрошення зберегти зірки', () => {
+        setPage({ props: { auth: { user: null, roles: [], permissions: [] }, puzzles_enabled: true } });
+        wrap(
+            <Show
+                can={{ solve: true }}
+                guest
+                next={{ id: 5, path: '/puzzles/5-nuli', title: 'Нулі факторіала' }}
+                puzzle={puzzle()}
+                state={state({ is_solved: true, stars: 2, attempts: 1 })}
+            />,
+        );
+
+        expect(screen.getByText(/2 зірки за цю головоломку поки не збережено/)).toBeTruthy();
+        expect(screen.getAllByRole('link', { name: 'Зареєструватися' }).length).toBeGreaterThan(0);
+        expect(screen.getByRole('link', { name: 'Наступна: Нулі факторіала' }).getAttribute('href')).toBe(
+            '/puzzles/5-nuli',
+        );
+        // Гість — у відкритому каркасі, без меню кабінету.
+        expect(screen.queryByRole('navigation', { name: 'Головне меню' })).toBeNull();
+    });
+
+    it('список гостя: зірки із сесії й посилання з назвою в адресі', () => {
+        setPage({ props: { auth: { user: null, roles: [], permissions: [] }, puzzles_enabled: true } });
+        wrap(
+            <Index
+                can={{ solve: true }}
+                guest
+                puzzles={[{ id: 3, path: '/puzzles/3-sirnyky', title: 'Сірники', difficulty: 1, is_solved: true }]}
+                summary={{ stars: 1, solved: 1, badges: [] }}
+            />,
+        );
+
+        expect(screen.getByText(/У вас 1 зірка, але вони не збережені/)).toBeTruthy();
+        expect(screen.getByRole('link', { name: /Сірники/ }).getAttribute('href')).toBe('/puzzles/3-sirnyky');
     });
 
     it('рейтинг виділяє учня, а викладач відмічає проведене заняття', () => {
