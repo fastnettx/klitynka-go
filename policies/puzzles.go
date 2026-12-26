@@ -44,12 +44,12 @@ func LoadPuzzleViewer(ctx context.Context, userID int64) (PuzzleViewer, error) {
 // CanView — учень або персонал.
 func (v PuzzleViewer) CanView() bool { return v.Solver || v.Staff }
 
-// CanOpen — опубліковану бачать усі, хто має розділ; архівну — лише учень, який її
+// CanOpen — опубліковану бачать усі, і гість теж (розділ відкритий); архівну — лише учень, який її
 // вже розвʼязав (у списку «Розвʼязані»), і персонал; чернетку — ніхто поза адмінкою.
 func (v PuzzleViewer) CanOpen(puzzle *models.Puzzle, solved bool) bool {
 	switch puzzle.Status {
 	case models.PuzzlePublished:
-		return v.CanView()
+		return true
 	case models.PuzzleArchived:
 		return v.Staff || (v.Solver && solved)
 	default:

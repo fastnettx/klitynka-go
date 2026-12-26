@@ -51,7 +51,7 @@ main() {
     APP_IMAGE_TAG="$(git rev-parse --short=12 HEAD)"
 
     step "Збірка образу ($APP_IMAGE_TAG)"
-    compose build --pull app
+    compose build --pull app ssr
 
     step "Міграції й ролі"
     compose up -d --wait postgres
@@ -71,6 +71,7 @@ main() {
     # `latest` — для ручних команд із DEPLOY.md (`dc run`, `dc up` після відновлення
     # бази): вони не знають тегу коміту й мають брати саме ту версію, що працює.
     docker tag "klitynka-go:$APP_IMAGE_TAG" klitynka-go:latest
+    docker tag "klitynka-go-ssr:$APP_IMAGE_TAG" klitynka-go-ssr:latest
 
     remove_old_images "$APP_IMAGE_TAG" "$previous"
 
@@ -82,6 +83,15 @@ compose() {
 }
 
 restart_app() {
+    # Серверний рендеринг необовʼязковий: без нього застосунок віддає сторінку для
+    # рендерингу в браузері. Тож збій тут (наприклад, відкат на версію, де образу ssr
+    # ще не було) деплой не зриває.
+    # Старий контейнер ssr при цьому прибираємо: сторінки й сервер рендерингу мають
+    # бути з однієї збірки.
+    if ! compose up -d --force-recreate --no-deps ssr; then
+        echo "Увага: контейнер ssr не піднявся — сторінки рендерить браузер." >&2
+        compose rm --stop --force ssr > /dev/null 2>&1 || true
+    fi
     compose up -d --remove-orphans --force-recreate --no-deps app queue scheduler || return 1
     # Caddy перестворювати не треба: образ сторонній, а Caddyfile підхоплює reload.
     # Щойно створений контейнер (перший деплой, зміна змінних) ще кілька секунд
@@ -130,7 +140,7 @@ rollback() {
 remove_old_images() {
     local keep_current="$1" keep_previous="$2" image tag
     docker image ls --format '{{.Repository}}:{{.Tag}}' \
-        | grep -E '^klitynka-go:' \
+        | grep -E '^klitynka-go(-ssr)?:' \
         | while read -r image; do
             tag="${image#*:}"
             if [[ "$tag" != "$keep_current" && "$tag" != "$keep_previous" && "$tag" != latest ]]; then

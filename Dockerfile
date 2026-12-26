@@ -8,11 +8,24 @@ RUN npm ci
 COPY vite.config.js jsconfig.json ./
 COPY resources ./resources
 COPY public ./public
-RUN npm run build
+# Збірка для браузера (public/build) і для серверного рендерингу (bootstrap/ssr).
+RUN npm run build:ssr
+
+# Серверний рендеринг сторінок (G11): окремий процес Node, до якого звертається
+# застосунок (INERTIA_SSR_URL). Збірка самодостатня — node_modules не потрібні.
+#   docker build --target ssr -t klitynka-go-ssr .
+FROM node:24-alpine AS ssr
+WORKDIR /srv
+COPY --from=assets /src/bootstrap/ssr ./bootstrap/ssr
+ENV NODE_ENV=production
+USER node
+EXPOSE 13714
+CMD ["node", "bootstrap/ssr/app.js"]
 
 # Go збирає під цільову архітектуру крос-компіляцією, без емуляції QEMU.
 FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS app
-ARG TARGETOS TARGETARCH
+ARG TARGETOS
+ARG TARGETARCH
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

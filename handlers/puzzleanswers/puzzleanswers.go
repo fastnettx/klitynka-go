@@ -1,4 +1,4 @@
-// Package puzzleanswers — відповідь учня на головоломку.
+// Package puzzleanswers — відповідь учня або гостя на головоломку.
 package puzzleanswers
 
 import (
@@ -13,7 +13,7 @@ import (
 
 	puzzleactions "app/actions/puzzles"
 	"app/handlers/puzzles"
-	"app/models"
+	"app/limits"
 	"app/policies"
 )
 
@@ -35,12 +35,14 @@ func (f *Form) Rules() validation.Rules {
 // Store перевіряє відповідь одразу. Результат (правильно чи ні, зірки, нові відзнаки,
 // зароблене заняття) сторінка читає з флешу `puzzle_result`.
 func Store(r *web.Request) *web.Response {
-	puzzle, viewer, _, err := puzzles.Find(r)
+	puzzle, visitor, _, err := puzzles.Find(r)
 	if err != nil {
 		return web.Fail(err)
 	}
-	if err := auth.Authorize(r, policies.Puzzles(viewer.Solver)); err != nil {
-		return web.Fail(err)
+	if visitor.Guest == nil {
+		if err := auth.Authorize(r, policies.Puzzles(visitor.Viewer.Solver)); err != nil {
+			return web.Fail(err)
+		}
 	}
 	if _, err := r.Validate[Form](); err != nil {
 		return web.Fail(err)
@@ -50,7 +52,24 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	outcome, err := puzzleactions.Submit(r, models.CurrentUser(r).ID, &puzzle, json.RawMessage(body.Value))
+	var outcome puzzleactions.Outcome
+	if visitor.Guest != nil {
+		// Гість: перевірка та сама, але результат лишається в його сесії. Пауза після
+		// помилки — ще й за адресою IP: нова сесія її не знімає.
+		solved := visitor.Guest[puzzle.ID].SolvedAt != nil
+		if !solved {
+			if err := limits.GuestPuzzleWait(r, puzzle.ID, puzzleactions.Cooldown); err != nil {
+				return web.Fail(err)
+			}
+		}
+		outcome, err = puzzleactions.SubmitGuest(r, visitor.Guest, &puzzle, json.RawMessage(body.Value))
+		visitor.Save(r)
+		if err == nil && !solved && !outcome.Correct {
+			err = limits.GuestPuzzleMiss(r, puzzle.ID, puzzleactions.Cooldown)
+		}
+	} else {
+		outcome, err = puzzleactions.Submit(r, visitor.UserID, &puzzle, json.RawMessage(body.Value))
+	}
 	if err != nil {
 		return web.Fail(err)
 	}

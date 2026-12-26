@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { Card } from '@/components/Card/Card';
@@ -8,8 +8,8 @@ import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { Select } from '@/components/Select/Select';
 import { Tabs } from '@/components/Tabs/Tabs';
-import { AppLayout } from '@/layouts/AppLayout';
 import { formatDayMonth } from '@/utils/formatDate';
+import { GuestSave, PuzzleLayout } from './partials/PuzzleLayout';
 import { Stars, starsText } from './partials/Stars';
 import './Puzzles.css';
 
@@ -119,16 +119,16 @@ function BadgeShelf({ badges }) {
 
 /**
  * «Цікаві задачі»: головоломки платформи. Учень бачить свої зірки, відзнаки й шлях до
- * безкоштовного заняття; викладач і адміністратор — лише список для перегляду.
+ * безкоштовного заняття; гість — зірки, зібрані в цьому браузері, й запрошення
+ * зареєструватись; викладач і адміністратор — лише список для перегляду.
  */
-export default function Index({ bonus, can = {}, courses = [], filters = {}, puzzles = [], summary }) {
+export default function Index({ bonus, can = {}, courses = [], filters = {}, guest = false, puzzles = [], summary }) {
     const show = filters.show ?? 'all';
     const difficulty = filters.difficulty ?? '';
     const go = (next) => router.get(listUrl({ show, difficulty, ...next }), {}, { preserveScroll: true });
 
     return (
-        <AppLayout title="Цікаві задачі">
-            <Head title="Цікаві задачі" />
+        <PuzzleLayout>
             <PageHeader
                 description={
                     can.solve
@@ -139,6 +139,20 @@ export default function Index({ bonus, can = {}, courses = [], filters = {}, puz
             />
 
             <div className="puzzles-page">
+                {guest &&
+                    (summary?.stars > 0 ? (
+                        <GuestSave>
+                            У вас {starsText(summary.stars)}, але вони не збережені: зникнуть, коли закриєте браузер.
+                            Зареєструйтеся учнем — зірки перейдуть в акаунт, а з ними відзнаки й шлях до безкоштовного
+                            заняття.
+                        </GuestSave>
+                    ) : (
+                        <p className="puzzle-guest-note">
+                            Розвʼязувати можна без реєстрації. Щоб зберегти зірки й отримувати відзнаки,{' '}
+                            <Link href="/register">зареєструйтеся</Link> або <Link href="/login">увійдіть</Link>.
+                        </p>
+                    ))}
+
                 {summary && (
                     <section aria-label="Ваші результати" className="puzzle-summary">
                         <Card className="puzzle-stat">
@@ -192,7 +206,7 @@ export default function Index({ bonus, can = {}, courses = [], filters = {}, puz
                     <ul className="puzzle-list">
                         {puzzles.map((puzzle) => (
                             <li key={puzzle.id}>
-                                <Link className="puzzle-card" href={`/puzzles/${puzzle.id}`}>
+                                <Link className="puzzle-card" href={puzzle.path ?? `/puzzles/${puzzle.id}`}>
                                     <span className="puzzle-card-title">{puzzle.title}</span>
                                     <span className="puzzle-card-meta">
                                         <Stars count={puzzle.difficulty} />
@@ -216,6 +230,6 @@ export default function Index({ bonus, can = {}, courses = [], filters = {}, puz
                     </div>
                 )}
             </div>
-        </AppLayout>
+        </PuzzleLayout>
     );
 }

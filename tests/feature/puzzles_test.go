@@ -40,7 +40,13 @@ func puzzleOf(t *testing.T, client *laraveltest.Client, edit ...func(*models.Puz
 	return puzzle
 }
 
+// puzzlePath — канонічна адреса сторінки (`/puzzles/15-nazva`); із суфіксом (відповіді) —
+// коротка, за id.
 func puzzlePath(puzzle models.Puzzle, suffix ...string) string {
+	if len(suffix) == 0 {
+		return puzzles.Path(puzzle.ID, puzzle.Title)
+	}
+
 	return fmt.Sprintf("/puzzles/%d", puzzle.ID) + strings.Join(suffix, "")
 }
 
@@ -89,14 +95,17 @@ func TestStudentSeesPublishedPuzzlesOnly(t *testing.T) {
 	}
 }
 
-func TestPuzzlesAreClosedToGuestsAndParents(t *testing.T) {
+// Батьки (і будь-хто з акаунтом не учня) головоломку бачать, але не відповідають.
+func TestParentsSeePuzzlesButCannotAnswer(t *testing.T) {
 	client := newProblemClient(t)
 	puzzle := puzzleOf(t, client)
 	parent := userWithRole(t, client, access.Parent)
 
-	client.NewBrowser().Get("/puzzles").AssertRedirect("/login")
-	as(client, parent).Get("/puzzles").AssertForbidden()
-	as(client, parent).Get(puzzlePath(puzzle)).AssertForbidden()
+	as(client, parent).Get("/puzzles").AssertOK().AssertProp("can.solve", false).AssertProp("guest", false)
+	as(client, parent).Get(puzzlePath(puzzle)).AssertOK().
+		AssertProp("can.solve", false).
+		AssertProp("puzzle.hint", nil).
+		AssertProp("puzzle.solution", nil)
 	answerPuzzle(client, parent, puzzle, "4").AssertForbidden()
 	client.AssertDatabaseCount("puzzle_attempts", 0)
 }

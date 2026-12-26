@@ -21,6 +21,10 @@ x-app: &app
     # його викликає, безпечно: так r.IP() — адреса відвідувача, а посилання — https.
     TRUSTED_PROXIES: "*"
     SERVER_PORT: "8000"
+    # Серверний рендеринг: пошуковик отримує готовий текст сторінки. Якщо контейнер
+    # ssr недоступний, застосунок сам віддає сторінку для рендерингу в браузері.
+    INERTIA_SSR: "true"
+    INERTIA_SSR_URL: http://ssr:13714
   depends_on:
     postgres:
       condition: service_healthy
@@ -36,6 +40,28 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+
+  # Процес Node, що рендерить сторінки для першого завантаження (G11). Тег той самий,
+  # що й у застосунку: сторінки й сервер рендерингу мають бути з однієї збірки.
+  ssr:
+    image: klitynka-go-ssr:${APP_IMAGE_TAG:-latest}
+    pull_policy: never
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: ssr
+    restart: unless-stopped
+    read_only: true
+    environment:
+      # Дати на сторінці сервер форматує в тому самому поясі, що й браузери учнів:
+      # інакше час дедлайну після завантаження «перестрибував» би.
+      TZ: Europe/Kyiv
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:13714/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    logging: *logging
 
   # Листи, сповіщення, перерахунок оцінок. Після деплою контейнер перестворюється,
   # тож старий код у воркері не лишається. На SIGTERM воркер дочікується поточних

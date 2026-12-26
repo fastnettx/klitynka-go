@@ -5,6 +5,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/head"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
@@ -33,8 +34,11 @@ import (
 	"app/handlers/problems"
 	"app/handlers/profilepasswords"
 	"app/handlers/profiles"
+	"app/handlers/puzzles"
 	"app/handlers/registrations"
+	"app/handlers/robots"
 	"app/handlers/sessions"
+	"app/handlers/sitemaps"
 	"app/handlers/socialaccounts"
 	"app/handlers/studentgroups"
 	"app/handlers/studentnotes"
@@ -47,11 +51,32 @@ import (
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
+	// Відкриті сторінки — єдині, що потрапляють у пошук: решта сайту за замовчуванням
+	// `noindex` (bootstrap, Head.Defaults).
+	indexed := head.Head{Robots: "index, follow"}
+
 	// Лендінг: гість бачить його, хто увійшов — іде на свій домашній екран.
-	route.Get("/", home.Show).Name("home")
+	route.Get("/", home.Show).Name("home").WithHead(head.Head{
+		Title:         "Клітинка — репетитор з математики, алгебри й геометрії онлайн",
+		TitleTemplate: "%s",
+		Robots:        indexed.Robots,
+	})
 	route.Post("/lesson-requests", lessonrequests.Store).Name("lesson-requests.store")
-	route.Get("/terms", legal.Show).Name("terms")
-	route.Get("/privacy", legal.Show).Name("privacy")
+	route.Get("/terms", legal.Show).Name("terms").WithHead(head.Head{
+		Title:       "Умови користування",
+		Description: "Умови користування платформою «Клітинка» для учнів, батьків і викладачів.",
+		Robots:      indexed.Robots,
+	})
+	route.Get("/privacy", legal.Show).Name("privacy").WithHead(head.Head{
+		Title:       "Політика конфіденційності",
+		Description: "Які дані збирає «Клітинка», навіщо й як ними керувати.",
+		Robots:      indexed.Robots,
+	})
+	route.Get("/robots.txt", robots.Show).Name("robots")
+	route.Get("/sitemap.xml", sitemaps.Show).Name("sitemap")
+
+	// «Цікаві задачі» відкриті й гостю (G11).
+	publicPuzzleRoutes(route.WithHead(indexed))
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/register", registrations.Create).Name("register")
@@ -105,7 +130,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		})
 
 		// Кабінет — лише для акаунта з роллю.
-		route.Middleware(accounts.RequireStage{Stages: []accounts.Stage{accounts.Ready}}).Group(func(route *routing.Router) {
+		route.Middleware(accounts.RequireStage{Stages: []accounts.Stage{accounts.Ready}}, puzzles.ClaimGuest{}).Group(func(route *routing.Router) {
 			route.Get("/dashboard", dashboard.Show).Name("dashboard")
 			route.Get("/profile", profiles.Show).Name("profile")
 			route.Put("/profile", profiles.Update).Name("profile.update")

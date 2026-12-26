@@ -1,4 +1,4 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { Alert } from '@/components/Alert/Alert';
 import { Badge } from '@/components/Badge/Badge';
@@ -8,10 +8,10 @@ import { MathText } from '@/components/MathText/MathText';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { ProblemStatement } from '@/components/ProblemStatement/ProblemStatement';
 import { translateFormErrors } from '@/i18n/errors.uk';
-import { AppLayout } from '@/layouts/AppLayout';
 import { AnswerField } from '@/pages/Submissions/partials/AnswerField';
 import '@/pages/Submissions/Submissions.css';
 import { plural } from '@/utils/plural';
+import { GuestSave, PuzzleLayout } from './partials/PuzzleLayout';
 import { Stars, starsText } from './partials/Stars';
 import './Puzzles.css';
 
@@ -77,8 +77,9 @@ function Result({ result }) {
  * Головоломка: умова, поле відповіді й результат одразу. Після помилки — пауза й
  * підказка; після правильної відповіді — розвʼязок. Викладач лише переглядає.
  */
-export default function Show({ can = {}, next, puzzle, state }) {
-    const { flash } = usePage();
+export default function Show({ can = {}, guest = false, next, puzzle, state }) {
+    const { flash, props } = usePage();
+    const signedIn = Boolean(props.auth?.user);
     const result = flash?.puzzle_result;
     const [value, setValue] = useState(null);
     const [errors, setErrors] = useState({});
@@ -103,8 +104,7 @@ export default function Show({ can = {}, next, puzzle, state }) {
     };
 
     return (
-        <AppLayout title={puzzle.title}>
-            <Head title={puzzle.title} />
+        <PuzzleLayout>
             <PageHeader
                 back={{ label: 'Усі головоломки', to: '/puzzles' }}
                 eyebrow="Цікаві задачі"
@@ -128,6 +128,13 @@ export default function Show({ can = {}, next, puzzle, state }) {
                 <div aria-live="polite" className="puzzle-live">
                     <Result result={result} />
                 </div>
+
+                {guest && state.is_solved && (
+                    <GuestSave>
+                        {starsText(state.stars)} за цю головоломку поки не збережено. Зареєструйтеся учнем — зірки
+                        перейдуть в акаунт.
+                    </GuestSave>
+                )}
 
                 {canAnswer && (
                     <Card as="form" className="puzzle-answer" onSubmit={submit}>
@@ -170,15 +177,15 @@ export default function Show({ can = {}, next, puzzle, state }) {
                     </Card>
                 )}
 
-                {!can.solve && !puzzle.is_archived && (
-                    <p className="field-hint">Ви переглядаєте головоломку як викладач: відповідають лише учні.</p>
+                {!can.solve && !puzzle.is_archived && signedIn && (
+                    <p className="field-hint">Ви лише переглядаєте головоломку: відповідають учні.</p>
                 )}
 
                 {(state.is_solved || !can.solve) && next && (
                     <div>
                         <Button
                             icon="arrowRight"
-                            to={`/puzzles/${next.id}`}
+                            to={next.path ?? `/puzzles/${next.id}`}
                             variant={state.is_solved ? 'primary' : 'secondary'}
                         >
                             Наступна: {next.title}
@@ -186,6 +193,6 @@ export default function Show({ can = {}, next, puzzle, state }) {
                     </div>
                 )}
             </div>
-        </AppLayout>
+        </PuzzleLayout>
     );
 }

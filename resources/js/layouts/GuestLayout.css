@@ -50,8 +50,10 @@
 }
 
 @media (max-width: 640px) {
-    /* На телефоні лишаємо «Увійти» й «Записатися»; реєстрація — зі сторінки входу */
-    .public-header-register {
+    /* На телефоні лишаємо «Увійти» й «Записатися»; реєстрація — зі сторінки входу,
+       головоломки — з кнопки на головній і з підвалу */
+    .public-header-register,
+    .public-header-link {
         display: none;
     }
 }
@@ -136,4 +138,26 @@
 .public-status {
     width: min(var(--content-width), calc(100% - 2 * var(--space-4)));
     margin: var(--space-4) auto 0;
+}
+
+.public-header-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-2);
+    color: var(--text-h);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.public-header-link:hover {
+    color: var(--accent);
+}
+
+@media (max-width: 640px) {
+    /* Після основного правила, щоб його перекрити: на телефоні в шапці лишаються
+       «Увійти» й «Записатися». */
+    .public-header-link {
+        display: none;
+    }
 }

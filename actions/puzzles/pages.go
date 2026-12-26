@@ -48,6 +48,17 @@ type Card struct {
 	IsSolved    bool       `json:"is_solved"`
 	IsArchived  bool       `json:"is_archived"`
 	PublishedAt *time.Time `json:"published_at"`
+	// Path — адреса з назвою (`/puzzles/15-nazva`); заповнюється після запиту.
+	Path string `json:"path"`
+}
+
+// withPaths дописує адреси карток.
+func withPaths(cards []Card) []Card {
+	for i := range cards {
+		cards[i].Path = Path(cards[i].ID, cards[i].Title)
+	}
+
+	return cards
 }
 
 // Index — опубліковані головоломки, нові першими. Учень бачить ще й архівні, які
@@ -79,7 +90,7 @@ func Index(ctx context.Context, userID int64, filter Filter) ([]Card, error) {
 		cards = []Card{}
 	}
 
-	return cards, nil
+	return withPaths(cards), nil
 }
 
 // OwnedBadge — відзнака в полиці учня: отримана чи ще ні.
@@ -130,6 +141,7 @@ func SummaryOf(ctx context.Context, userID int64) (Summary, error) {
 // підказка й розвʼязок зʼявляються лише тоді, коли це дозволено (див. Show).
 type View struct {
 	ID         int64               `json:"id"`
+	Path       string              `json:"path"`
 	Title      string              `json:"title"`
 	Statement  string              `json:"statement"`
 	AnswerType models.AnswerType   `json:"answer_type"`
@@ -206,6 +218,7 @@ func Show(ctx context.Context, puzzle *models.Puzzle, state State, staff bool) (
 
 	view := View{
 		ID:         puzzle.ID,
+		Path:       Path(puzzle.ID, puzzle.Title),
 		Title:      puzzle.Title,
 		Statement:  puzzle.Statement,
 		AnswerType: puzzle.AnswerType,
@@ -241,7 +254,7 @@ func NextUnsolved(ctx context.Context, userID, exceptID int64) (*Card, error) {
 		return nil, err
 	}
 
-	return &cards[0], nil
+	return &withPaths(cards)[0], nil
 }
 
 // LeaderboardRow — учень у рейтингу курсу.
