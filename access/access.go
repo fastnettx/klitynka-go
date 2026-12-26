@@ -83,6 +83,10 @@ const (
 	// Скарги на повідомлення в розмовах (G16).
 	MessageReportsView   Permission = "message-reports.view"
 	MessageReportsReview Permission = "message-reports.review"
+	// Навчання без оплати (G17): позначати курс відкритим і керувати лімітом; брати
+	// роботи відкритих курсів зі спільної черги.
+	OpenCoursesManage Permission = "open-courses.manage"
+	OpenReviewsTake   Permission = "open-reviews.take"
 )
 
 // Permissions — усі права по порядку.
@@ -96,13 +100,14 @@ var Permissions = []Permission{
 	PuzzlesView, PuzzlesCreate, PuzzlesUpdate, PuzzlesDelete,
 	BonusLessonsView, BonusLessonsManage,
 	MessageReportsView, MessageReportsReview,
+	OpenCoursesManage, OpenReviewsTake,
 }
 
 // RolePermissions — права кожної ролі. Адміністратор має всі. Решту доступу
 // дає роль у курсі, тому учню й батькам глобальні права не потрібні.
 var RolePermissions = map[Role][]Permission{
 	Admin:   Permissions,
-	Teacher: {CoursesCreate, ProblemsCreate},
+	Teacher: {CoursesCreate, ProblemsCreate, OpenReviewsTake},
 	Student: {},
 	Parent:  {},
 }

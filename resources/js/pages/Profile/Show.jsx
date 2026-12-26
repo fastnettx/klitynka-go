@@ -35,6 +35,7 @@ export default function Show({
     emailNotifications,
     googleLinked,
     hasPassword,
+    openReviews = null,
     parents = null,
     profile,
     puzzles = null,
@@ -86,6 +87,7 @@ export default function Show({
                 <PasswordSection hasPassword={hasPassword} key={String(hasPassword)} />
                 <GoogleSection hasPassword={hasPassword} isLinked={googleLinked} />
                 {parents && <ParentsSection parents={parents} />}
+                {openReviews !== null && <OpenReviewsSection enabled={openReviews} />}
                 <NotificationsSection roles={profile.roles ?? []} settings={emailNotifications} />
                 <LegalLinks className="profile-legal" />
             </div>
@@ -294,6 +296,48 @@ function GoogleSection({ hasPassword, isLinked }) {
 }
 
 /** Значення з props: подія, якої там немає, — увімкнена (як у PHP-версії). */
+/** Згода викладача перевіряти роботи відкритих курсів (G17). */
+function OpenReviewsSection({ enabled }) {
+    const [saving, setSaving] = useState(false);
+
+    const toggle = () =>
+        router.put(
+            '/profile/open-reviews',
+            { enabled: !enabled },
+            { preserveScroll: true, onStart: () => setSaving(true), onFinish: () => setSaving(false) },
+        );
+
+    return (
+        <Card aria-labelledby="profile-open-reviews-title" as="section" className="profile-section">
+            <h2 id="profile-open-reviews-title">Відкриті курси</h2>
+            <p className="profile-section-text">
+                У відкритих курсах учні навчаються без оплати. Їхні роботи з розгорнутими розвʼязками чекають у спільній
+                черзі: ви берете роботу, перевіряєте й ставите оцінку. Учня видно лише на імʼя. Раз на день, якщо черга
+                не порожня, приходить лист.
+            </p>
+            <p className="profile-section-text">
+                <strong>
+                    {enabled
+                        ? 'Ви перевіряєте роботи відкритих курсів.'
+                        : 'Зараз ви не перевіряєте роботи відкритих курсів.'}
+                </strong>
+            </p>
+            <div>
+                {enabled ? (
+                    <Button loading={saving} onClick={toggle}>
+                        Більше не перевіряти
+                    </Button>
+                ) : (
+                    <Button loading={saving} onClick={toggle} variant="primary">
+                        Перевіряю роботи відкритих курсів
+                    </Button>
+                )}{' '}
+                {enabled && <Button to="/open-reviews">Відкрити чергу</Button>}
+            </div>
+        </Card>
+    );
+}
+
 function settingsOf(saved) {
     return Object.fromEntries(NOTIFICATION_EVENTS.map((event) => [event.id, saved?.[event.id] !== false]));
 }

@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/actions/openreviews"
 	"app/actions/submissions"
 	"app/handlers/reviewqueues"
 	"app/handlers/submissionroute"
@@ -39,8 +40,18 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	queue, err := submissions.Queue(r, page.Assignment.Course.ID, viewer, filter)
-	if err != nil {
+	// Перевіряльник відкритого курсу (G17) бачить одну взяту роботу: без черги курсу,
+	// без прізвища й групи учня.
+	openReviewer := !viewer.CanReview()
+	queue := []submissions.QueueItem{}
+	if openReviewer {
+		page.Student = submissions.ReviewStudent{ID: page.Student.ID, Name: openreviews.FirstName(page.Student.Name)}
+		for i := range comments {
+			if comments[i].Author != nil && comments[i].Author.ID == page.Student.ID {
+				comments[i].Author.Name = page.Student.Name
+			}
+		}
+	} else if queue, err = submissions.Queue(r, page.Assignment.Course.ID, viewer, filter); err != nil {
 		return web.Fail(err)
 	}
 	canComment, err := auth.Can(r, policies.CommentSubmission(&submission))
@@ -54,5 +65,6 @@ func Show(r *web.Request) *web.Response {
 		"queue":      queue,
 		"filters":    filters,
 		"can":        map[string]bool{"comment": canComment},
+		"openReview": openReviewer,
 	})
 }

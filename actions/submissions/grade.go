@@ -31,8 +31,15 @@ func Grade(ctx context.Context, submission *models.Submission, graderID *int64, 
 		return err
 	}
 
+	// Відкритий курс, ручну перевірку не прийнято (ліміт або дедлайн): такі задачі не
+	// входять ні в бали, ні в максимум — оцінка лише за те, що перевірено.
+	skipManual := submission.ManualReviewSkipped()
+
 	maxScore, score := numeric.FromInt(0), numeric.FromInt(0)
 	for _, item := range items {
+		if answer := answers[item.ProblemID]; skipManual && answer != nil && awaitsTeacher(answer) {
+			continue
+		}
 		points := numeric.FromInt(int64(item.Points))
 		maxScore = maxScore.Add(points)
 		score = score.Add(minDecimal(points, answerPoints(answers[item.ProblemID])))
@@ -66,7 +73,7 @@ func Grade(ctx context.Context, submission *models.Submission, graderID *int64, 
 		grade, storedPercent = &g, percent
 	}
 
-	return model.Update(ctx, submission, db.Values{
+	values := db.Values{
 		"status":    status,
 		"score":     score,
 		"max_score": maxScore,
@@ -74,7 +81,14 @@ func Grade(ctx context.Context, submission *models.Submission, graderID *int64, 
 		"grade_12":  grade,
 		"graded_at": date.Now(ctx),
 		"graded_by": graderID,
-	})
+	}
+	// Відкритий курс (G17): роботу, яку взяв із черги один, оцінив інший (викладач
+	// курсу) — закріплення знімаємо, щоб перший не лишився з доступом до неї.
+	if submission.ClaimedBy != nil && (graderID == nil || *graderID != *submission.ClaimedBy) {
+		values["claimed_by"], values["claimed_at"] = nil, nil
+	}
+
+	return model.Update(ctx, submission, values)
 }
 
 // scaleUnderLock читає шкалу під спільним блокуванням курсу: зміна шкали (G6)

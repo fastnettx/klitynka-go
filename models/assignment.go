@@ -118,8 +118,13 @@ type Submission struct {
 	Percent            *numeric.Decimal `json:"percent"`
 	Grade12            *int16           `json:"grade_12" db:"grade_12"`
 	DeadlineRemindedAt *time.Time       `json:"-"`
-	CreatedAt          time.Time        `json:"created_at"`
-	UpdatedAt          time.Time        `json:"updated_at"`
+	// Спільна черга відкритих курсів (G17): хто взяв роботу й чи пішла вона на ручну
+	// перевірку (FreeReview* нижче; nil — звичайний курс або без ручних задач).
+	ClaimedBy  *int64     `json:"-"`
+	ClaimedAt  *time.Time `json:"-"`
+	FreeReview *string    `json:"-"`
+	CreatedAt  time.Time  `json:"created_at"`
+	UpdatedAt  time.Time  `json:"updated_at"`
 
 	Assignment *Assignment `json:"assignment,omitzero" model:"belongs_to"`
 	Student    *User       `json:"student,omitzero" model:"belongs_to,foreign_key=student_id"`
@@ -179,4 +184,19 @@ type Attachment struct {
 	UpdatedAt      time.Time `json:"updated_at"`
 
 	Attachable Attachable `json:"-" model:"morph_to"`
+}
+
+// Значення submissions.free_review.
+const (
+	// FreeReviewCounted — здача пішла на ручну перевірку й зарахована в місячний ліміт.
+	FreeReviewCounted = "counted"
+	// FreeReviewSkippedLimit — ліміт ручних перевірок цього місяця вичерпано.
+	FreeReviewSkippedLimit = "skipped_limit"
+	// FreeReviewSkippedLate — здано після дедлайну: графік — умова безкоштовного навчання.
+	FreeReviewSkippedLate = "skipped_late"
+)
+
+// ManualReviewSkipped — задачі ручної перевірки в цій здачі ніхто не перевірятиме.
+func (s *Submission) ManualReviewSkipped() bool {
+	return s.FreeReview != nil && (*s.FreeReview == FreeReviewSkippedLimit || *s.FreeReview == FreeReviewSkippedLate)
 }

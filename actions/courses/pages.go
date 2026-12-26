@@ -53,7 +53,9 @@ type Card struct {
 	Description *string             `json:"description"`
 	Color       *string             `json:"color"`
 	Status      models.CourseStatus `json:"status"`
-	Teacher     *UserSummary        `json:"teacher"`
+	// IsOpen — відкритий курс (G17): позначка на сторінці курсу.
+	IsOpen  bool         `json:"is_open"`
+	Teacher *UserSummary `json:"teacher"`
 	// MyRole — nil (null) для адміністратора, який у курсі не записаний.
 	MyRole *models.EnrollmentRole `json:"my_role"`
 	// MyGroup — nil-вказівник: ключа немає; вказівник на nil — індивідуально (null).
@@ -108,6 +110,7 @@ func card(course *models.Course, enrollment *models.Enrollment, assistantGroups 
 		Description: course.Description,
 		Color:       course.Color,
 		Status:      course.Status,
+		IsOpen:      course.IsOpen,
 		Teacher:     summary(course.Teacher),
 		TopicsCount: deref(course.TopicsCount),
 	}

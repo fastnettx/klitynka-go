@@ -27,9 +27,11 @@ import (
 	"go.laravel.com/numeric"
 
 	"app/access"
+	"app/actions/openreviews"
 	"app/mails"
 	"app/models"
 	"app/notifications"
+	"app/policies"
 )
 
 const (
@@ -304,16 +306,31 @@ func Comment(ctx context.Context, commentID, authorID int64) {
 			audience, path = audienceStudent, fmt.Sprintf("/submissions/%d", submission.ID)
 		}
 
+		// Перевіряльник відкритого курсу бачить учня лише на імʼя — і в сповіщенні теж.
+		shownAuthor, shownName := author, authorName
+		if comment.Author != nil && authorID == submission.StudentID &&
+			submission.ClaimedBy != nil && *submission.ClaimedBy == recipient.ID {
+			open, err := policies.IsOpenReviewer(ctx, recipient, assignment.CourseID)
+			if err != nil {
+				report(ctx, "resolving comment recipient", err)
+				continue
+			}
+			if open {
+				shownName = openreviews.FirstName(comment.Author.Name)
+				shownAuthor = map[string]any{"id": comment.Author.ID, "name": shownName}
+			}
+		}
+
 		data := assignmentContext(assignment)
 		data["submission_id"] = submission.ID
-		data["author"] = author
+		data["author"] = shownAuthor
 		data["excerpt"] = excerpt(comment.Body)
 		data["audience"] = audience
 
 		deliver(ctx, recipient, models.EventCommentAdded, data, mails.CommentAdded{
 			Course:     assignment.Course.Title,
 			Assignment: assignment.Title,
-			Author:     authorName,
+			Author:     shownName,
 			ForStudent: forStudent,
 			URL:        link(ctx, path),
 		})
@@ -358,12 +375,48 @@ func commentRecipients(ctx context.Context, submission *models.Submission, autho
 		args = append(args, *groupID)
 	}
 
-	return model.Query[models.User]().
+	staff, err := model.Query[models.User]().
 		WhereRaw(`id in (select enrollments.user_id from enrollments
 			where enrollments.course_id = ? and enrollments.role in (?, ?) and enrollments.user_id <> ?
 			and (enrollments.role = ? or `+sees+`))`, args...).
 		OrderBy("id").
 		Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// Відкритий курс (G17): відповідь учня має дійти й до того, хто взяв роботу з черги.
+	reviewer, err := openReviewerOf(ctx, submission)
+	if err != nil || reviewer == nil {
+		return staff, err
+	}
+	for i := range staff {
+		if staff[i].ID == reviewer.ID {
+			return staff, nil
+		}
+	}
+
+	return append(staff, *reviewer), nil
+}
+
+// openReviewerOf — перевіряльник відкритого курсу, за яким зараз ця робота (nil — нікого).
+func openReviewerOf(ctx context.Context, submission *models.Submission) (*models.User, error) {
+	if submission.ClaimedBy == nil || *submission.ClaimedBy == submission.StudentID {
+		return nil, nil
+	}
+	reviewer, err := model.Find[models.User](ctx, *submission.ClaimedBy)
+	if db.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	allowed, err := policies.CanReviewSubmission(ctx, &reviewer, submission)
+	if err != nil || !allowed {
+		return nil, err
+	}
+
+	return &reviewer, nil
 }
 
 // ParentLinked — ParentLinkedNotification: учневі, коли за його кодом привʼязався

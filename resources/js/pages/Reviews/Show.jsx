@@ -157,7 +157,7 @@ function Reviewer({ backTo, comments, commentsClosed, nextTo, submission }) {
  * у «Наступну здачу» й «До черги». «Наступна» рахується з `queue` (черга курсу
  * з тими самими фільтрами) і власного порядку карток викладача.
  */
-export default function Show({ can = {}, comments = [], queue = [], submission }) {
+export default function Show({ can = {}, comments = [], openReview = false, queue = [], submission }) {
     const page = usePage();
     const userId = page.props.auth?.user?.id;
     const courseId = submission.assignment.course.id;
@@ -170,7 +170,10 @@ export default function Show({ can = {}, comments = [], queue = [], submission }
         return next ? `/review/${next.id}${query}` : null;
     }, [courseId, query, queue, submission.id, userId]);
 
-    const backTo = { label: 'До черги', query, to: `/courses/${courseId}/review${query}` };
+    // Перевіряльник відкритого курсу (G17) прийшов зі спільної черги: черги курсу він не бачить.
+    const backTo = openReview
+        ? { label: 'До черги відкритих курсів', query: '', to: '/open-reviews' }
+        : { label: 'До черги', query, to: `/courses/${courseId}/review${query}` };
     // Архівний курс лише для читання — і бали, і розмова (сервер однаково відмовить).
     const commentsClosed =
         can.comment === undefined ? submission.assignment.course.status === 'archived' : !can.comment;

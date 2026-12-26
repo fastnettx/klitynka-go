@@ -55,6 +55,22 @@ const staffOf = `join enrollments e on e.course_id = c.course_id and (
 	))
 )`
 
+// reviewersOf — перевіряльники відкритого курсу, що брали роботи учня розмови.
+const reviewersOf = `join (
+	select distinct sa.course_id, sb.student_id, sb.claimed_by as user_id
+	from submissions sb
+	join assignments sa on sa.id = sb.assignment_id
+	join users ru on ru.id = sb.claimed_by
+	where ru.reviews_open_courses and ru.is_active
+			and ((sb.status = 'submitted' and sb.claimed_at >= now() - interval '48 hours')
+				or (sb.status <> 'submitted' and sb.graded_by = sb.claimed_by))
+			and exists (
+				select 1 from user_roles pur
+				join role_permissions prp on prp.role_id = pur.role_id
+				join permissions pp on pp.id = prp.permission_id
+				where pur.user_id = ru.id and pp.name = 'open-reviews.take')
+) e on e.course_id = c.course_id and e.student_id = c.student_id`
+
 // MessageReminders — листи «вам написали» (G16): учневі — про повідомлення викладачів,
 // персоналу курсу — про повідомлення учня. Один лист на розмову, доки її не відкриють:
 // пара «розмова + отримувач» забирається оновленням notified_message_id, тож два
@@ -77,6 +93,15 @@ func MessageReminders(ctx context.Context) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+
+	// Відкритий курс: ті, хто брав роботи учня з черги (як policies.TookWorkOf).
+	toReviewers, err := db.Select[pendingMessage](ctx,
+		fmt.Sprintf(pendingMessages, "e.user_id", reviewersOf, "m.author_id = c.student_id", "e.user_id", "e.user_id"),
+		before, after)
+	if err != nil {
+		return 0, err
+	}
+	toStaff = append(toStaff, toReviewers...)
 
 	sent := 0
 	for _, pending := range append(toStudents, toStaff...) {

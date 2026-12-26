@@ -70,7 +70,7 @@ func Edit(r *web.Request) *web.Response {
 
 	edit := admin.EditCourse(&course, viewer.CanDeleteCourse(&course))
 
-	return form(r, &edit, map[string]bool{"delete": edit.CanDelete})
+	return form(r, &edit, map[string]bool{"delete": edit.CanDelete, "open": viewer.CanManageOpenCourses()})
 }
 
 func form(r *web.Request, course *admin.CourseForm, can map[string]bool) *web.Response {

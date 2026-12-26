@@ -58,6 +58,15 @@ func Show(r *web.Request) *web.Response {
 		}
 	}
 
+	var openReviews *bool
+	canTake, err := access.Can(r, user.ID, access.OpenReviewsTake)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if canTake {
+		openReviews = &user.ReviewsOpenCourses
+	}
+
 	return inertia.Render("Profile/Show", inertia.Props{
 		"parents": linkedParents,
 		"puzzles": puzzleSummary,
@@ -70,6 +79,8 @@ func Show(r *web.Request) *web.Response {
 		"hasPassword":        user.Password != nil && *user.Password != "",
 		"googleLinked":       googleLinked,
 		"emailNotifications": users.EmailSettings(user),
+		// Перемикач «Перевіряю роботи відкритих курсів» — лише тим, хто має право (G17).
+		"openReviews": openReviews,
 	})
 }
 

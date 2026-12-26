@@ -198,6 +198,17 @@ const EXACT = {
     'The course is archived. Messages are closed.': 'Курс в архіві — писати в розмову вже не можна.',
     'Write a message or add a photo.': 'Напишіть повідомлення або додайте фото.',
     'A message can be removed within 15 minutes.': 'Видалити повідомлення можна протягом 15 хвилин.',
+    'Confirm your email to join a free course.': 'Щоб вступити у відкритий курс, підтвердьте пошту.',
+    'This course is archived.': 'Цей курс уже в архіві.',
+    'The monthly limit of teacher-checked works is used up. This work has only such problems — hand it in next month.':
+        'Ліміт перевірок викладачем цього місяця вичерпано, а в цій роботі всі задачі перевіряє викладач. Здайте її наступного місяця.',
+    'The deadline has passed. In a free course late work is not checked by a teacher.':
+        'Дедлайн минув. У відкритому курсі роботу, здану після дедлайну, викладач не перевіряє.',
+    'Someone has already taken this work.': 'Цю роботу щойно взяв інший викладач.',
+    'You already hold 3 works. Check or release one of them first.':
+        'Ви вже тримаєте 3 роботи. Спершу перевірте одну з них або поверніть у чергу.',
+    'This work is no longer waiting for a check.': 'Ця робота вже не чекає перевірки.',
+    'The monthly limit must be between 0 and 30.': 'Ліміт має бути від 0 до 30.',
     'A message can have at most 3 photos.': 'Не більше 3 фото в одному повідомленні.',
     'Give points for every problem that needs review.': 'Поставте бали за всі задачі, які чекають перевірки.',
     'Points cannot exceed the points for the problem.': 'Бал не може бути більшим, ніж коштує задача.',

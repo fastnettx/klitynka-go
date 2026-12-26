@@ -7,7 +7,9 @@ import (
 	"app/accounts"
 	adminbonuslessons "app/handlers/admin/bonuslessons"
 	"app/handlers/admin/bonusthresholds"
+	"app/handlers/admin/courseopenings"
 	admincourses "app/handlers/admin/courses"
+	adminfreelearning "app/handlers/admin/freelearning"
 	admingradingscales "app/handlers/admin/gradingscales"
 	admingroups "app/handlers/admin/groups"
 	adminhome "app/handlers/admin/home"
@@ -59,6 +61,9 @@ func adminRoutes(route *routing.Router) {
 			route.Post("/courses", admincourses.Store).Name("admin.courses.store")
 			route.Get("/courses/{course}/edit", admincourses.Edit).Name("admin.courses.edit")
 			route.Put("/courses/{course}", admincourses.Update).Name("admin.courses.update")
+			route.Put("/courses/{course}/open", courseopenings.Update).Name("admin.courses.open")
+			route.Get("/free-learning", adminfreelearning.Edit).Name("admin.free-learning")
+			route.Put("/free-learning", adminfreelearning.Update).Name("admin.free-learning.update")
 			route.Delete("/courses/{course}", admincourses.Destroy).Name("admin.courses.destroy")
 
 			route.Get("/groups", admingroups.Index).Name("admin.groups")

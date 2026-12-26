@@ -55,6 +55,7 @@ var panelPermissions = []access.Permission{
 	access.UsersView, access.CoursesView, access.RolesView, access.PermissionsView,
 	access.TeacherApplicationsView, access.LessonRequestsView,
 	access.PuzzlesView, access.BonusLessonsView, access.MessageReportsView,
+	access.OpenCoursesManage,
 }
 
 // CanAccessPanel — User::canAccessPanel: активний акаунт і роль адміністратора або
@@ -162,3 +163,7 @@ func Admin(allowed bool) auth.Ability[models.User] {
 
 func (v *AdminViewer) CanViewMessageReports() bool   { return v.can(access.MessageReportsView) }
 func (v *AdminViewer) CanReviewMessageReports() bool { return v.can(access.MessageReportsReview) }
+
+// Навчання без оплати (G17): позначка «Відкритий курс», ліміт і вимикач розділу.
+
+func (v *AdminViewer) CanManageOpenCourses() bool { return v.can(access.OpenCoursesManage) }

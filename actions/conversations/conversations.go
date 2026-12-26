@@ -5,6 +5,7 @@ package conversations
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -14,6 +15,7 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
+	"app/actions/openreviews"
 	"app/attachments"
 	"app/input"
 	"app/models"
@@ -44,17 +46,35 @@ const (
 // Персонал — запис у курсі: викладач; асистент без груп; асистент, у чиїй групі учень.
 // Має збігатися з policies.LoadConversationViewer (там рішення про одну розмову).
 const visibleToStaff = `exists (
-	select 1 from enrollments e
-	where e.course_id = c.course_id and e.user_id = ? and (
-		e.role = 'teacher' or (e.role = 'assistant' and (
-			not exists (select 1 from assistant_groups ag where ag.enrollment_id = e.id)
-			or exists (
-				select 1 from assistant_groups ag
-				join enrollments se on se.study_group_id = ag.study_group_id
-				where ag.enrollment_id = e.id and se.course_id = c.course_id
-					and se.user_id = c.student_id and se.role = 'student'
-			)
-		))
+	select 1 from (select ?::bigint as uid) who
+	where exists (
+		select 1 from enrollments e
+		where e.course_id = c.course_id and e.user_id = who.uid and (
+			e.role = 'teacher' or (e.role = 'assistant' and (
+				not exists (select 1 from assistant_groups ag where ag.enrollment_id = e.id)
+				or exists (
+					select 1 from assistant_groups ag
+					join enrollments se on se.study_group_id = ag.study_group_id
+					where ag.enrollment_id = e.id and se.course_id = c.course_id
+						and se.user_id = c.student_id and se.role = 'student'
+				)
+			))
+		)
+	) or exists (
+		-- Відкритий курс (G17): той, хто взяв роботу цього учня зі спільної черги й
+		-- досі перевіряє відкриті курси (policies.TookWorkOf).
+		select 1 from submissions sb
+		join assignments sa on sa.id = sb.assignment_id
+		join users ru on ru.id = sb.claimed_by
+		where sa.course_id = c.course_id and sb.student_id = c.student_id
+			and sb.claimed_by = who.uid and ru.reviews_open_courses and ru.is_active
+			and ((sb.status = 'submitted' and sb.claimed_at >= now() - interval '48 hours')
+				or (sb.status <> 'submitted' and sb.graded_by = sb.claimed_by))
+			and exists (
+				select 1 from user_roles pur
+				join role_permissions prp on prp.role_id = pur.role_id
+				join permissions pp on pp.id = prp.permission_id
+				where pur.user_id = ru.id and pp.name = 'open-reviews.take')
 	)
 )`
 
@@ -147,12 +167,52 @@ func List(ctx context.Context, user *models.User, isParent bool) ([]Item, error)
 		return nil, err
 	}
 
+	if err := maskForReviewer(ctx, rows, user.ID); err != nil {
+		return nil, err
+	}
+
 	items := make([]Item, len(rows))
 	for i, row := range rows {
 		items[i] = toItem(row, user.ID)
 	}
 
 	return items, nil
+}
+
+// maskForReviewer лишає від учня саме імʼя в розмовах, які користувач бачить не як
+// персонал курсу, не як сам учень і не як його батьки, — тобто як перевіряльник
+// відкритого курсу (G17). Прізвища учня він не бачить ніде.
+func maskForReviewer(ctx context.Context, rows []itemRow, userID int64) error {
+	foreign := false
+	for _, row := range rows {
+		foreign = foreign || row.StudentID != userID
+	}
+	if !foreign {
+		return nil
+	}
+	staffOf, err := db.Table("enrollments").
+		WhereEq("user_id", userID).
+		WhereIn("role", []models.EnrollmentRole{models.EnrollmentTeacher, models.EnrollmentAssistant}).
+		Pluck[int64](ctx, "course_id")
+	if err != nil {
+		return err
+	}
+	children, err := db.Table("parent_links").
+		WhereEq("parent_id", userID).
+		WhereNotNull("confirmed_at").
+		Pluck[int64](ctx, "student_id")
+	if err != nil {
+		return err
+	}
+	for i := range rows {
+		row := &rows[i]
+		if row.StudentID == userID || slices.Contains(staffOf, row.CourseID) || slices.Contains(children, row.StudentID) {
+			continue
+		}
+		row.StudentName = openreviews.FirstName(row.StudentName)
+	}
+
+	return nil
 }
 
 func toItem(row itemRow, userID int64) Item {
@@ -190,7 +250,7 @@ func excerpt(body string) string {
 }
 
 // Summary — шапка відкритої розмови.
-func Summary(ctx context.Context, conversation *models.Conversation, userID int64) (Item, error) {
+func Summary(ctx context.Context, conversation *models.Conversation, viewer *policies.ConversationViewer) (Item, error) {
 	rows, err := db.Select[itemRow](ctx,
 		`select `+itemColumns+`, false as unread`+itemJoins+` where c.id = ?`, conversation.ID)
 	if err != nil {
@@ -200,7 +260,11 @@ func Summary(ctx context.Context, conversation *models.Conversation, userID int6
 		return Item{}, &db.NotFoundError{}
 	}
 
-	return toItem(rows[0], userID), nil
+	if viewer.Reviewer {
+		rows[0].StudentName = openreviews.FirstName(rows[0].StudentName)
+	}
+
+	return toItem(rows[0], viewer.UserID), nil
 }
 
 // CourseOption — курс учня, у якому можна написати викладачу.
@@ -307,6 +371,9 @@ func messageProps(ctx context.Context, message *models.Message, conversation *mo
 	}
 	if message.Author != nil {
 		props.Author = &UserRef{ID: message.Author.ID, Name: message.Author.Name}
+		if viewer.Reviewer && message.Author.ID == conversation.StudentID {
+			props.Author.Name = openreviews.FirstName(message.Author.Name)
+		}
 	}
 	if props.Removed {
 		return props

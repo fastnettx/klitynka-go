@@ -10,4 +10,5 @@ var All = []db.Migration{
 	{Name: "2026_12_18_000002_create_access_and_attachments_tables", Run: createAccessAndAttachmentsTables},
 	{Name: "2026_12_21_000001_create_puzzle_tables", Run: createPuzzleTables},
 	{Name: "2026_12_27_000001_create_conversation_tables", Run: createConversationTables},
+	{Name: "2026_12_28_000001_add_free_learning_columns", Run: addFreeLearningColumns},
 }

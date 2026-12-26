@@ -111,8 +111,8 @@ func TestAccessSeedIsIdempotentAndMatchesPHP(t *testing.T) {
 		t.Fatalf("roles: %d", n)
 	}
 	// 21 право PHP-версії + 6 розділу G10 (головоломки й бонусні заняття) + 2 розділу
-	// G16 (скарги на повідомлення).
-	if n, _ := db.Table("permissions").Count(ctx); n != 29 {
+	// G16 (скарги на повідомлення) + 2 розділу G17 (відкриті курси й їхня черга).
+	if n, _ := db.Table("permissions").Count(ctx); n != 31 {
 		t.Fatalf("permissions: %d", n)
 	}
 
@@ -124,7 +124,7 @@ func TestAccessSeedIsIdempotentAndMatchesPHP(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(perms) != 2 || perms[0] != access.CoursesCreate || perms[1] != access.ProblemsCreate {
+	if len(perms) != 3 || perms[0] != access.CoursesCreate || perms[1] != access.ProblemsCreate || perms[2] != access.OpenReviewsTake {
 		t.Fatalf("teacher permissions: %v", perms)
 	}
 	if ok, _ := access.Can(ctx, teacher.ID, access.UsersView); ok {
@@ -183,7 +183,7 @@ func TestSharedPropsCarryRolesPermissionsAndUnreadCount(t *testing.T) {
 	client.ActingAs(&user).Get("/dashboard").AssertOK().
 		AssertProp("auth.user.email", user.Email).
 		AssertProp("auth.roles", []any{"teacher"}).
-		AssertProp("auth.permissions", []any{"courses.create", "problems.create"}).
+		AssertProp("auth.permissions", []any{"courses.create", "problems.create", "open-reviews.take"}).
 		AssertProp("notifications_unread", 2)
 }
 

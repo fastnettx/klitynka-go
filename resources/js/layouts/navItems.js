@@ -11,7 +11,14 @@ const has = (auth, role) => (auth?.roles ?? []).includes(role);
 const can = (auth, permission) => (auth?.permissions ?? []).includes(permission);
 const isTeacherOrAdmin = (auth) => has(auth, 'teacher') || has(auth, 'admin');
 
-export function navItemsFor(auth, unreadCount = 0, adminAccess = false, puzzlesEnabled = true, messagesUnread = 0) {
+export function navItemsFor(
+    auth,
+    unreadCount = 0,
+    adminAccess = false,
+    puzzlesEnabled = true,
+    messagesUnread = 0,
+    { freeLearning = false, openReviews = false } = {},
+) {
     const items = [];
 
     // Викладач починає з головної: що перевірити й хто не здав. Викладач, який
@@ -41,6 +48,16 @@ export function navItemsFor(auth, unreadCount = 0, adminAccess = false, puzzlesE
     // Викладач, який водночас учень, уже має пункт «Курси» з тим самим списком.
     if (has(auth, 'student') && !isTeacherOrAdmin(auth)) {
         items.push({ to: '/courses', label: 'Мої курси', icon: 'book' });
+    }
+
+    // Відкриті курси, у які учень вступає сам (розділ можна вимкнути в адмінці).
+    if (freeLearning && has(auth, 'student')) {
+        items.push({ to: '/free', label: 'Навчання без оплати', icon: 'folder' });
+    }
+
+    // Спільна черга відкритих курсів — викладачу, який погодився їх перевіряти.
+    if (openReviews) {
+        items.push({ to: '/open-reviews', label: 'Черга відкритих курсів', icon: 'check' });
     }
 
     // Головоломки розвʼязує учень; викладач і адміністратор їх переглядають.
@@ -76,6 +93,7 @@ const ADMIN_ICONS = {
     puzzles: 'star',
     'bonus-lessons': 'trophy',
     'message-reports': 'message',
+    'free-learning': 'folder',
     roles: 'settings',
     permissions: 'check',
 };

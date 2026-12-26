@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { Button } from '@/components/Button/Button';
 import { Card } from '@/components/Card/Card';
@@ -16,6 +16,8 @@ import './Home.css';
  * Хто увійшов, сюди не потрапляє: сервер веде його на домашній екран.
  */
 export default function Home({ faq = [], puzzles = [] }) {
+    const { free_learning: freeLearning } = usePage().props;
+
     // Кнопка «Записатися» в шапці веде на `/#lesson-request` — докручуємо до форми,
     // і на повторному кліку теж (адреса та сама, тож слухаємо подію `hashchange`).
     useEffect(() => {
@@ -205,6 +207,21 @@ export default function Home({ faq = [], puzzles = [] }) {
                         </ul>
                         <p>
                             <Button to="/puzzles">Усі головоломки</Button>
+                        </p>
+                    </section>
+                )}
+
+                {freeLearning && (
+                    <section aria-labelledby="free-title" className="home-section home-section--tinted">
+                        <h2 id="free-title">Хочете вивчати математику, але немає коштів?</h2>
+                        <p className="home-section-lead">
+                            У вас є шанс: відкриті курси безкоштовні. Задачі з автоперевіркою — без обмежень, кілька
+                            робіт на місяць перевіряє викладач. Умова одна — тримати темп і здавати вчасно.
+                        </p>
+                        <p>
+                            <Button to="/free" variant="primary">
+                                Навчання без оплати
+                            </Button>
                         </p>
                     </section>
                 )}

@@ -56,8 +56,10 @@ type Course struct {
 	GradeLevel     *int16       `json:"grade_level"`
 	Color          *string      `json:"color"`
 	GradingScaleID *int64       `json:"grading_scale_id"`
-	CreatedAt      time.Time    `json:"created_at"`
-	UpdatedAt      time.Time    `json:"updated_at"`
+	// IsOpen — відкритий курс (G17): учень вступає сам, роботи йдуть у спільну чергу.
+	IsOpen    bool      `json:"is_open"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 
 	Teacher      *User          `json:"teacher,omitzero" model:"belongs_to,foreign_key=teacher_id"`
 	GradingScale *GradingScale  `json:"grading_scale,omitzero" model:"belongs_to"`
