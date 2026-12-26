@@ -13,6 +13,7 @@ import (
 	adminhome "app/handlers/admin/home"
 	adminlessonrequests "app/handlers/admin/lessonrequests"
 	"app/handlers/admin/lessonrequeststatuses"
+	adminmessagereports "app/handlers/admin/messagereports"
 	"app/handlers/admin/panel"
 	adminpermissions "app/handlers/admin/permissions"
 	"app/handlers/admin/puzzlefigures"
@@ -77,6 +78,10 @@ func adminRoutes(route *routing.Router) {
 			route.Put("/puzzles/{puzzle}/status", puzzlestatuses.Update).Name("admin.puzzles.status")
 			route.Post("/puzzles/{puzzle}/figures", puzzlefigures.Store).Name("admin.puzzles.figures.store")
 			route.Delete("/puzzles/{puzzle}/figures/{figure}", puzzlefigures.Destroy).Name("admin.puzzles.figures.destroy")
+
+			// Скарги на повідомлення в розмовах (G16).
+			route.Get("/message-reports", adminmessagereports.Index).Name("admin.message-reports")
+			route.Put("/message-reports/{report}", adminmessagereports.Update).Name("admin.message-reports.resolve")
 
 			route.Get("/bonus-lessons", adminbonuslessons.Index).Name("admin.bonus-lessons")
 			route.Put("/bonus-lessons/threshold", bonusthresholds.Update).Name("admin.bonus-lessons.threshold")

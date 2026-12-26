@@ -10,6 +10,7 @@ describe('navItemsFor', () => {
             'Курси',
             'Банк задач',
             'Цікаві задачі',
+            'Повідомлення',
             'Сповіщення',
             'Профіль',
         ]);
@@ -25,6 +26,7 @@ describe('navItemsFor', () => {
             'Прогрес',
             'Мої курси',
             'Цікаві задачі',
+            'Повідомлення',
             'Сповіщення',
             'Профіль',
         ]);
@@ -38,7 +40,12 @@ describe('navItemsFor', () => {
     });
 
     it('батьки не бачать курсів', () => {
-        expect(labels({ roles: ['parent'], permissions: [] })).toEqual(['Мій кабінет', 'Сповіщення', 'Профіль']);
+        expect(labels({ roles: ['parent'], permissions: [] })).toEqual([
+            'Мій кабінет',
+            'Повідомлення',
+            'Сповіщення',
+            'Профіль',
+        ]);
     });
 
     it('викладач, який водночас учень, бачить курси один раз', () => {
@@ -88,5 +95,19 @@ describe('adminNavItems', () => {
             ['/admin/roles', 0, 'Доступ'],
             ['/dashboard', undefined, null],
         ]);
+    });
+});
+
+describe('navItemsFor: повідомлення', () => {
+    it('лічильник непрочитаних розмов — на пункті «Повідомлення»', () => {
+        const items = navItemsFor({ roles: ['student'], permissions: [] }, 0, false, true, 2);
+
+        expect(items.find((item) => item.to === '/messages').badge).toBe(2);
+    });
+
+    it('адміністратор без ролі викладача розмов не веде — пункту немає', () => {
+        const items = navItemsFor({ roles: ['admin'], permissions: [] }, 0, true);
+
+        expect(items.map((item) => item.to)).not.toContain('/messages');
     });
 });

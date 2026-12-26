@@ -100,6 +100,7 @@ describe('notificationEventsFor', () => {
             'submission_returned',
             'submission_graded',
             'comment_added',
+            'message_received',
             'parent_linked',
         ]);
         expect(ids(['parent'])).toEqual(['weekly_digest']);
@@ -109,6 +110,7 @@ describe('notificationEventsFor', () => {
             'submission_returned',
             'submission_graded',
             'comment_added',
+            'message_received',
         ]);
     });
 
@@ -119,6 +121,7 @@ describe('notificationEventsFor', () => {
             'submission_returned',
             'submission_graded',
             'comment_added',
+            'message_received',
         ];
         expect(ids(['teacher', 'parent'])).toEqual([...general, 'weekly_digest']);
         expect(ids(['student', 'parent'])).toEqual([...general, 'parent_linked', 'weekly_digest']);

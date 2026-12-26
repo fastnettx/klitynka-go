@@ -83,6 +83,14 @@ func Delete(ctx context.Context, course *models.Course) error {
 			return err
 		}
 
+		// Те саме з фото повідомлень: розмови курсу зникнуть каскадом.
+		messages := db.Table("messages").Select("messages.id").
+			Join("conversations", "conversations.id", "=", "messages.conversation_id").
+			WhereEq("conversations.course_id", fresh.ID)
+		if err := attachments.DeleteOf(ctx, model.MorphName[models.Message](), messages); err != nil {
+			return err
+		}
+
 		return model.Delete(ctx, &fresh)
 	})
 }

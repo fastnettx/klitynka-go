@@ -15,6 +15,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions/admin"
+	"app/actions/conversations"
 	"app/actions/puzzles"
 	"app/models"
 	"app/policies"
@@ -105,6 +106,13 @@ func Nav(ctx context.Context, viewer *policies.AdminViewer) ([]NavItem, error) {
 			return nil, err
 		}
 		items = append(items, NavItem{Key: "bonus-lessons", Label: "Бонусні заняття", Href: "/admin/bonus-lessons", Badge: badge(count)})
+	}
+	if viewer.CanViewMessageReports() {
+		count, err := conversations.PendingReportsCount(ctx)
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, NavItem{Key: "message-reports", Label: "Скарги на повідомлення", Href: "/admin/message-reports", Badge: badge(count)})
 	}
 	if viewer.CanViewRoles() {
 		items = append(items, NavItem{Key: "roles", Label: "Ролі", Href: "/admin/roles", Group: &group})

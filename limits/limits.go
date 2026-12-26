@@ -141,3 +141,9 @@ func GuestPuzzleWait(r *web.Request, puzzleID int64, cooldown time.Duration) err
 func GuestPuzzleMiss(r *web.Request, puzzleID int64, cooldown time.Duration) error {
 	return rate.Hit(r, guestPuzzleKey(r, puzzleID), rate.Per(1, cooldown))
 }
+
+// Messages — повідомлення в розмовах: 30 на хвилину на користувача. Живій розмові
+// досить, потоку — ні.
+func Messages() middleware.Throttle {
+	return middleware.ThrottlePerMinute(30).WithBucket("messages")
+}

@@ -200,6 +200,14 @@ func DeleteByAdmin(ctx context.Context, userID, actorID int64) error {
 		if err := attachments.DeleteOf(ctx, model.MorphName[models.Answer](), answers); err != nil {
 			return err
 		}
+		// Розмови, що зникнуть каскадом: власні як учня й усі розмови його курсів.
+		messages := db.Table("messages").Select("messages.id").
+			Join("conversations", "conversations.id", "=", "messages.conversation_id").
+			Join("courses", "courses.id", "=", "conversations.course_id").
+			WhereRaw("(conversations.student_id = ? or courses.teacher_id = ?)", userID, userID)
+		if err := attachments.DeleteOf(ctx, model.MorphName[models.Message](), messages); err != nil {
+			return err
+		}
 		problems := db.Table("problems").Select("id").WhereEq("owner_id", userID)
 		if err := attachments.DeleteOf(ctx, model.MorphName[models.Problem](), problems); err != nil {
 			return err

@@ -110,8 +110,9 @@ func TestAccessSeedIsIdempotentAndMatchesPHP(t *testing.T) {
 	if n, _ := db.Table("roles").Count(ctx); n != 4 {
 		t.Fatalf("roles: %d", n)
 	}
-	// 21 право PHP-версії + 6 розділу G10 (головоломки й бонусні заняття).
-	if n, _ := db.Table("permissions").Count(ctx); n != 27 {
+	// 21 право PHP-версії + 6 розділу G10 (головоломки й бонусні заняття) + 2 розділу
+	// G16 (скарги на повідомлення).
+	if n, _ := db.Table("permissions").Count(ctx); n != 29 {
 		t.Fatalf("permissions: %d", n)
 	}
 

@@ -7,12 +7,16 @@ export function AppLayout({ children, title }) {
     const {
         admin_access: adminAccess,
         auth,
+        messages_unread: messagesUnread,
         notifications_unread: unread,
         puzzles_enabled: puzzlesEnabled,
     } = usePage().props;
 
     return (
-        <AppShell items={navItemsFor(auth, unread ?? 0, Boolean(adminAccess), puzzlesEnabled !== false)} title={title}>
+        <AppShell
+            items={navItemsFor(auth, unread ?? 0, Boolean(adminAccess), puzzlesEnabled !== false, messagesUnread ?? 0)}
+            title={title}
+        >
             {children}
         </AppShell>
     );

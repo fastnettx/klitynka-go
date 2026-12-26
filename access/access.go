@@ -80,6 +80,9 @@ const (
 	PuzzlesDelete             Permission = "puzzles.delete"
 	BonusLessonsView          Permission = "bonus-lessons.view"
 	BonusLessonsManage        Permission = "bonus-lessons.manage"
+	// Скарги на повідомлення в розмовах (G16).
+	MessageReportsView   Permission = "message-reports.view"
+	MessageReportsReview Permission = "message-reports.review"
 )
 
 // Permissions — усі права по порядку.
@@ -92,6 +95,7 @@ var Permissions = []Permission{
 	LessonRequestsView, LessonRequestsUpdate,
 	PuzzlesView, PuzzlesCreate, PuzzlesUpdate, PuzzlesDelete,
 	BonusLessonsView, BonusLessonsManage,
+	MessageReportsView, MessageReportsReview,
 }
 
 // RolePermissions — права кожної ролі. Адміністратор має всі. Решту доступу

@@ -34,6 +34,9 @@ func Show(r *web.Request) *web.Response {
 		"can": map[string]bool{
 			"manageStudents": viewer.CanManageStudents(),
 			"manageNotes":    viewer.CanManageNotes(),
+			// Сторінку бачить лише той, хто бачить учня; розмову веде запис у курсі,
+			// а не адміністратор.
+			"message": viewer.CanMessageStudents(),
 		},
 	}
 	if viewer.CanManageStudents() {

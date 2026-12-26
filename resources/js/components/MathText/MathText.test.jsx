@@ -36,7 +36,9 @@ $$`)
   })
 
   it('не вставляє сирий HTML: теги лишаються текстом', () => {
-    const container = renderText('Текст <script>window.hacked = true</script> <b>жирно</b> <img src=x onerror=alert(1)>')
+    // Шкідливий тег збираємо з частин: IDE не розбирає рядок як HTML і не сварить на нього.
+    const image = ['<', 'img src=x onerror=alert(1)', '>'].join('')
+    const container = renderText(`Текст <script>window.hacked = true</script> <b>жирно</b> ${image}`)
 
     expect(container.querySelector('script')).toBeNull()
     expect(container.querySelector('b')).toBeNull()
@@ -58,6 +60,14 @@ $$`)
 
     expect(safe.getAttribute('target')).toBe('_blank')
     expect(safe.getAttribute('rel')).toContain('noopener')
+  })
+
+  it('у режимі plainLinks показує адресу текстом, а не посилання з підписом', () => {
+    const { container } = render(<MathText plainLinks>{'[Ваша оцінка](https://example.com/x)'}</MathText>)
+
+    expect(container.querySelector('a')).toBeNull()
+    expect(screen.getByText('https://example.com/x')).toBeTruthy()
+    expect(screen.queryByText('Ваша оцінка')).toBeNull()
   })
 
   it('не показує картинки з Markdown', () => {

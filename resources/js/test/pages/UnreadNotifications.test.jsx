@@ -58,7 +58,7 @@ describe('Дзвіночок сповіщень', () => {
         expect(screen.queryByText(/непрочитан/)).toBeNull();
     });
 
-    it('раз на хвилину перепитує лише лічильник', async () => {
+    it('раз на хвилину перепитує лише лічильники', async () => {
         vi.useFakeTimers();
         respondWith(({ method }) => (method === 'reload' ? { props: { notifications_unread: 5 } } : {}));
         const { rerenderLayout } = renderLayout();
@@ -72,7 +72,7 @@ describe('Дзвіночок сповіщень', () => {
             await vi.advanceTimersByTimeAsync(1_000);
         });
         expect(reloads()).toHaveLength(1);
-        expect(reloads()[0].only).toEqual(['notifications_unread']);
+        expect(reloads()[0].only).toEqual(['notifications_unread', 'messages_unread']);
 
         rerenderLayout();
         expect(screen.getAllByRole('link', { name: 'Сповіщення, 5 непрочитаних' })).toHaveLength(2);
@@ -95,6 +95,6 @@ describe('Дзвіночок сповіщень', () => {
         });
 
         expect(reloads()).toHaveLength(1);
-        expect(reloads()[0].only).toEqual(['notifications_unread']);
+        expect(reloads()[0].only).toEqual(['notifications_unread', 'messages_unread']);
     });
 });

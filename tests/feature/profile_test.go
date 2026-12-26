@@ -98,7 +98,7 @@ func TestNotificationSettingsStoreOnlyDisabledEvents(t *testing.T) {
 	logIn(t, client, user)
 
 	all := url.Values{}
-	for _, key := range []string{"assignment_issued", "deadline_soon", "submission_returned", "submission_graded", "comment_added", "parent_linked", "weekly_digest"} {
+	for _, key := range []string{"assignment_issued", "deadline_soon", "submission_returned", "submission_graded", "comment_added", "message_received", "parent_linked", "weekly_digest"} {
 		all.Set("email["+key+"]", "1")
 	}
 

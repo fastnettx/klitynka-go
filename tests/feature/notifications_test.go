@@ -210,7 +210,7 @@ func TestEmailFollowsProfileSettingsAndAccountState(t *testing.T) {
 	emails := mailtest.New(w.client)
 
 	settings := values{}
-	for _, event := range []string{"assignment_issued", "deadline_soon", "submission_returned", "submission_graded", "comment_added", "parent_linked", "weekly_digest"} {
+	for _, event := range []string{"assignment_issued", "deadline_soon", "submission_returned", "submission_graded", "comment_added", "message_received", "parent_linked", "weekly_digest"} {
 		settings[event] = event != "assignment_issued"
 	}
 	put(as(w.client, w.a1), "/profile/email-notifications", values{"email": settings}).AssertValid()

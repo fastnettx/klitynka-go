@@ -16,6 +16,7 @@ type Attachable interface{ attachable() }
 func (*Problem) attachable() {}
 func (*Answer) attachable()  {}
 func (*Puzzle) attachable()  {}
+func (*Message) attachable() {}
 
 // Колекції вкладень, як у medialibrary PHP-версії.
 const (

@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { GroupBadge } from '@/components/GroupBadge/GroupBadge';
@@ -99,6 +99,14 @@ export default function Show({
                             {showLeaderboard && (
                                 <Button icon="trophy" to={`/courses/${course.id}/leaderboard`}>
                                     Рейтинг
+                                </Button>
+                            )}
+                            {course.my_role === 'student' && course.status !== 'archived' && (
+                                <Button
+                                    icon="message"
+                                    onClick={() => router.post('/messages', { course_id: course.id })}
+                                >
+                                    Написати викладачу
                                 </Button>
                             )}
                             {canViewGradebook && (

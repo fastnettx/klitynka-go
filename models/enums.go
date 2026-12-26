@@ -173,6 +173,9 @@ const (
 	// EventBonusLessonEarned — викладачам курсів учня й адміністраторам: учень набрав
 	// зірок на безкоштовне заняття (G10).
 	EventBonusLessonEarned NotificationEvent = "bonus_lesson_earned"
+	// EventMessageReceived — лист про непрочитане повідомлення в розмові (G16). У дзвіночок не йде:
+	// у розмов власний лічильник у меню.
+	EventMessageReceived NotificationEvent = "message_received"
 )
 
 // PuzzleStatus — чернетку бачить лише адмінка, опубліковану — учні, архівна зникає зі

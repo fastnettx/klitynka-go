@@ -17,4 +17,8 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	// Щотижневий лист батькам — у неділю о 18:00 за Києвом. Запуск щогодини: команда
 	// сама знає, кому лист уже пішов, і надолужує пропущене через простій сервера.
 	s.Command("notifications:parent-digest").Hourly().WithoutOverlappingFor(time.Hour)
+
+	// Листи про непрочитані повідомлення в розмовах: кожні 5 хвилин — лист приходить
+	// через 15–20 хвилин після повідомлення, якщо розмову не відкрили.
+	s.Command("notifications:message-reminders").EveryFiveMinutes().WithoutOverlappingFor(5 * time.Minute)
 }

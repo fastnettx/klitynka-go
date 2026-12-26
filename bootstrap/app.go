@@ -16,6 +16,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/access"
+	"app/actions/conversations"
 	"app/actions/notify"
 	"app/actions/puzzles"
 	"app/channels"
@@ -121,6 +122,7 @@ func share(r *web.Request) (inertia.Props, error) {
 		"auth.roles":           []access.Role{},
 		"auth.permissions":     []access.Permission{},
 		"notifications_unread": 0,
+		"messages_unread":      0,
 		"admin_access":         false,
 		"puzzles_enabled":      false,
 		"analytics_id":         "",
@@ -159,6 +161,12 @@ func share(r *web.Request) (inertia.Props, error) {
 	props["auth.roles"] = roles
 	props["auth.permissions"] = permissions
 	props["notifications_unread"] = unread
+	// Лічильник розмов із непрочитаним — у меню, як дзвіночок.
+	messages, err := conversations.UnreadCount(r, user.ID)
+	if err != nil {
+		return nil, err
+	}
+	props["messages_unread"] = messages
 	// Посилання «Адмінка» в меню — з уже прочитаних ролей і прав, без запиту.
 	props["admin_access"] = policies.NewAdminViewer(user, roles, permissions).CanAccessPanel()
 	return props, nil

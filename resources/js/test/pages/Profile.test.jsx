@@ -13,6 +13,7 @@ const SETTINGS = {
     submission_returned: true,
     submission_graded: true,
     comment_added: true,
+    message_received: true,
     parent_linked: true,
     weekly_digest: true,
 };
@@ -73,7 +74,7 @@ describe('Профіль', () => {
         expect(screen.getByRole('button', { name: 'Відвʼязати Google' }).disabled).toBe(false);
     });
 
-    it('сповіщення: учень бачить «Привʼязано батьків», але не «Тиждень дитини»; зберігаються всі сім', () => {
+    it('сповіщення: учень бачить «Привʼязано батьків», але не «Тиждень дитини»; зберігаються всі вісім', () => {
         renderProfile();
 
         expect(screen.getByLabelText('Привʼязано батьків')).toBeTruthy();
