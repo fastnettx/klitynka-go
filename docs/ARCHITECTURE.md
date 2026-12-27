@@ -146,7 +146,7 @@ props учасникам текст не потрапляє, фото видал
 **Видалення курсу чи акаунта** прибирає фото повідомлень явно (`attachments.DeleteOf`):
 каскаду на `attachments` немає.
 
-## Навчання без оплати (G17)
+## Шкільна програма: відкриті курси (G17)
 
 Відкритий курс — прапорець `courses.is_open`; окремої сутності немає, тож теми,
 завдання, журнал і розмови працюють як у звичайному курсі.
@@ -154,7 +154,7 @@ props учасникам текст не потрапляє, фото видал
 | Що | Де |
 |---|---|
 | Вимикач розділу й місячний ліміт | `actions/freelearning` поверх `settings` (таблиця `app_settings`: `free_learning_enabled`, `free_reviews_per_month`) |
-| Вступ без коду | `courses.JoinOpen` → `POST /free/courses/{course}/enrollments` |
+| Вступ без коду | `courses.JoinOpen` → `POST /school/courses/{course}/enrollments`; сторінка — `/school` (`/free` перенаправляє) |
 | Доля ручних задач у здачі | `submissions.free_review`: `counted` / `skipped_limit` / `skipped_late`; `nil` — звичайний курс, робота без ручних задач або повторна спроба |
 | Спільна черга | `actions/openreviews`: `Queue`, `Claim`, `Release`, `ReleaseExpired`; `submissions.claimed_by`, `claimed_at` |
 | Хто перевіряє | `policies.CanReviewSubmission`: персонал курсу або `holdsOpenClaim` |
@@ -225,6 +225,18 @@ CSP у `deploy/caddy/Caddyfile` дозволяє лише хости Google Anal
 `inertia.Middleware{ErrorPage: "Error"}` рендерить 403, 404, 419, 429 і 500 сторінкою
 `Error.jsx` українською. Сервер віддає англійські коди помилок полів, фронтенд перекладає
 їх через `resources/js/i18n/errors.uk.js` — кожен новий код `web.Invalid` додається туди.
+
+## Стати викладачем (G18)
+
+`GET /teach` (`handlers/teaching`) — відкрита сторінка. `viewer` рахується за етапом
+акаунта (`accounts.Stage`): `guest`, `newcomer`, `applicant`, `teacher`, `other`; від
+нього залежить кнопка. `waiting` — лише число робіт у черзі; `nil`, коли розділ відкритих
+курсів вимкнено.
+
+`teacher_applications.wants_open_reviews` — побажання, прав воно не дає: згоду
+`users.reviews_open_courses` вмикає `users.Approve` у тій самій транзакції, що й роль.
+`education` у базі nullable через заявки, подані до G18; форма його вимагає.
+`profile_url` приймає лише `http` і `https`, бо адміністратор відкриває його посиланням.
 
 ## Запуск і перевірки
 

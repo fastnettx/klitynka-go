@@ -1,4 +1,4 @@
-// Package freelearning — навчання без оплати (G17): відкриті курси, у які учень вступає
+// Package freelearning — відкриті курси «Шкільної програми» (G17): відкриті курси, у які учень вступає
 // сам, і місячний ліміт робіт, які перевіряє людина. Автоперевірка ліміту не має.
 // PHP-відповідника немає.
 package freelearning
@@ -38,7 +38,7 @@ func mustLoadLocation(name string) *time.Location {
 	return location
 }
 
-// Enabled — чи відкритий розділ: сторінка /free і вступ у відкриті курси. Вимкнення
+// Enabled — чи відкритий розділ: сторінка /school і вступ у відкриті курси. Вимкнення
 // нікого з курсів не виганяє й черги перевірки не ховає — зупиняє лише нові вступи.
 func Enabled(ctx context.Context) (bool, error) {
 	return settings.Flag(ctx, enabledKey, true)
@@ -138,7 +138,7 @@ func Reserve(ctx context.Context, studentID int64) (string, error) {
 	return models.FreeReviewCounted, nil
 }
 
-// OpenCourse — відкритий курс на сторінці «Навчання без оплати».
+// OpenCourse — відкритий курс на сторінці «Шкільна програма».
 type OpenCourse struct {
 	ID          int64          `json:"id"`
 	Title       string         `json:"title"`

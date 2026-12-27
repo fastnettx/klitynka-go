@@ -21,6 +21,8 @@ type ApplicationRow struct {
 	RegisteredVia string                          `json:"registered_via"`
 	CreatedAt     time.Time                       `json:"created_at"`
 	CanReview     bool                            `json:"can_review"`
+	// WantsOpenReviews — готовий перевіряти роботи відкритих курсів.
+	WantsOpenReviews bool `json:"wants_open_reviews"`
 }
 
 // ApplicantProps — заявник.
@@ -34,6 +36,8 @@ type ApplicationCard struct {
 	ApplicationRow
 	Experience   string         `json:"experience"`
 	Contact      *string        `json:"contact"`
+	Education    *string        `json:"education"`
+	ProfileURL   *string        `json:"profile_url"`
 	Reviewer     *ReviewerProps `json:"reviewer"`
 	ReviewedAt   *time.Time     `json:"reviewed_at"`
 	RejectReason *string        `json:"reject_reason"`
@@ -77,6 +81,8 @@ func Application(ctx context.Context, application *models.TeacherApplication, ca
 		ApplicationRow: applicationRow(application, canReview),
 		Experience:     application.Experience,
 		Contact:        application.Contact,
+		Education:      application.Education,
+		ProfileURL:     application.ProfileURL,
 		ReviewedAt:     application.ReviewedAt,
 		RejectReason:   application.RejectReason,
 	}
@@ -94,12 +100,13 @@ func applicationRow(application *models.TeacherApplication, canReview bool) Appl
 	}
 
 	row := ApplicationRow{
-		ID:          application.ID,
-		Subjects:    subjects,
-		Status:      application.Status,
-		StatusLabel: application.Status.Label(),
-		CreatedAt:   application.CreatedAt,
-		CanReview:   canReview,
+		ID:               application.ID,
+		Subjects:         subjects,
+		Status:           application.Status,
+		StatusLabel:      application.Status.Label(),
+		CreatedAt:        application.CreatedAt,
+		CanReview:        canReview,
+		WantsOpenReviews: application.WantsOpenReviews,
 	}
 	if user := application.User; user != nil {
 		row.User = ApplicantProps{Name: user.Name, Email: user.Email}

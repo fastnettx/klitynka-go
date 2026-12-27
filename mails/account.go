@@ -68,20 +68,28 @@ func (m ResetPassword) Build() mail.Message {
 
 // TeacherApplicationSubmitted — адміністраторам про нову заявку викладача.
 type TeacherApplicationSubmitted struct {
-	Name       string
-	Email      string
-	Subjects   []models.Subject
-	Experience string
-	URL        string
+	Name             string
+	Email            string
+	Subjects         []models.Subject
+	Experience       string
+	Education        string
+	WantsOpenReviews bool
+	URL              string
 }
 
 func (m TeacherApplicationSubmitted) Build() mail.Message {
+	lines := []string{fmt.Sprintf("%s (%s) хоче викладати: %s.", m.Name, m.Email, subjectLabels(m.Subjects))}
+	if m.Education != "" {
+		lines = append(lines, "Освіта: "+m.Education)
+	}
+	lines = append(lines, "Досвід: "+m.Experience)
+	if m.WantsOpenReviews {
+		lines = append(lines, "Готовий(-а) перевіряти роботи відкритих курсів.")
+	}
+
 	return message("Нова заявка викладача: "+m.Name, Message{
-		Greeting: "Нова заявка на роль викладача",
-		Lines: []string{
-			fmt.Sprintf("%s (%s) хоче викладати: %s.", m.Name, m.Email, subjectLabels(m.Subjects)),
-			"Досвід: " + m.Experience,
-		},
+		Greeting:   "Нова заявка на роль викладача",
+		Lines:      lines,
 		Button:     Button{Label: "Розглянути заявку", URL: m.URL},
 		Salutation: "«Клітинка»",
 	})
@@ -90,12 +98,21 @@ func (m TeacherApplicationSubmitted) Build() mail.Message {
 // TeacherApplicationApproved — заявнику: роль викладача підтверджено (надсилає G8).
 type TeacherApplicationApproved struct {
 	URL string
+	// QueueURL — черга відкритих курсів; порожньо, якщо людина не зголошувалася
+	// перевіряти або розділ вимкнено.
+	QueueURL string
 }
 
 func (m TeacherApplicationApproved) Build() mail.Message {
+	lines := []string{"Вашу заявку на роль викладача підтверджено. Тепер можна створити перший курс і запросити учнів."}
+	if m.QueueURL != "" {
+		lines = append(lines, "Ви зголосилися перевіряти роботи відкритих курсів — черга вже доступна: "+m.QueueURL+
+			". Вимкнути перевірку можна в профілі.")
+	}
+
 	return message("Вас підтверджено як викладача — Клітинка", Message{
 		Greeting:   "Вітаємо!",
-		Lines:      []string{"Вашу заявку на роль викладача підтверджено. Тепер можна створити перший курс і запросити учнів."},
+		Lines:      lines,
 		Button:     Button{Label: "Відкрити «Клітинку»", URL: m.URL},
 		Salutation: teamSignature,
 	})
@@ -115,7 +132,7 @@ func (m TeacherApplicationRejected) Build() mail.Message {
 		Lines: []string{
 			"На жаль, цього разу ми не можемо підтвердити вашу заявку на роль викладача.",
 			"Причина: " + m.Reason,
-			"Подати нову заявку можна з " + m.ReapplyFrom + ". А поки «Клітинкою» можна користуватися як учень.",
+			"Подати нову заявку можна з " + m.ReapplyFrom + " з цього ж акаунта.",
 		},
 		Button:     Button{Label: "Відкрити «Клітинку»", URL: m.URL},
 		Salutation: teamSignature,

@@ -52,7 +52,7 @@ export function navItemsFor(
 
     // Відкриті курси, у які учень вступає сам (розділ можна вимкнути в адмінці).
     if (freeLearning && has(auth, 'student')) {
-        items.push({ to: '/free', label: 'Навчання без оплати', icon: 'folder' });
+        items.push({ to: '/school', label: 'Шкільна програма', icon: 'folder' });
     }
 
     // Спільна черга відкритих курсів — викладачу, який погодився їх перевіряти.

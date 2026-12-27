@@ -83,7 +83,7 @@ func TestFreePageListsOpenCoursesAndFollowsTheSwitch(t *testing.T) {
 	}
 
 	// Гість бачить сторінку й лише відкриті активні курси.
-	res := w.client.NewBrowser().Get("/free").AssertOK().AssertInertia("Free/Show").
+	res := w.client.NewBrowser().Get("/school").AssertOK().AssertInertia("Free/Show").
 		AssertProp("viewer", "guest").
 		AssertProp("limit", 4).
 		AssertProp("usage", nil).
@@ -94,24 +94,27 @@ func TestFreePageListsOpenCoursesAndFollowsTheSwitch(t *testing.T) {
 	if strings.Contains(res.Body, closed.Title) || strings.Contains(res.Body, w.teacher.Email) {
 		t.Fatal("сторінка показує закритий курс або пошту викладача")
 	}
-	if sitemap := w.client.NewBrowser().Get("/sitemap.xml").AssertOK().Body; !strings.Contains(sitemap, "/free</loc>") {
-		t.Fatalf("у карті сайту немає /free:\n%s", sitemap)
+	if sitemap := w.client.NewBrowser().Get("/sitemap.xml").AssertOK().Body; !strings.Contains(sitemap, "/school</loc>") {
+		t.Fatalf("у карті сайту немає /school:\n%s", sitemap)
 	}
 
 	// Учень курсу бачить лічильник і позначку «в курсі»; викладач — що вступає учень.
-	as(w.client, w.student).Get("/free").AssertOK().
+	as(w.client, w.student).Get("/school").AssertOK().
 		AssertProp("viewer", "student").
 		AssertProp("usage.used", 0).
 		AssertProp("usage.limit", 4).
 		AssertProp("courses.0.joined", true)
-	as(w.client, w.teacher).Get("/free").AssertOK().AssertProp("viewer", "other").AssertProp("usage", nil)
+	as(w.client, w.teacher).Get("/school").AssertOK().AssertProp("viewer", "other").AssertProp("usage", nil)
+
+	// Стара адреса веде на нову.
+	w.client.NewBrowser().WithoutRedirects().Get("/free").AssertRedirect("/school")
 
 	// Розділ вимкнено: сторінки немає, вступити не можна, у карті сайту — теж.
 	w.settings(false, 4).AssertOK()
-	w.client.NewBrowser().Get("/free").AssertNotFound()
+	w.client.NewBrowser().Get("/school").AssertNotFound()
 	newcomer := userWithRole(t, w.client, access.Student)
-	post(as(w.client, newcomer), fmt.Sprintf("/free/courses/%d/enrollments", w.course.ID), nil).AssertNotFound()
-	if sitemap := w.client.NewBrowser().Get("/sitemap.xml").AssertOK().Body; strings.Contains(sitemap, "/free</loc>") {
+	post(as(w.client, newcomer), fmt.Sprintf("/school/courses/%d/enrollments", w.course.ID), nil).AssertNotFound()
+	if sitemap := w.client.NewBrowser().Get("/sitemap.xml").AssertOK().Body; strings.Contains(sitemap, "/school</loc>") {
 		t.Fatal("вимкнений розділ лишився в карті сайту")
 	}
 	as(w.client, w.student).Get("/dashboard").AssertOK().AssertProp("free_learning", false)
@@ -121,7 +124,7 @@ func TestStudentJoinsOnlyAnOpenCourseAndNeedsAVerifiedEmail(t *testing.T) {
 	w := newFreeWorld(t)
 	closed := courseOf(t, w.client, w.teacher, "Геометрія 7 клас")
 	join := func(user models.User, course models.Course) *webtest.Response {
-		return post(as(w.client, user).From("/free"), fmt.Sprintf("/free/courses/%d/enrollments", course.ID), nil)
+		return post(as(w.client, user).From("/school"), fmt.Sprintf("/school/courses/%d/enrollments", course.ID), nil)
 	}
 
 	// Без коду — лише у відкритий курс.
@@ -145,12 +148,12 @@ func TestStudentJoinsOnlyAnOpenCourseAndNeedsAVerifiedEmail(t *testing.T) {
 	if got := firstError(join(unverified, w.course), "course"); got != "Confirm your email to join a free course." {
 		t.Fatalf("непідтверджена пошта: %q", got)
 	}
-	as(w.client, unverified).Get("/free").AssertOK().AssertProp("viewer", "unverified")
+	as(w.client, unverified).Get("/school").AssertOK().AssertProp("viewer", "unverified")
 	outsider := userWithRole(t, w.client, access.Teacher)
 	if got := firstError(join(outsider, w.course), "course"); got != "Only student accounts can join a course." {
 		t.Fatalf("викладач: %q", got)
 	}
-	w.client.NewBrowser().PostBody(fmt.Sprintf("/free/courses/%d/enrollments", w.course.ID), "application/json", []byte("{}")).AssertRedirect("/login")
+	w.client.NewBrowser().PostBody(fmt.Sprintf("/school/courses/%d/enrollments", w.course.ID), "application/json", []byte("{}")).AssertRedirect("/login")
 	w.client.AssertDatabaseMissing("enrollments", db.Values{"user_id": unverified.ID})
 	w.client.AssertDatabaseMissing("enrollments", db.Values{"user_id": outsider.ID})
 
@@ -170,7 +173,7 @@ func TestManualChecksAreLimitedPerMonthAndTheRestIsAutoGraded(t *testing.T) {
 		t.Fatalf("перша: status=%s free_review=%v", one.Status, one.FreeReview)
 	}
 	w.show(w.student, one).AssertOK().AssertProp("submission.free_review", "counted")
-	as(w.client, w.student).Get("/free").AssertProp("usage.used", 1).AssertProp("usage.limit", 1)
+	as(w.client, w.student).Get("/school").AssertProp("usage.used", 1).AssertProp("usage.limit", 1)
 
 	// Друга — понад ліміт: оцінка одразу, лише за задачу з автоперевіркою (4 з 4).
 	two := w.handIn(w.student, second, "3/4")
@@ -201,11 +204,11 @@ func TestManualChecksAreLimitedPerMonthAndTheRestIsAutoGraded(t *testing.T) {
 
 	// Наступного місяця ліміт новий: ту саму роботу тепер приймають на перевірку.
 	w.client.TravelTo(w.client.Now().AddDate(0, 1, 3))
-	as(w.client, w.student).Get("/free").AssertProp("usage.used", 0)
+	as(w.client, w.student).Get("/school").AssertProp("usage.used", 0)
 	w.submit(w.student, w.reload(only)).AssertOK().
 		AssertProp("submission.status", "submitted").
 		AssertProp("submission.free_review", "counted")
-	as(w.client, w.student).Get("/free").AssertProp("usage.used", 1)
+	as(w.client, w.student).Get("/school").AssertProp("usage.used", 1)
 }
 
 func TestLateWorkInAnOpenCourseIsNotCheckedByAPerson(t *testing.T) {
@@ -221,7 +224,7 @@ func TestLateWorkInAnOpenCourseIsNotCheckedByAPerson(t *testing.T) {
 	}
 	w.show(w.student, submission).AssertProp("submission.max_score", 4).AssertProp("submission.free_review", "skipped_late")
 	// Ліміт не витрачено, у черзі роботи немає.
-	as(w.client, w.student).Get("/free").AssertProp("usage.used", 0)
+	as(w.client, w.student).Get("/school").AssertProp("usage.used", 0)
 	w.queueOf(w.volunteer).AssertOK().AssertPropCount("items", 0)
 
 	// У звичайному курсі пізня робота, як і раніше, чекає викладача.
@@ -492,7 +495,7 @@ func TestAdminManagesFreeLearning(t *testing.T) {
 	put(as(w.client, w.admin).From(edit), open, values{}).AssertInvalid("is_open")
 	res = put(as(w.client, w.admin).From(edit), open, values{"is_open": false}).AssertOK().AssertProp("course.is_open", false)
 	assertFlash(t, w.client, res, "toast", "Курс більше не відкритий")
-	w.client.NewBrowser().Get("/free").AssertOK().AssertPropCount("courses", 0)
+	w.client.NewBrowser().Get("/school").AssertOK().AssertPropCount("courses", 0)
 	put(as(w.client, w.admin), "/admin/courses/999999/open", values{"is_open": true}).AssertNotFound()
 
 	// Звичайна форма курсу позначки не чіпає: викладач курсу сам відкрити його не може.
@@ -538,7 +541,7 @@ func TestMonthStartsAtKyivMidnight(t *testing.T) {
 	if got := w.handIn(w.student, first, "3/4"); got.FreeReview == nil || *got.FreeReview != models.FreeReviewCounted {
 		t.Fatalf("перша робота місяця: %v", got.FreeReview)
 	}
-	as(w.client, w.student).Get("/free").AssertProp("usage.used", 1)
+	as(w.client, w.student).Get("/school").AssertProp("usage.used", 1)
 	if got := w.handIn(w.student, second, "3/4"); got.FreeReview == nil || *got.FreeReview != models.FreeReviewSkippedLimit {
 		t.Fatalf("друга робота тієї ж ночі: %v", got.FreeReview)
 	}
@@ -560,7 +563,7 @@ func TestReworkSpendsTheLimitOnlyWhenTheFirstAttemptDidNot(t *testing.T) {
 	if again.Status != models.SubmissionSubmitted || again.FreeReview == nil || *again.FreeReview != models.FreeReviewCounted {
 		t.Fatalf("доопрацювання: status=%s free_review=%v", again.Status, again.FreeReview)
 	}
-	as(w.client, w.student).Get("/free").AssertProp("usage.used", 1)
+	as(w.client, w.student).Get("/school").AssertProp("usage.used", 1)
 	w.queueOf(w.volunteer).AssertPropCount("items", 1).AssertProp("items.0.id", again.ID)
 
 	// Повернення роботи, яку людина не перевіряла, ліміт не обходить.

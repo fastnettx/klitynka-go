@@ -84,10 +84,28 @@ export default function ApplicationStatus({ application, canReapply, email }) {
                                 })}
                             </dd>
                         </div>
+                        {application.education && (
+                            <div>
+                                <dt>Освіта</dt>
+                                <dd>{application.education}</dd>
+                            </div>
+                        )}
                         <div>
                             <dt>Досвід</dt>
                             <dd>{application.experience}</dd>
                         </div>
+                        {application.profile_url && (
+                            <div>
+                                <dt>Посилання</dt>
+                                <dd>{application.profile_url}</dd>
+                            </div>
+                        )}
+                        {application.wants_open_reviews && (
+                            <div>
+                                <dt>Відкриті курси</dt>
+                                <dd>Готові перевіряти роботи</dd>
+                            </div>
+                        )}
                         {application.contact && (
                             <div>
                                 <dt>Звʼязок</dt>
@@ -135,9 +153,9 @@ export default function ApplicationStatus({ application, canReapply, email }) {
                         title="Увійти як учень?"
                         tone="primary"
                     >
-                        {isPending
-                            ? 'Заявку викладача буде скасовано. Подати нову можна будь-коли пізніше.'
-                            : 'Ви отримаєте кабінет учня.'}
+                        {isPending ? 'Заявку викладача буде скасовано. ' : 'Ви отримаєте кабінет учня. '}
+                        Роль обирається один раз: щоб пізніше стати викладачем, знадобиться окремий акаунт з іншою
+                        поштою.
                     </ConfirmDialog>
                 )}
 

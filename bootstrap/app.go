@@ -139,7 +139,7 @@ func share(r *web.Request) (inertia.Props, error) {
 		return nil, err
 	}
 	props["puzzles_enabled"] = enabled
-	// «Навчання без оплати» — посилання на лендінгу й пункт меню учня.
+	// «Шкільна програма» — посилання на лендінгу й пункт меню учня.
 	free, err := freelearning.Enabled(r)
 	if err != nil {
 		return nil, err

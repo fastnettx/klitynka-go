@@ -12,6 +12,7 @@ import (
 
 	"app/access"
 	"app/accounts"
+	"app/actions/freelearning"
 	"app/input"
 	"app/mails"
 	"app/models"
@@ -22,6 +23,10 @@ type Application struct {
 	Subjects   []models.Subject
 	Experience string
 	Contact    string
+	Education  string
+	ProfileURL string
+	// WantsOpenReviews — готовий перевіряти роботи відкритих курсів (діє після схвалення).
+	WantsOpenReviews bool
 }
 
 // Apply подає заявку викладача. Рядок користувача блокується, тож дві паралельні заявки
@@ -56,13 +61,20 @@ func Apply(ctx context.Context, userID int64, form Application, reviewURL string
 		}
 
 		application = models.TeacherApplication{
-			UserID:     userID,
-			Subjects:   db.JSON[[]models.Subject]{V: form.Subjects},
-			Experience: strings.TrimSpace(form.Experience),
-			Status:     models.ApplicationPending,
+			UserID:           userID,
+			Subjects:         db.JSON[[]models.Subject]{V: form.Subjects},
+			Experience:       strings.TrimSpace(form.Experience),
+			Status:           models.ApplicationPending,
+			WantsOpenReviews: form.WantsOpenReviews,
 		}
 		if contact := strings.TrimSpace(form.Contact); contact != "" {
 			application.Contact = &contact
+		}
+		if education := strings.TrimSpace(form.Education); education != "" {
+			application.Education = &education
+		}
+		if profileURL := strings.TrimSpace(form.ProfileURL); profileURL != "" {
+			application.ProfileURL = &profileURL
 		}
 		if err := model.Create(ctx, &application); err != nil {
 			return err
@@ -104,11 +116,15 @@ func notifyReviewers(ctx context.Context, applicant models.User, application mod
 	}
 
 	message := mails.TeacherApplicationSubmitted{
-		Name:       applicant.Name,
-		Email:      applicant.Email,
-		Subjects:   application.Subjects.V,
-		Experience: application.Experience,
-		URL:        reviewURL,
+		Name:             applicant.Name,
+		Email:            applicant.Email,
+		Subjects:         application.Subjects.V,
+		Experience:       application.Experience,
+		WantsOpenReviews: application.WantsOpenReviews,
+		URL:              reviewURL,
+	}
+	if application.Education != nil {
+		message.Education = *application.Education
 	}
 	for _, reviewer := range reviewers {
 		if err := mail.To(&reviewer).Queue(ctx, message); err != nil {
@@ -179,7 +195,22 @@ func Approve(ctx context.Context, applicationID, reviewerID int64, appURL string
 			return err
 		}
 
-		return mail.To(&user).Queue(ctx, mails.TeacherApplicationApproved{URL: appURL})
+		approved := mails.TeacherApplicationApproved{URL: appURL}
+		if application.WantsOpenReviews {
+			// Згоду людина дала в заявці, але діє вона лише разом із роллю викладача.
+			if err := model.Update(ctx, &user, db.Values{"reviews_open_courses": true}); err != nil {
+				return err
+			}
+			enabled, err := freelearning.Enabled(ctx)
+			if err != nil {
+				return err
+			}
+			if enabled {
+				approved.QueueURL = strings.TrimRight(appURL, "/") + "/open-reviews"
+			}
+		}
+
+		return mail.To(&user).Queue(ctx, approved)
 	})
 }
 

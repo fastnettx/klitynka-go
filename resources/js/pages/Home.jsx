@@ -212,18 +212,36 @@ export default function Home({ faq = [], puzzles = [] }) {
                 )}
 
                 {freeLearning && (
-                    <section aria-labelledby="free-title" className="home-section home-section--tinted">
-                        <h2 id="free-title">Хочете вивчати математику, але немає коштів?</h2>
-                        <p className="home-section-lead">
-                            У вас є шанс: відкриті курси безкоштовні. Задачі з автоперевіркою — без обмежень, кілька
-                            робіт на місяць перевіряє викладач. Умова одна — тримати темп і здавати вчасно.
-                        </p>
-                        <p>
-                            <Button to="/free" variant="primary">
-                                Навчання без оплати
-                            </Button>
-                        </p>
-                    </section>
+                    <>
+                        <section aria-labelledby="school-title" className="home-section home-section--tinted">
+                            <h2 id="school-title">Шкільна програма</h2>
+                            <p className="home-section-lead">
+                                Відкриті курси з математики, алгебри й геометрії за шкільною програмою. Задачі з
+                                автоперевіркою — без обмежень, кілька робіт на місяць перевіряє викладач. Умова одна —
+                                тримати темп і здавати вчасно.
+                            </p>
+                            <p className="home-section-actions">
+                                <Button to="/school">Дізнатися більше</Button>
+                                <Button to="/register" variant="primary">
+                                    Спробувати
+                                </Button>
+                            </p>
+                        </section>
+
+                        <section aria-labelledby="nmt-title" className="home-section">
+                            <h2 id="nmt-title">Підготовка до НМТ</h2>
+                            <p className="home-section-lead">
+                                Після шкільної програми — підготовка до НМТ з математики: повторення тем, типові задачі
+                                тесту й розбір помилок із викладачем.
+                            </p>
+                            <p className="home-section-actions">
+                                <Button to="/school#nmt">Дізнатися більше</Button>
+                                <Button href={`#${LESSON_REQUEST_ANCHOR}`} variant="primary">
+                                    Спробувати
+                                </Button>
+                            </p>
+                        </section>
+                    </>
                 )}
 
                 <section aria-labelledby="faq-title" className="home-section">
@@ -254,10 +272,12 @@ export default function Home({ faq = [], puzzles = [] }) {
                 <section className="home-cta">
                     <div>
                         <h2>Ви викладач?</h2>
-                        <p>Ведіть курси, групи й журнал у «Клітинці». Зареєструйтеся й заповніть коротку анкету.</p>
+                        <p>
+                            Ведіть курси, групи й журнал у «Клітинці». Подивіться, як це влаштовано і як подати заявку.
+                        </p>
                     </div>
-                    <Button size="lg" to="/register" variant="primary">
-                        Зареєструватися
+                    <Button size="lg" to="/teach" variant="primary">
+                        Стати викладачем
                     </Button>
                 </section>
             </main>

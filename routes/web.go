@@ -45,6 +45,7 @@ import (
 	"app/handlers/studentnotes"
 	"app/handlers/studygroups"
 	"app/handlers/teacherapplications"
+	"app/handlers/teaching"
 	"app/handlers/topicorders"
 	"app/handlers/topics"
 	"app/handlers/verifiedemails"
@@ -76,10 +77,19 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/robots.txt", robots.Show).Name("robots")
 	route.Get("/sitemap.xml", sitemaps.Show).Name("sitemap")
 
-	// «Навчання без оплати» (G17) — теж відкрита сторінка.
-	route.Get("/free", freelearning.Show).Name("free").WithHead(head.Head{
-		Title:       "Навчання без оплати — математика, алгебра, геометрія",
-		Description: "Хочете вивчати математику, але немає коштів? Відкриті курси «Клітинки»: задачі з автоперевіркою без обмежень і кілька робіт на місяць, які перевіряє викладач.",
+	// «Шкільна програма» (G17) — відкриті курси, теж відкрита сторінка. Стара адреса
+	// /free веде сюди.
+	route.Get("/school", freelearning.Show).Name("school").WithHead(head.Head{
+		Title:       "Шкільна програма — математика, алгебра, геометрія",
+		Description: "Відкриті курси «Клітинки» за шкільною програмою: задачі з автоперевіркою без обмежень і кілька робіт на місяць, які перевіряє викладач. Далі — підготовка до НМТ.",
+		Robots:      indexed.Robots,
+	})
+	route.Get("/free", func(*web.Request) *web.Response { return web.Redirect("/school") }).Name("free")
+
+	// «Стати викладачем» (G18).
+	route.Get("/teach", teaching.Show).Name("teach").WithHead(head.Head{
+		Title:       "Стати викладачем математики онлайн",
+		Description: "Ведіть курси й групи з математики, алгебри й геометрії в «Клітинці»: банк задач з автоперевіркою, перевірка фото із зошита, журнал і звіт батькам.",
 		Robots:      indexed.Robots,
 	})
 

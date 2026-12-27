@@ -67,7 +67,7 @@ function JoinButton({ course, viewer }) {
     if (viewer === 'guest') {
         return (
             <Button to="/register" variant="primary">
-                Зареєструватися й навчатися
+                Спробувати
             </Button>
         );
     }
@@ -78,7 +78,7 @@ function JoinButton({ course, viewer }) {
 
     const join = () =>
         router.post(
-            `/free/courses/${course.id}/enrollments`,
+            `/school/courses/${course.id}/enrollments`,
             {},
             {
                 preserveScroll: true,
@@ -94,7 +94,7 @@ function JoinButton({ course, viewer }) {
     return (
         <>
             <Button loading={joining} loadingText="Записуємо…" onClick={join} variant="primary">
-                Навчатися безкоштовно
+                Спробувати
             </Button>
             {error && (
                 <p className="field-error" role="alert">
@@ -106,16 +106,17 @@ function JoinButton({ course, viewer }) {
 }
 
 /**
- * «Навчання без оплати» (`/free`): що це, які обмеження, список відкритих курсів.
+ * «Шкільна програма» (`/school`): відкриті курси, умови навчання в них і, далі,
+ * підготовка до НМТ.
  * `viewer`: guest | student | unverified | other.
  */
 export default function Show({ courses = [], limit = 0, usage = null, viewer = 'guest' }) {
     return (
         <FreeLayout>
             <div className="free-page">
-                <PageHeader eyebrow="Навчання без оплати" title="Хочете вивчати математику, але немає коштів?">
-                    У вас є шанс. Відкриті курси «Клітинки» безкоштовні: потрібні лише бажання й готовність тримати
-                    темп.
+                <PageHeader eyebrow="Відкриті курси" title="Шкільна програма">
+                    Математика, алгебра й геометрія за шкільною програмою. Вступайте в курс самі, розвʼязуйте задачі й
+                    тримайте темп.
                 </PageHeader>
 
                 {viewer === 'student' && <FreeUsage usage={usage} />}
@@ -154,8 +155,8 @@ export default function Show({ courses = [], limit = 0, usage = null, viewer = '
                             <Card>
                                 <h3>Є графік — і це умова</h3>
                                 <p>
-                                    У курсі є дедлайни. Роботу, здану після дедлайну, викладач не перевіряє. Хочете
-                                    безкоштовно — тримайте темп.
+                                    У курсі є дедлайни. Роботу, здану після дедлайну, викладач не перевіряє — тримайте
+                                    темп.
                                 </p>
                             </Card>
                         </li>
@@ -197,20 +198,22 @@ export default function Show({ courses = [], limit = 0, usage = null, viewer = '
                     )}
                     {viewer === 'guest' && courses.length > 0 && (
                         <p className="free-hint">
-                            Після реєстрації оберіть «Я учень», підтвердьте пошту й відкрийте в меню «Навчання без
-                            оплати» — курс чекатиме тут.
+                            Після реєстрації оберіть «Я учень», підтвердьте пошту й відкрийте в меню «Шкільна програма»
+                            — курс чекатиме тут.
                         </p>
                     )}
                 </section>
 
-                <section aria-labelledby="free-more-title" className="free-more">
-                    <h2 id="free-more-title">Потрібно більше?</h2>
+                <section aria-labelledby="nmt-title" className="free-more" id="nmt">
+                    <h2 id="nmt-title">Підготовка до НМТ</h2>
                     <p>
-                        Заняття з викладачем, перевірка кожної роботи й власний темп — на платних заняттях. Перше,
-                        пробне, — безкоштовне.
+                        Далі — підготовка до НМТ з математики: повторення тем шкільної програми, типові задачі тесту й
+                        розбір помилок із викладачем. Почати можна з пробного заняття.
                     </p>
                     <p>
-                        <Button to={LESSON_REQUEST_PATH}>Записатися на пробне заняття</Button>
+                        <Button to={LESSON_REQUEST_PATH} variant="primary">
+                            Спробувати
+                        </Button>
                     </p>
                 </section>
             </div>

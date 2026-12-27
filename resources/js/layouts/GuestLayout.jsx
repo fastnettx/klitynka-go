@@ -46,8 +46,8 @@ export function GuestLayout({ children, title }) {
                         ) : (
                             <nav aria-label="Вхід і реєстрація" className="public-header-actions">
                                 {freeLearning && (
-                                    <Link className="public-header-link" href="/free">
-                                        Без оплати
+                                    <Link className="public-header-link" href="/school">
+                                        Шкільна програма
                                     </Link>
                                 )}
                                 {puzzlesEnabled && (
@@ -55,6 +55,9 @@ export function GuestLayout({ children, title }) {
                                         Головоломки
                                     </Link>
                                 )}
+                                <Link className="public-header-link" href="/teach">
+                                    Викладачам
+                                </Link>
                                 <Button className="public-header-register" size="sm" to="/register" variant="ghost">
                                     Зареєструватися
                                 </Button>
@@ -95,23 +98,24 @@ export function GuestLayout({ children, title }) {
                             </ul>
                         </div>
 
-                        {(puzzlesEnabled || freeLearning) && (
-                            <div className="public-footer-column">
-                                <h2>Безкоштовно</h2>
-                                <ul>
-                                    {freeLearning && (
-                                        <li>
-                                            <Link href="/free">Навчання без оплати</Link>
-                                        </li>
-                                    )}
-                                    {puzzlesEnabled && (
-                                        <li>
-                                            <Link href="/puzzles">Цікаві задачі й головоломки</Link>
-                                        </li>
-                                    )}
-                                </ul>
-                            </div>
-                        )}
+                        <div className="public-footer-column">
+                            <h2>Навчання</h2>
+                            <ul>
+                                {freeLearning && (
+                                    <li>
+                                        <Link href="/school">Шкільна програма</Link>
+                                    </li>
+                                )}
+                                {puzzlesEnabled && (
+                                    <li>
+                                        <Link href="/puzzles">Цікаві задачі й головоломки</Link>
+                                    </li>
+                                )}
+                                <li>
+                                    <Link href="/teach">Стати викладачем</Link>
+                                </li>
+                            </ul>
+                        </div>
 
                         <div className="public-footer-column">
                             <h2>Документи</h2>

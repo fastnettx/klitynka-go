@@ -55,8 +55,10 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if free {
-		set.URLs = append(set.URLs, entry{Loc: base + "/free"})
+		set.URLs = append(set.URLs, entry{Loc: base + "/school"})
 	}
+
+	set.URLs = append(set.URLs, entry{Loc: base + "/teach"})
 
 	body, err := xml.MarshalIndent(set, "", "  ")
 	if err != nil {
