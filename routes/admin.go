@@ -16,6 +16,14 @@ import (
 	adminlessonrequests "app/handlers/admin/lessonrequests"
 	"app/handlers/admin/lessonrequeststatuses"
 	adminmessagereports "app/handlers/admin/messagereports"
+	"app/handlers/admin/nmtexports"
+	"app/handlers/admin/nmtimports"
+	"app/handlers/admin/nmtpublications"
+	"app/handlers/admin/nmtscales"
+	"app/handlers/admin/nmtsections"
+	"app/handlers/admin/nmttestproblems"
+	"app/handlers/admin/nmttests"
+	"app/handlers/admin/nmttopics"
 	"app/handlers/admin/panel"
 	adminpermissions "app/handlers/admin/permissions"
 	"app/handlers/admin/puzzlefigures"
@@ -83,6 +91,26 @@ func adminRoutes(route *routing.Router) {
 			route.Put("/puzzles/{puzzle}/status", puzzlestatuses.Update).Name("admin.puzzles.status")
 			route.Post("/puzzles/{puzzle}/figures", puzzlefigures.Store).Name("admin.puzzles.figures.store")
 			route.Delete("/puzzles/{puzzle}/figures/{figure}", puzzlefigures.Destroy).Name("admin.puzzles.figures.destroy")
+
+			// Підготовка до НМТ (G14).
+			route.Get("/nmt", nmttests.Index).Name("admin.nmt")
+			route.Put("/nmt/section", nmtsections.Update).Name("admin.nmt.section")
+			route.Get("/nmt/topics", nmttopics.Index).Name("admin.nmt.topics")
+			route.Post("/nmt/topics", nmttopics.Store).Name("admin.nmt.topics.store")
+			route.Put("/nmt/topics/{topic}", nmttopics.Update).Name("admin.nmt.topics.update")
+			route.Delete("/nmt/topics/{topic}", nmttopics.Destroy).Name("admin.nmt.topics.destroy")
+			route.Get("/nmt/scales", nmtscales.Index).Name("admin.nmt.scales")
+			route.Post("/nmt/scales", nmtscales.Store).Name("admin.nmt.scales.store")
+			route.Delete("/nmt/scales/{scale}", nmtscales.Destroy).Name("admin.nmt.scales.destroy")
+			route.Post("/nmt/imports", nmtimports.Store).Name("admin.nmt.imports.store")
+			route.Get("/nmt/tests/create", nmttests.Create).Name("admin.nmt.tests.create")
+			route.Post("/nmt/tests", nmttests.Store).Name("admin.nmt.tests.store")
+			route.Get("/nmt/tests/{test}/edit", nmttests.Edit).Name("admin.nmt.tests.edit")
+			route.Put("/nmt/tests/{test}", nmttests.Update).Name("admin.nmt.tests.update")
+			route.Delete("/nmt/tests/{test}", nmttests.Destroy).Name("admin.nmt.tests.destroy")
+			route.Put("/nmt/tests/{test}/problems", nmttestproblems.Update).Name("admin.nmt.tests.problems")
+			route.Put("/nmt/tests/{test}/publication", nmtpublications.Update).Name("admin.nmt.tests.publication")
+			route.Get("/nmt/tests/{test}/export", nmtexports.Show).Name("admin.nmt.tests.export")
 
 			// Скарги на повідомлення в розмовах (G16).
 			route.Get("/message-reports", adminmessagereports.Index).Name("admin.message-reports")

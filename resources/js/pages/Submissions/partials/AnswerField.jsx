@@ -6,6 +6,7 @@ import { MathText } from '@/components/MathText/MathText';
 import { Textarea } from '@/components/Textarea/Textarea';
 import { OPTION_LETTERS } from '@/constants/problems';
 import { toggleOption } from './answerState';
+import { MatchingField } from './MatchingField';
 
 function ChoiceOptions({ disabled, legend, onChange, options, value }) {
     const name = useId();
@@ -93,6 +94,17 @@ export function AnswerField({ disabled, label: customLabel, number, onChange, pr
                         />
                     ))}
                 </fieldset>
+            );
+        case 'matching':
+            return (
+                <MatchingField
+                    disabled={disabled}
+                    label={label}
+                    onChange={onChange}
+                    options={problem.options ?? []}
+                    rows={problem.rows ?? []}
+                    value={value}
+                />
             );
         case 'text':
             return (

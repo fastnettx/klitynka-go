@@ -133,6 +133,15 @@
     gap: var(--space-3);
 }
 
+.matching-answer {
+    display: grid;
+    gap: var(--space-5);
+}
+
+.matching-answer-row {
+    grid-template-columns: auto minmax(0, 1fr) 4.5rem auto;
+}
+
 /* Теги */
 .tags-field {
     display: grid;

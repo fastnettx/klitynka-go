@@ -5,6 +5,7 @@ import { Input } from '@/components/Input/Input';
 import { MathInput } from '@/components/MathInput/MathInput';
 import { Textarea } from '@/components/Textarea/Textarea';
 import { OPTION_LETTERS, PROBLEM_LIMITS } from '@/constants/problems';
+import { MatchingAnswer } from './MatchingAnswer';
 import { removeOption } from './problemPayload';
 
 const errorOf = (errors, key) => errors?.[`answer_spec.${key}`];
@@ -164,6 +165,8 @@ export function AnswerSpecFields({ answer, disabled = false, errors, onChange, t
                     onChange={onChange}
                 />
             );
+        case 'matching':
+            return <MatchingAnswer answer={answer} disabled={disabled} errors={errors} onChange={onChange} />;
         case 'text':
             return (
                 <Textarea

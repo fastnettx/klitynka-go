@@ -23,6 +23,9 @@ const EXACT = {
     // Головоломки й бонусні заняття (G10)
     'Enter an answer.': 'Введіть відповідь.',
     'Wait a little before the next attempt.': 'Зачекайте пів хвилини перед наступною спробою.',
+    'This attempt is already finished.': 'Цей тест уже завершено.',
+    'The time is up.': 'Час вийшов.',
+    'This test is no longer available.': 'Цей тест зараз недоступний.',
     'This puzzle is no longer available.': 'Цю головоломку сховано — відповісти вже не можна.',
     'A puzzle must be checked automatically.': 'Головоломку має перевіряти система: оберіть число, вираз або варіанти.',
     'A published puzzle cannot become a draft again.': 'Опубліковану головоломку не можна повернути в чернетки.',
@@ -138,6 +141,10 @@ const EXACT = {
     'Add from 2 to 8 options.': 'Додайте від 2 до 8 варіантів.',
     'Every option needs text.': 'Заповніть кожен варіант.',
     'An option is too long.': 'Варіант задовгий.',
+    'Add from 2 to 5 rows.': 'Додайте від 2 до 5 рядків.',
+    'Every row needs text.': 'Заповніть кожен рядок.',
+    'A row is too long.': 'Рядок задовгий.',
+    'Mark the correct option for every row.': 'Вкажіть правильний варіант для кожного рядка.',
     'Options must be different.': 'Варіанти не повинні повторюватися.',
     'The sample answer is too long.': 'Зразок відповіді задовгий.',
     'Use no more than 10 tags.': 'Не більше 10 тегів.',
@@ -152,6 +159,53 @@ const EXACT = {
         'Задача є в завданнях, тож видалити її не можна. Залиште її в архіві.',
     'This problem is already in an issued assignment, so its answer cannot be changed. Duplicate it and change the copy.':
         'Задача вже є у виданому завданні, тож тип і відповідь змінити не можна. Дублюйте її й змініть копію.',
+
+    'This problem is in an NMT test that is published or already taken, so its answer cannot be changed. Duplicate it and change the copy.':
+        'Задача є в тесті НМТ, який опубліковано або вже проходили, тож тип і відповідь змінити не можна. Дублюйте її й змініть копію.',
+    'This problem is used in an NMT test. Remove it from the test first.':
+        'Задача є в тесті НМТ. Спершу приберіть її з тесту.',
+
+    // Підготовка до НМТ (G14)
+    'The problems of this user are used in NMT tests. Remove them from the tests first.':
+        'Задачі цього користувача є в тестах НМТ. Спершу приберіть їх із тестів.',
+    'There is already a topic with this name.': 'Тема з такою назвою вже є.',
+    'There are tests on this topic. Delete them first.': 'За цією темою є тести. Спершу видаліть їх.',
+    'Write one pair per line: the test score and the result from 100 to 200.':
+        'У кожному рядку має бути пара: тестовий бал і бал від 100 до 200.',
+    'The scale needs at least two lines.': 'У шкалі має бути щонайменше два рядки.',
+    'Test scores must follow one another without gaps or repeats.':
+        'Тестові бали мають іти підряд, без пропусків і повторів.',
+    'A higher test score cannot give a lower result.': 'Більший тестовий бал не може давати менший результат.',
+    'This scale does not fit the published tests of this year: their maximum score is different.':
+        'Шкала не підходить опублікованим тестам цього року: у них інший найбільший бал.',
+    'Published tests use this scale. Unpublish them first.':
+        'Цією шкалою користуються опубліковані тести. Спершу приховайте їх.',
+    'Name the source of the official problems.': 'Вкажіть джерело офіційних завдань.',
+    'Choose the topic of the test.': 'Оберіть тему тесту.',
+    'The test is published. Unpublish it to make changes.': 'Тест опубліковано. Щоб змінити його, спершу приховайте.',
+    'Students have already taken this test, so it cannot be changed or deleted.':
+        'Тест уже проходили, тож змінити або видалити його не можна.',
+    'Add active problems with automatic checking from your own bank.':
+        'Додавайте активні задачі зі свого банку, які перевіряються автоматично.',
+    'One of the topics no longer exists. Reload the page.': 'Однієї з тем уже немає. Оновіть сторінку.',
+    'Points for a problem must be from 1 to 20.': 'Бали за задачу — від 1 до 20.',
+    'A test can hold at most 50 problems.': 'У тесті може бути не більше 50 задач.',
+    'The test has just been changed. Reload the page.': 'Тест щойно змінили. Оновіть сторінку.',
+    'Every problem of the test must be checked automatically.':
+        'Усі задачі тесту мають перевірятися автоматично: приберіть «Текст» і «Файл».',
+    'Add the score scale for the year of the test first.': 'Спершу додайте шкалу балів для року тесту.',
+    'The total score of the test must equal the maximum score of the scale.':
+        'Сума балів тесту має дорівнювати найбільшому балу шкали.',
+    'The file is damaged or is not a test exported from Klitynka.':
+        'Файл пошкоджений або це не тест, завантажений із «Клітинки».',
+    'The points of a matching problem must be divisible by the number of its rows.':
+        'У повному тесті бали за відповідність мають ділитися на кількість рядків: за шкалою рахують лише цілі бали.',
+    'The test with its figures is larger than 12 MB, so it could not be imported. Make the figures smaller.':
+        'Тест із малюнками більший за 12 МБ, тож імпортувати його не вийде. Зменште малюнки.',
+    'The file must be at most 12 MB.': 'Файл завеликий: не більше 12 МБ.',
+    'This test is already here. Delete it to import the file again.':
+        'Цей тест уже є. Щоб імпортувати файл знову, видаліть його.',
+    'The data is damaged.': 'Дані пошкоджено.',
 
     // Завдання
     'Choose a topic of this course.': 'Оберіть тему цього курсу.',
@@ -245,6 +299,10 @@ const CODES = {
  * тому шаблон ловить будь-яку назву.
  */
 const PATTERNS = [
+    [
+        /^Problem (\d+) in the file: (.+)$/,
+        (number, reason) => `Задача ${number} у файлі: ${translateMessage(reason) ?? 'Дані пошкоджено.'}`,
+    ],
     [/^The .+ field is required\.$/, () => 'Заповніть це поле.'],
     [/^The .+ field must be a valid email address\.$/, () => 'Введіть пошту у форматі name@example.com.'],
     [/^The .+ field must be at least (\d+) characters\.$/, (min) => `Щонайменше ${min} символів.`],

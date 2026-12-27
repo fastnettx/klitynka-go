@@ -61,7 +61,7 @@ const (
 var Subjects = []Subject{SubjectMath, SubjectAlgebra, SubjectGeometry}
 
 // AnswerTypes — типи відповіді по порядку, як `AnswerType::cases()`.
-var AnswerTypes = []AnswerType{AnswerNumber, AnswerExpression, AnswerChoice, AnswerMultiChoice, AnswerText, AnswerFile}
+var AnswerTypes = []AnswerType{AnswerNumber, AnswerExpression, AnswerChoice, AnswerMultiChoice, AnswerMatching, AnswerText, AnswerFile}
 
 // GroupColors — палітра по порядку, як `GroupColor::cases()`.
 var GroupColors = []GroupColor{GroupBlue, GroupGreen, GroupAmber, GroupRed, GroupPurple, GroupTeal, GroupPink, GroupSlate}
@@ -74,8 +74,10 @@ const (
 	AnswerExpression  AnswerType = "expression"
 	AnswerChoice      AnswerType = "choice"
 	AnswerMultiChoice AnswerType = "multi_choice"
-	AnswerText        AnswerType = "text"
-	AnswerFile        AnswerType = "file"
+	// AnswerMatching — відповідність (G14): кожному рядку — один варіант, бали за рядок.
+	AnswerMatching AnswerType = "matching"
+	AnswerText     AnswerType = "text"
+	AnswerFile     AnswerType = "file"
 )
 
 // IsAutoChecked — текст і файл завжди перевіряє людина.
@@ -87,8 +89,10 @@ func (t AnswerType) IsAutoChecked() bool {
 type AnswerResult string
 
 const (
-	AnswerCorrect     AnswerResult = "correct"
-	AnswerIncorrect   AnswerResult = "incorrect"
+	AnswerCorrect   AnswerResult = "correct"
+	AnswerIncorrect AnswerResult = "incorrect"
+	// AnswerPartial — лише відповідність: вірна частина рядків.
+	AnswerPartial     AnswerResult = "partial"
 	AnswerNeedsReview AnswerResult = "needs_review"
 )
 
@@ -205,6 +209,9 @@ func (s PuzzleStatus) Label() string {
 
 // PuzzleAnswerTypes — головоломку перевіряє лише система, тому тексту й фото немає.
 var PuzzleAnswerTypes = []AnswerType{AnswerNumber, AnswerExpression, AnswerChoice, AnswerMultiChoice}
+
+// NmtAnswerTypes — завдання НМТ теж перевіряє лише система; є й відповідність.
+var NmtAnswerTypes = []AnswerType{AnswerNumber, AnswerExpression, AnswerChoice, AnswerMultiChoice, AnswerMatching}
 
 // GoogleAuthError — код невдалого входу через Google; фронтенд перекладає його.
 type GoogleAuthError string

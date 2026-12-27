@@ -200,6 +200,12 @@ func Show(ctx context.Context, problem *models.Problem) (Detail, error) {
 		return Detail{}, err
 	}
 
+	if !locked {
+		if locked, err = IsLockedByNmtTest(ctx, problem.ID); err != nil {
+			return Detail{}, err
+		}
+	}
+
 	return Detail{Card: toCard(ctx, problem, figures[problem.ID]), AnswerLocked: locked}, nil
 }
 

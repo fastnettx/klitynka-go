@@ -47,6 +47,8 @@ func NormalizeAnswerValue(answerType models.AnswerType, spec, raw json.RawMessag
 		return encode(index), nil
 	case models.AnswerMultiChoice:
 		return optionIndexes(value, optionsCount(spec))
+	case models.AnswerMatching:
+		return matchingRows(value, listLength(spec, "rows"), optionsCount(spec))
 	}
 
 	return nil, fail("This problem is answered with photos.")
@@ -109,11 +111,42 @@ func normalizeString(value any, maxLength int) (json.RawMessage, error) {
 
 // optionsCount — скільки варіантів у `answer_spec.options` (список).
 func optionsCount(spec json.RawMessage) int {
+	return listLength(spec, "options")
+}
+
+func listLength(spec json.RawMessage, key string) int {
 	decoded, _ := decode(spec)
 	fields, _ := decoded.(map[string]any)
-	options, _ := fields["options"].([]any)
+	items, _ := fields[key].([]any)
 
-	return len(options)
+	return len(items)
+}
+
+// matchingRows — індекс варіанта для кожного рядка; null — рядок ще без відповіді.
+// Жодного вибору — порожня відповідь.
+func matchingRows(value any, rows, options int) (json.RawMessage, error) {
+	items, ok := value.([]any)
+	if !ok || len(items) != rows {
+		return nil, fail("Choose one of the options.")
+	}
+
+	chosen := false
+	indexes := make([]*int64, rows)
+	for i, item := range items {
+		if item == nil {
+			continue
+		}
+		index, err := optionIndex(item, options)
+		if err != nil {
+			return nil, err
+		}
+		indexes[i], chosen = &index, true
+	}
+	if !chosen {
+		return nil, nil
+	}
+
+	return encode(indexes), nil
 }
 
 // optionIndex — лише PHP int (не `"0"`, не `1.0`), що є індексом варіанта.

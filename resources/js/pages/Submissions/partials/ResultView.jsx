@@ -1,3 +1,4 @@
+import { MatchingTexts } from '@/components/MatchingTexts/MatchingTexts';
 import { Alert } from '@/components/Alert/Alert';
 import { Card } from '@/components/Card/Card';
 import { CommentThread } from '@/components/CommentThread/CommentThread';
@@ -17,6 +18,7 @@ import { TeacherFeedback } from './TeacherFeedback';
 const RESULTS = {
     correct: { icon: 'check', label: 'Правильно', tone: 'is-correct' },
     incorrect: { icon: 'close', label: 'Неправильно', tone: 'is-incorrect' },
+    partial: { icon: 'check', label: 'Частково правильно', tone: 'is-review' },
     needs_review: { icon: 'eye', label: 'Перевірив викладач', tone: 'is-review' },
 };
 
@@ -147,6 +149,9 @@ export function ResultView({ back, comments, forParent = false, submission }) {
                                 </header>
 
                                 <ProblemStatement figures={problem.figures} statement={problem.statement} />
+                                {problem.answer_type === 'matching' && (
+                                    <MatchingTexts options={problem.options ?? []} rows={problem.rows ?? []} />
+                                )}
 
                                 <div className="submission-answer">
                                     <p className="field-label">{forParent ? 'Відповідь дитини' : 'Ваша відповідь'}</p>

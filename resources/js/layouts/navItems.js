@@ -94,6 +94,7 @@ const ADMIN_ICONS = {
     'bonus-lessons': 'trophy',
     'message-reports': 'message',
     'free-learning': 'folder',
+    nmt: 'check',
     roles: 'settings',
     permissions: 'check',
 };

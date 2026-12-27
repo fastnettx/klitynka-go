@@ -87,6 +87,8 @@ const (
 	// роботи відкритих курсів зі спільної черги.
 	OpenCoursesManage Permission = "open-courses.manage"
 	OpenReviewsTake   Permission = "open-reviews.take"
+	// Підготовка до НМТ (G14): теми, тести, шкала балів — лише адміністратор.
+	NmtManage Permission = "nmt.manage"
 )
 
 // Permissions — усі права по порядку.
@@ -101,6 +103,7 @@ var Permissions = []Permission{
 	BonusLessonsView, BonusLessonsManage,
 	MessageReportsView, MessageReportsReview,
 	OpenCoursesManage, OpenReviewsTake,
+	NmtManage,
 }
 
 // RolePermissions — права кожної ролі. Адміністратор має всі. Решту доступу

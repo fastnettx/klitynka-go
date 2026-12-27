@@ -1,0 +1,17 @@
+.save-indicator {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    margin: 0;
+}
+
+.save-indicator.is-saved {
+    color: var(--success);
+}
+
+.save-indicator.is-error {
+    color: var(--danger);
+}

@@ -4,6 +4,7 @@ import {
     EMPTY_PROBLEM_FORM,
     formToPayload,
     problemToForm,
+    removeMatchingOption,
     removeOption,
 } from '@/pages/Problems/partials/problemPayload';
 
@@ -152,6 +153,25 @@ describe('removeOption', () => {
         expect(removeOption({ options: ['a', 'b', 'c', 'd'], correct: [0, 1, 3] }, 1, true)).toEqual({
             options: ['a', 'c', 'd'],
             correct: [0, 2],
+        });
+    });
+});
+
+describe('відповідність', () => {
+    it('форма ↔ запит', () => {
+        const spec = { rows: ['a', 'b'], options: ['1', '2', '3'], correct: [2, 0] };
+        const form = problemToForm({ subject: 'math', answer_type: 'matching', answer_spec: spec });
+
+        expect(formToPayload(form).answer_spec).toEqual(spec);
+    });
+
+    it('видалений варіант зсуває пари й лишає рядок без пари', () => {
+        const answer = { rows: ['a', 'b', 'c'], options: ['1', '2', '3'], correct: [2, 1, 0] };
+
+        expect(removeMatchingOption(answer, 1)).toEqual({
+            rows: ['a', 'b', 'c'],
+            options: ['1', '3'],
+            correct: [1, null, 0],
         });
     });
 });

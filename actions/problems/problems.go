@@ -127,6 +127,13 @@ func Update(ctx context.Context, problem *models.Problem, fields Fields) error {
 			if issued {
 				return input.Invalid("answer_spec", "This problem is already in an issued assignment, so its answer cannot be changed. Duplicate it and change the copy.")
 			}
+			locked, err := IsLockedByNmtTest(ctx, problem.ID)
+			if err != nil {
+				return err
+			}
+			if locked {
+				return input.Invalid("answer_spec", "This problem is in an NMT test that is published or already taken, so its answer cannot be changed. Duplicate it and change the copy.")
+			}
 		}
 
 		return model.Update(ctx, problem, fields.values(spec))
@@ -144,6 +151,16 @@ func IsInIssuedAssignment(ctx context.Context, problemID int64) (bool, error) {
 		Join("assignments", "assignments.id", "=", "assignment_problems.assignment_id").
 		WhereEq("assignment_problems.problem_id", problemID).
 		WhereNe("assignments.status", models.AssignmentDraft).
+		Exists(ctx)
+}
+
+// IsLockedByNmtTest — чи є задача в тесті НМТ (G14), який опубліковано або вже
+// проходили: за її відповіддю рахують чи вже порахували бали.
+func IsLockedByNmtTest(ctx context.Context, problemID int64) (bool, error) {
+	return db.Table("nmt_test_problems").
+		Join("nmt_tests", "nmt_tests.id", "=", "nmt_test_problems.nmt_test_id").
+		WhereEq("nmt_test_problems.problem_id", problemID).
+		WhereRaw("(nmt_tests.is_published or exists (select 1 from nmt_attempts a where a.nmt_test_id = nmt_tests.id))").
 		Exists(ctx)
 }
 
@@ -233,6 +250,13 @@ func Delete(ctx context.Context, problem *models.Problem) error {
 		}
 		if used {
 			return input.Invalid("problem", "This problem is used in assignments. Keep it in the archive.")
+		}
+		used, err = db.Table("nmt_test_problems").WhereEq("problem_id", problem.ID).Exists(ctx)
+		if err != nil {
+			return err
+		}
+		if used {
+			return input.Invalid("problem", "This problem is used in an NMT test. Remove it from the test first.")
 		}
 
 		if err := attachments.DeleteOf(ctx, model.MorphName[models.Problem](),

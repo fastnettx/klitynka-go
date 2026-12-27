@@ -41,6 +41,8 @@ type Problem struct {
 	Difficulty    *int16                   `json:"difficulty"`
 	Tags          db.JSON[[]string]        `json:"tags"`
 	ArchivedAt    *time.Time               `json:"archived_at"`
+	NmtTopicID    *int64                   `json:"-"`
+	NmtKey        *string                  `json:"-"`
 	CreatedAt     time.Time                `json:"created_at"`
 	UpdatedAt     time.Time                `json:"updated_at"`
 

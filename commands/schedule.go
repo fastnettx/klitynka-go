@@ -27,4 +27,8 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	// перевіряльникам.
 	s.Command("open-reviews:release").Hourly().WithoutOverlappingFor(10 * time.Minute)
 	s.Command("notifications:open-review-digest").DailyAt("07:00").WithoutOverlappingFor(time.Hour)
+
+	// Тести НМТ (G14): спроби, у яких вийшов час без «Завершити». Коли учень повертається
+	// сам, спроба закривається й без команди.
+	s.Command("nmt:finish-expired").EveryFiveMinutes().WithoutOverlappingFor(5 * time.Minute)
 }

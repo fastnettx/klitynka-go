@@ -55,7 +55,7 @@ var panelPermissions = []access.Permission{
 	access.UsersView, access.CoursesView, access.RolesView, access.PermissionsView,
 	access.TeacherApplicationsView, access.LessonRequestsView,
 	access.PuzzlesView, access.BonusLessonsView, access.MessageReportsView,
-	access.OpenCoursesManage,
+	access.OpenCoursesManage, access.NmtManage,
 }
 
 // CanAccessPanel — User::canAccessPanel: активний акаунт і роль адміністратора або
@@ -167,3 +167,7 @@ func (v *AdminViewer) CanReviewMessageReports() bool { return v.can(access.Messa
 // Відкриті курси (G17): позначка «Відкритий курс», ліміт і вимикач розділу.
 
 func (v *AdminViewer) CanManageOpenCourses() bool { return v.can(access.OpenCoursesManage) }
+
+// Підготовка до НМТ (G14): теми, тести, шкала й вимикач розділу.
+
+func (v *AdminViewer) CanManageNmt() bool { return v.can(access.NmtManage) }

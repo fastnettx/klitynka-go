@@ -6,6 +6,7 @@ package attachments
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"path"
 	"slices"
 	"strings"
@@ -42,6 +43,11 @@ var (
 // IsImage — перевірка вмісту, а не імені: перейменований SVG чи HTML не пройде.
 func IsImage(upload *web.Upload) bool {
 	return slices.Contains(ImageTypes, upload.ContentType())
+}
+
+// IsImageContent — те саме для файла в памʼяті (імпорт тесту НМТ).
+func IsImageContent(contents []byte) bool {
+	return slices.Contains(ImageTypes, http.DetectContentType(contents))
 }
 
 // Owner — модель, до якої чіпляється файл.
@@ -138,6 +144,28 @@ func Put(ctx context.Context, owner Owner, collection string, upload *web.Upload
 		size:       upload.Size,
 	}, nil
 }
+
+// PutImage кладе в сховище рисунок із памʼяті (імпорт тесту НМТ). ok=false — вміст не
+// є рисунком дозволеного типу; імені файла не віримо.
+func PutImage(ctx context.Context, owner Owner, collection, name string, contents []byte) (stored Stored, ok bool, err error) {
+	mimeType := http.DetectContentType(contents)
+	if !slices.Contains(ImageTypes, mimeType) {
+		return Stored{}, false, nil
+	}
+	extension := strings.TrimPrefix(mimeType, "image/")
+	target := path.Join(directory(owner, collection), fileName(extension))
+	if err := storage.Use(Disk).Put(ctx, target, contents); err != nil {
+		return Stored{}, true, err
+	}
+
+	return Stored{
+		owner: owner, collection: collection, path: target,
+		name: originalName(name), mimeType: mimeType, size: int64(len(contents)),
+	}, true, nil
+}
+
+// Path — шлях файла в сховищі: викликач прибирає його, якщо транзакція відкотилася.
+func (s Stored) Path() string { return s.path }
 
 // originalName — лише для показу: валідний UTF-8 і не довше за колонку, інакше
 // вставка впаде з 500.

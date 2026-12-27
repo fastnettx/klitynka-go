@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/numeric"
 
+	"app/actions/problems"
 	"app/attachments"
 	"app/models"
 )
@@ -93,6 +94,7 @@ type ProblemProps struct {
 	Statement  string              `json:"statement"`
 	AnswerType models.AnswerType   `json:"answer_type"`
 	Options    *[]json.RawMessage  `json:"options"`
+	Rows       *[]json.RawMessage  `json:"rows"`
 	Figures    []attachments.Props `json:"figures"`
 	Answer     AnswerProps         `json:"answer"`
 	// Що викладач сказав про цю задачу в поверненій спробі.
@@ -210,10 +212,7 @@ func LoadForStudent(ctx context.Context, submissionID int64, viewer *models.User
 			Figures:    toProps(ctx, figures[problem.ID]),
 			Answer:     AnswerProps{Value: storedValue(answer), Photos: []attachments.Props{}},
 		}
-		if problem.AnswerType == models.AnswerChoice || problem.AnswerType == models.AnswerMultiChoice {
-			options := optionsOf(problem.AnswerSpec.V)
-			props.Options = &options
-		}
+		props.Options, props.Rows = problems.PublicSpec(problem.AnswerType, problem.AnswerSpec.V)
 		if answer != nil {
 			props.Answer.Photos = toProps(ctx, photos[answer.ID])
 		}
@@ -320,19 +319,6 @@ func latestAttempt(ctx context.Context, submission *models.Submission) (*models.
 	}
 
 	return &found, nil
-}
-
-// optionsOf — `array_values($spec['options'] ?? [])`: лише тексти варіантів.
-func optionsOf(spec json.RawMessage) []json.RawMessage {
-	var fields struct {
-		Options []json.RawMessage `json:"options"`
-	}
-	_ = json.Unmarshal(spec, &fields)
-	if fields.Options == nil {
-		return []json.RawMessage{}
-	}
-
-	return fields.Options
 }
 
 func toProps(ctx context.Context, files []models.Attachment) []attachments.Props {

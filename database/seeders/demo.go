@@ -159,7 +159,11 @@ func demo(ctx context.Context) error {
 			return err
 		}
 
-		return seedDemoPuzzles(ctx, admin, students)
+		if err := seedDemoPuzzles(ctx, admin, students); err != nil {
+			return err
+		}
+
+		return seedDemoNmt(ctx, admin)
 	})
 }
 

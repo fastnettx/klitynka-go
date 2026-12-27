@@ -5,11 +5,13 @@ import (
 	"slices"
 	"strings"
 
+	"go.laravel.com/numeric"
+
 	"app/models"
 )
 
 // Check — CheckAnswerService::run повністю. Повний бал або нуль — частковий
-// ставить викладач. Порожня відповідь — нуль для будь-якого типу; розгорнуту
+// ставить викладач; виняток — відповідність, де бал дає кожен вірний рядок (Score). Порожня відповідь — нуль для будь-якого типу; розгорнуту
 // відповідь чи фото перевіряє викладач.
 //
 // spec — answer_spec задачі, value — збережене значення відповіді (nil — немає).
@@ -46,9 +48,53 @@ func Check(answerType models.AnswerType, spec, value json.RawMessage, hasPhotos 
 		return result(sameInt(given, fields["correct"]))
 	case models.AnswerMultiChoice:
 		return result(sameSet(given, fields["correct"]))
+	case models.AnswerMatching:
+		matched, rows := matchedRows(given, fields["correct"])
+		if matched > 0 && matched < rows {
+			return Partial
+		}
+		return result(rows > 0 && matched == rows)
 	}
 
 	return NeedsReview
+}
+
+// Score — результат перевірки й бал за нього з points можливих; nil — бал поставить
+// людина. Відповідність ділить бал порівну між рядками: 3 бали за 3 рядки — по одному.
+func Score(answerType models.AnswerType, spec, value json.RawMessage, hasPhotos bool, points int64) (Result, *numeric.Decimal) {
+	result := Check(answerType, spec, value, hasPhotos)
+
+	var score numeric.Decimal
+	switch result {
+	case Correct:
+		score = numeric.FromInt(points)
+	case Partial:
+		given, _ := decode(value)
+		decoded, _ := decode(spec)
+		fields, _ := decoded.(map[string]any)
+		matched, rows := matchedRows(given, fields["correct"])
+		score = numeric.FromInt(points*int64(matched)).Div(numeric.FromInt(int64(rows)), 2)
+	case Incorrect:
+		score = numeric.FromInt(0)
+	default:
+		return result, nil
+	}
+
+	return result, &score
+}
+
+// matchedRows — скільки рядків відповідності вірні й скільки їх усього. Рядок без
+// відповіді (null) — невірний.
+func matchedRows(given, correct any) (matched, rows int) {
+	answers, _ := given.([]any)
+	expected, _ := correct.([]any)
+	for i, want := range expected {
+		if i < len(answers) && sameInt(answers[i], want) {
+			matched++
+		}
+	}
+
+	return matched, len(expected)
 }
 
 // IsEmptyValue — CheckAnswerService::isEmpty: null, порожній масив або рядок із

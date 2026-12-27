@@ -4,6 +4,7 @@ import { Alert } from '@/components/Alert/Alert';
 import { Button } from '@/components/Button/Button';
 import { Card } from '@/components/Card/Card';
 import { Input } from '@/components/Input/Input';
+import { MatchingTexts } from '@/components/MatchingTexts/MatchingTexts';
 import { MathText } from '@/components/MathText/MathText';
 import { ProblemStatement } from '@/components/ProblemStatement/ProblemStatement';
 import { Select } from '@/components/Select/Select';
@@ -43,6 +44,8 @@ function Preview({ answer, figures, statement, type }) {
             ) : (
                 <p className="field-hint">Тут зʼявиться умова з формулами.</p>
             )}
+
+            {type === 'matching' && <MatchingTexts options={answer.options} rows={answer.rows} />}
 
             {options.length > 0 && (
                 <ol className="problem-preview-options">
@@ -223,9 +226,9 @@ export function ProblemForm({
 
                         {answerLocked && (
                             <Alert>
-                                Задача вже є у виданому завданні, тож тип і правильну відповідь змінити не можна —
-                                інакше оцінки учнів перестануть збігатися. Умову й розвʼязок виправити можна. Щоб
-                                змінити відповідь, дублюйте задачу в банку й редагуйте копію.
+                                Задача вже є у виданому завданні або в тесті НМТ, тож тип і правильну відповідь змінити
+                                не можна — інакше оцінки учнів перестануть збігатися. Умову й розвʼязок виправити можна.
+                                Щоб змінити відповідь, дублюйте задачу в банку й редагуйте копію.
                             </Alert>
                         )}
 

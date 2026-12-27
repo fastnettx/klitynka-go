@@ -1,0 +1,111 @@
+.nmt-switch,
+.nmt-scale-header,
+.nmt-topic {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.nmt-import {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin: var(--space-3) 0;
+}
+
+.nmt-import input {
+    max-width: 100%;
+    min-height: var(--tap);
+}
+
+.nmt-topic-form,
+.nmt-scale-form {
+    margin-top: var(--space-3);
+}
+
+.nmt-topic-form {
+    display: grid;
+    align-items: start;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.nmt-topic-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    grid-column: 1 / -1;
+}
+
+.nmt-topics,
+.nmt-problems,
+.nmt-scale-points {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+}
+
+.nmt-topics li,
+.nmt-problems li {
+    border-top: var(--border-width) solid var(--border);
+    padding: var(--space-3) 0;
+}
+
+.nmt-topic-usage {
+    display: block;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.nmt-topic-actions {
+    display: flex;
+    gap: var(--space-1);
+}
+
+.nmt-problems li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--space-3);
+}
+
+.nmt-problem-number {
+    color: var(--muted);
+    font-weight: var(--weight-bold);
+    min-width: 1.5rem;
+}
+
+.nmt-problem-text {
+    display: grid;
+    flex: 1 1 14rem;
+    gap: var(--space-1);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.nmt-problem-fields {
+    display: grid;
+    flex: 1 1 16rem;
+    gap: var(--space-2);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.nmt-scale-form {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.nmt-scale-points {
+    display: grid;
+    gap: var(--space-1) var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+}
+
+.nmt-download {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+}

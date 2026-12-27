@@ -1,3 +1,4 @@
+import { MatchingTexts } from '@/components/MatchingTexts/MatchingTexts';
 import { Link } from '@inertiajs/react';
 import { Alert } from '@/components/Alert/Alert';
 import { Badge } from '@/components/Badge/Badge';
@@ -68,6 +69,9 @@ function ReviewProblem({
                     </header>
 
                     <ProblemStatement figures={problem.figures} statement={problem.statement} />
+                    {problem.answer_type === 'matching' && (
+                        <MatchingTexts options={problem.options ?? []} rows={problem.rows ?? []} />
+                    )}
 
                     <div className="submission-answer">
                         <p className="field-label">Відповідь учня</p>
