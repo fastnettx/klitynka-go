@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { Badge } from '@/components/Badge/Badge';
+import { Button } from '@/components/Button/Button';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { formatNumber } from '@/utils/grading';
@@ -46,13 +47,21 @@ function TestList({ tests }) {
 }
 
 /** Підготовка до НМТ (`/nmt`): опубліковані тести за роками — повні й за темами. */
-export default function Index({ tests }) {
+export default function Index({ calculator, can, tests }) {
     const years = [...new Set(tests.map((test) => test.year))];
 
     return (
         <NmtLayout>
             <div className="nmt-page">
                 <PageHeader
+                    actions={
+                        (calculator || can?.history) && (
+                            <>
+                                {can?.history && <Button to="/nmt/history">Мої спроби</Button>}
+                                {calculator && <Button to="/nmt/calculator">Калькулятор бала</Button>}
+                            </>
+                        )
+                    }
                     description="Повні тести у форматі іспиту й короткі за темами. Відповіді перевіряються одразу після завершення."
                     title="Підготовка до НМТ з математики"
                 />

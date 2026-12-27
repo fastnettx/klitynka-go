@@ -16,7 +16,7 @@ import './Home.css';
  * Хто увійшов, сюди не потрапляє: сервер веде його на домашній екран.
  */
 export default function Home({ faq = [], puzzles = [] }) {
-    const { free_learning: freeLearning } = usePage().props;
+    const { free_learning: freeLearning, nmt_enabled: nmtEnabled } = usePage().props;
 
     // Кнопка «Записатися» в шапці веде на `/#lesson-request` — докручуємо до форми,
     // і на повторному кліку теж (адреса та сама, тож слухаємо подію `hashchange`).
@@ -212,36 +212,43 @@ export default function Home({ faq = [], puzzles = [] }) {
                 )}
 
                 {freeLearning && (
-                    <>
-                        <section aria-labelledby="school-title" className="home-section home-section--tinted">
-                            <h2 id="school-title">Шкільна програма</h2>
-                            <p className="home-section-lead">
-                                Відкриті курси з математики, алгебри й геометрії за шкільною програмою. Задачі з
-                                автоперевіркою — без обмежень, кілька робіт на місяць перевіряє викладач. Умова одна —
-                                тримати темп і здавати вчасно.
-                            </p>
-                            <p className="home-section-actions">
-                                <Button to="/school">Дізнатися більше</Button>
-                                <Button to="/register" variant="primary">
+                    <section aria-labelledby="school-title" className="home-section home-section--tinted">
+                        <h2 id="school-title">Шкільна програма</h2>
+                        <p className="home-section-lead">
+                            Відкриті курси з математики, алгебри й геометрії за шкільною програмою. Задачі з
+                            автоперевіркою — без обмежень, кілька робіт на місяць перевіряє викладач. Умова одна —
+                            тримати темп і здавати вчасно.
+                        </p>
+                        <p className="home-section-actions">
+                            <Button to="/school">Дізнатися більше</Button>
+                            <Button to="/register" variant="primary">
+                                Спробувати
+                            </Button>
+                        </p>
+                    </section>
+                )}
+
+                {(freeLearning || nmtEnabled) && (
+                    <section aria-labelledby="nmt-title" className="home-section">
+                        <h2 id="nmt-title">Підготовка до НМТ</h2>
+                        <p className="home-section-lead">
+                            {nmtEnabled
+                                ? 'Тести НМТ з математики у форматі іспиту: таймер, бал за шкалою 100–200 одразу після завершення й розбір кожної задачі. Почати можна без реєстрації.'
+                                : 'Після шкільної програми — підготовка до НМТ з математики: повторення тем, типові задачі тесту й розбір помилок із викладачем.'}
+                        </p>
+                        <p className="home-section-actions">
+                            {freeLearning && <Button to="/school#nmt">Дізнатися більше</Button>}
+                            {nmtEnabled ? (
+                                <Button to="/nmt" variant="primary">
                                     Спробувати
                                 </Button>
-                            </p>
-                        </section>
-
-                        <section aria-labelledby="nmt-title" className="home-section">
-                            <h2 id="nmt-title">Підготовка до НМТ</h2>
-                            <p className="home-section-lead">
-                                Після шкільної програми — підготовка до НМТ з математики: повторення тем, типові задачі
-                                тесту й розбір помилок із викладачем.
-                            </p>
-                            <p className="home-section-actions">
-                                <Button to="/school#nmt">Дізнатися більше</Button>
+                            ) : (
                                 <Button href={`#${LESSON_REQUEST_ANCHOR}`} variant="primary">
                                     Спробувати
                                 </Button>
-                            </p>
-                        </section>
-                    </>
+                            )}
+                        </p>
+                    </section>
                 )}
 
                 <section aria-labelledby="faq-title" className="home-section">

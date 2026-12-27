@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { Input } from '@/components/Input/Input';
 import { Select } from '@/components/Select/Select';
+import { NmtHistoryCard } from '@/components/NmtHistory/NmtHistory';
 import { PuzzleSummary } from '@/components/PuzzleSummary/PuzzleSummary';
 import { StudentProgress } from '@/components/StudentProgress/StudentProgress';
 import { Tabs } from '@/components/Tabs/Tabs';
@@ -80,7 +81,7 @@ function LinkChildForm({ onCancel }) {
     );
 }
 
-function ChildPanel({ child, course, progress, puzzles }) {
+function ChildPanel({ child, course, nmt, progress, puzzles }) {
     const [isConfirming, setIsConfirming] = useState(false);
 
     return (
@@ -115,6 +116,8 @@ function ChildPanel({ child, course, progress, puzzles }) {
 
             {course && progress && <StudentProgress linkFor={linkFor} progress={progress} />}
 
+            <NmtHistoryCard attempts={nmt} />
+
             {puzzles && (puzzles.solved > 0 || puzzles.stars > 0) && (
                 <Card aria-label="Цікаві задачі" as="section">
                     <h3 className="parent-puzzles-title">Цікаві задачі</h3>
@@ -145,7 +148,7 @@ function ChildPanel({ child, course, progress, puzzles }) {
  * перегляд. `linked` — діти з курсами (prop `children`); `selection` — `{ child, course,
  * progress }` від сервера (обране з `?child=&course=`, за замовчуванням перші).
  */
-export function ParentView({ linked: list = [], puzzles = null, selection }) {
+export function ParentView({ linked: list = [], nmt = null, puzzles = null, selection }) {
     const [isAdding, setIsAdding] = useState(false);
 
     if (list.length === 0) {
@@ -170,6 +173,7 @@ export function ParentView({ linked: list = [], puzzles = null, selection }) {
             child={child}
             course={course}
             key={child.id}
+            nmt={nmt}
             progress={selection?.progress ?? null}
             puzzles={puzzles}
         />

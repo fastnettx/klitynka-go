@@ -17,7 +17,7 @@ export function navItemsFor(
     adminAccess = false,
     puzzlesEnabled = true,
     messagesUnread = 0,
-    { freeLearning = false, openReviews = false } = {},
+    { freeLearning = false, nmtEnabled = false, openReviews = false } = {},
 ) {
     const items = [];
 
@@ -53,6 +53,11 @@ export function navItemsFor(
     // Відкриті курси, у які учень вступає сам (розділ можна вимкнути в адмінці).
     if (freeLearning && has(auth, 'student')) {
         items.push({ to: '/school', label: 'Шкільна програма', icon: 'folder' });
+    }
+
+    // Тести НМТ проходить учень (розділ вмикає адміністратор).
+    if (nmtEnabled && has(auth, 'student')) {
+        items.push({ to: '/nmt', label: 'НМТ', icon: 'clock' });
     }
 
     // Спільна черга відкритих курсів — викладачу, який погодився їх перевіряти.

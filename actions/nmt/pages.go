@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"math"
-	"time"
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
@@ -70,6 +69,11 @@ func Show(ctx context.Context, owner Owner, testID int64) (*Card, error) {
 	}
 
 	return &rows[0], nil
+}
+
+// Sitemap — id опублікованих тестів.
+func Sitemap(ctx context.Context) ([]int64, error) {
+	return db.Select[int64](ctx, `select id from nmt_tests where is_published order by id`)
 }
 
 // attemptItem — задача спроби з умовою, балами й збереженою відповіддю.
@@ -197,32 +201,4 @@ func figuresOf(ctx context.Context, problemIDs []int64) (Figures, error) {
 	}
 
 	return figures, nil
-}
-
-// Result — підсумок завершеної спроби. Розбір за темами й задачами — етап В.
-type Result struct {
-	ID          int64     `json:"id"`
-	Test        TestRef   `json:"test"`
-	IsAvailable bool      `json:"is_available"`
-	FinishedAt  time.Time `json:"finished_at"`
-	Score       float64   `json:"score"`
-	MaxScore    float64   `json:"max_score"`
-	ScaledScore *int16    `json:"scaled_score"`
-	// PassScore — з якого тестового бала починається шкала; nil — шкали немає.
-	PassScore *int `json:"pass_score"`
-}
-
-// ShowResult — сторінка завершеної спроби.
-func ShowResult(attempt *models.NmtAttempt, test *models.NmtTest) Result {
-	result := Result{
-		ID: attempt.ID, Test: refOf(test), IsAvailable: test.IsPublished, FinishedAt: *attempt.FinishedAt, ScaledScore: attempt.ScaledScore,
-	}
-	if attempt.Score != nil && attempt.MaxScore != nil {
-		result.Score, result.MaxScore = attempt.Score.Float64(), attempt.MaxScore.Float64()
-	}
-	if attempt.Scale != nil && len(attempt.Scale.V) > 0 {
-		result.PassScore = &attempt.Scale.V[0].Score
-	}
-
-	return result
 }

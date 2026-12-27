@@ -14,4 +14,5 @@ var All = []db.Migration{
 	{Name: "2026_12_29_000001_add_teacher_application_requirements", Run: addTeacherApplicationRequirements},
 	{Name: "2026_12_30_000001_create_nmt_tables", Run: createNmtTables},
 	{Name: "2026_12_31_000001_add_scale_to_nmt_attempts", Run: addScaleToNmtAttempts},
+	{Name: "2027_01_01_000001_create_nmt_coefficients_table", Run: createNmtCoefficientsTable},
 }

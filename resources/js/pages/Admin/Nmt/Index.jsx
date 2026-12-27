@@ -96,6 +96,7 @@ export default function Index({ enabled = false, tests = [] }) {
                     <>
                         <Button to="/admin/nmt/topics">Теми</Button>
                         <Button to="/admin/nmt/scales">Шкала балів</Button>
+                        <Button to="/admin/nmt/coefficients">Коефіцієнти</Button>
                         <Button icon="plus" to="/admin/nmt/tests/create" variant="primary">
                             Новий тест
                         </Button>

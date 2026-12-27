@@ -1,0 +1,53 @@
+.nmt-history {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nmt-history li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    border-bottom: var(--border-width) solid var(--border);
+    padding-bottom: var(--space-3);
+}
+
+.nmt-history li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.nmt-history-test {
+    display: grid;
+    flex: 1 1 calc(var(--grid-cell) * 8);
+    gap: var(--space-1);
+    color: var(--text-h);
+    font-weight: var(--weight-medium);
+}
+
+.nmt-history-result {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+}
+
+.nmt-history-result strong {
+    color: var(--text-h);
+}
+
+.nmt-history-muted {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
+}
+
+.nmt-history-title {
+    margin: 0 0 var(--space-3);
+    color: var(--text-h);
+    font-size: var(--text-md);
+}

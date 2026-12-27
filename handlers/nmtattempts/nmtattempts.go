@@ -76,7 +76,21 @@ func Show(r *web.Request) *web.Response {
 
 	guest := models.CurrentUser(r) == nil
 	if attempt.FinishedAt != nil {
-		return inertia.Render("Nmt/Result", inertia.Props{"result": nmt.ShowResult(&attempt, &test), "guest": guest})
+		result, figures, err := nmt.ShowResult(r, &attempt, &test)
+		if err != nil {
+			return web.Fail(err)
+		}
+
+		visitor, err := nmttests.VisitorOf(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+
+		return inertia.Render("Nmt/Result", inertia.Props{
+			"result": result, "figures": figures, "guest": guest,
+			// Результат гостя видно й після входу без ролі учня, а історії тоді ще немає.
+			"can": map[string]bool{"history": visitor.HasHistory()},
+		})
 	}
 
 	page, figures, err := nmt.ShowOpen(r, &attempt, &test)

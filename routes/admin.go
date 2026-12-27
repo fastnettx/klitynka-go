@@ -16,6 +16,7 @@ import (
 	adminlessonrequests "app/handlers/admin/lessonrequests"
 	"app/handlers/admin/lessonrequeststatuses"
 	adminmessagereports "app/handlers/admin/messagereports"
+	"app/handlers/admin/nmtcoefficients"
 	"app/handlers/admin/nmtexports"
 	"app/handlers/admin/nmtimports"
 	"app/handlers/admin/nmtpublications"
@@ -102,6 +103,9 @@ func adminRoutes(route *routing.Router) {
 			route.Get("/nmt/scales", nmtscales.Index).Name("admin.nmt.scales")
 			route.Post("/nmt/scales", nmtscales.Store).Name("admin.nmt.scales.store")
 			route.Delete("/nmt/scales/{scale}", nmtscales.Destroy).Name("admin.nmt.scales.destroy")
+			route.Get("/nmt/coefficients", nmtcoefficients.Index).Name("admin.nmt.coefficients")
+			route.Post("/nmt/coefficients", nmtcoefficients.Store).Name("admin.nmt.coefficients.store")
+			route.Delete("/nmt/coefficients/{coefficients}", nmtcoefficients.Destroy).Name("admin.nmt.coefficients.destroy")
 			route.Post("/nmt/imports", nmtimports.Store).Name("admin.nmt.imports.store")
 			route.Get("/nmt/tests/create", nmttests.Create).Name("admin.nmt.tests.create")
 			route.Post("/nmt/tests", nmttests.Store).Name("admin.nmt.tests.store")

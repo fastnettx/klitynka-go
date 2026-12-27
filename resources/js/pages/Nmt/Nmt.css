@@ -189,7 +189,8 @@
     gap: var(--space-3);
 }
 
-.nmt-problem-header h2 {
+.nmt-problem-header h2,
+.nmt-problem-header h3 {
     margin: 0;
     font-size: var(--text-lg);
 }
@@ -221,6 +222,34 @@
     gap: var(--space-2);
 }
 
+.nmt-scores {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.nmt-scores h2,
+.nmt-about h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+}
+
+.nmt-review {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding-left: var(--space-5);
+}
+
+.nmt-solution {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+}
+
+.nmt-solution .field-label {
+    margin: 0;
+}
+
 .nmt-result-main {
     color: var(--text-h);
     font-size: var(--text-xl);
@@ -229,4 +258,44 @@
 .nmt-result-main strong {
     font-size: var(--text-3xl);
     font-weight: var(--weight-black);
+}
+
+.nmt-calculator {
+    display: grid;
+    align-items: start;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+/* Довга назва спеціальності не розсуває картку на телефоні. */
+.nmt-calculator > * {
+    min-width: 0;
+}
+
+.nmt-calculator-wide {
+    grid-column: 1 / -1;
+}
+
+.nmt-calculator-total {
+    margin: 0;
+    color: var(--text-h);
+    font-size: var(--text-3xl);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-black);
+}
+
+.nmt-calculator-total span {
+    color: var(--muted);
+    font-size: var(--text-md);
+    font-weight: var(--weight-medium);
+}
+
+.nmt-calculator-rules {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.nmt-calculator-rules h2,
+.nmt-calculator-rules p {
+    margin: 0;
 }

@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"go.laravel.com/auth"
 	"go.laravel.com/head"
 	"go.laravel.com/routing"
 
@@ -8,6 +9,8 @@ import (
 	"app/handlers/nmtattemptanswers"
 	"app/handlers/nmtattemptfinishes"
 	"app/handlers/nmtattempts"
+	"app/handlers/nmtcalculators"
+	"app/handlers/nmthistory"
 	"app/handlers/nmttests"
 	"app/limits"
 )
@@ -22,6 +25,8 @@ func nmtRoutes(route *routing.Router, indexed head.Head) {
 			Robots:      indexed.Robots,
 		})
 		route.Get("/nmt/tests/{test}", nmttests.Show).Name("nmt.tests.show").WithHead(indexed)
+		route.Get("/nmt/calculator", nmtcalculators.Show).Name("nmt.calculator").WithHead(indexed)
+		route.Get("/nmt/history", nmthistory.Index).Name("nmt.history").Middleware(auth.Authenticate{})
 		route.Post("/nmt/tests/{test}/attempts", nmtattempts.Store).Name("nmt.attempts.store").
 			Middleware(limits.NmtAttempts())
 		route.Get("/nmt/attempts/{attempt}", nmtattempts.Show).Name("nmt.attempts.show")
