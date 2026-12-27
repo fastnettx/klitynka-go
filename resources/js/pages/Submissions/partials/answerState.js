@@ -5,6 +5,9 @@ export const BACK_TO_TODAY = { label: 'До завдань', to: '/dashboard' };
 /** Батьки дивляться роботу дитини з кабінету — туди й повертаються. */
 export const BACK_TO_CABINET = { label: 'До кабінету', to: '/dashboard' };
 
+/** Вибір варіанта зберігається одразу; набір тексту — після паузи. */
+export const IMMEDIATE_TYPES = ['choice', 'multi_choice', 'matching'];
+
 const IN_WORK = ['assigned', 'in_progress'];
 
 /**
@@ -27,6 +30,11 @@ export function isAnswered(problem, value, photos = []) {
 
     if (problem.answer_type === 'text' && photos.length > 0) {
         return true;
+    }
+
+    // Відповідність готова, коли варіант обрано для кожного рядка.
+    if (problem.answer_type === 'matching') {
+        return Array.isArray(value) && value.length > 0 && value.every((item) => item !== null);
     }
 
     if (Array.isArray(value)) {
@@ -61,6 +69,11 @@ export function toggleOption(value, index) {
     const next = current.includes(index) ? current.filter((item) => item !== index) : [...current, index];
 
     return next.sort((a, b) => a - b);
+}
+
+/** Відповідність: варіант для одного рядка, решта рядків лишаються як були. */
+export function chooseForRow(value, rowsCount, row, option) {
+    return Array.from({ length: rowsCount }, (_, index) => (index === row ? option : (value?.[index] ?? null)));
 }
 
 /** «Б» або «А, В» — вибрані варіанти літерами. */

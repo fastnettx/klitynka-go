@@ -190,6 +190,16 @@ func DeleteByAdmin(ctx context.Context, userID, actorID int64) error {
 		if issued {
 			return input.Invalid("user", OwnsIssuedProblems)
 		}
+		// Каскад мовчки викреслив би задачі з тестів НМТ (G14), навіть опублікованих.
+		inTests, err := db.Table("nmt_test_problems").
+			Join("problems", "problems.id", "=", "nmt_test_problems.problem_id").
+			WhereEq("problems.owner_id", userID).Exists(ctx)
+		if err != nil {
+			return err
+		}
+		if inTests {
+			return input.Invalid("user", "The problems of this user are used in NMT tests. Remove them from the tests first.")
+		}
 
 		// Відповіді, що зникнуть каскадом: власні як учня й усіх учнів його курсів.
 		answers := db.Table("answers").Select("answers.id").

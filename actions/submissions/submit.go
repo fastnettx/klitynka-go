@@ -6,7 +6,6 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
-	"go.laravel.com/numeric"
 
 	"app/actions/freelearning"
 	"app/answercheck"
@@ -60,17 +59,8 @@ func Submit(ctx context.Context, submissionID int64) (models.Submission, error) 
 		for _, item := range items {
 			answer := answers[item.ProblemID]
 			hasPhotos := answer != nil && withPhotos[answer.ID]
-			result := models.AnswerResult(answercheck.Check(item.Problem.AnswerType, item.Problem.AnswerSpec.V, storedValue(answer), hasPhotos))
-
-			var points *numeric.Decimal
-			switch result {
-			case models.AnswerCorrect:
-				p := numeric.FromInt(int64(item.Points))
-				points = &p
-			case models.AnswerIncorrect:
-				p := numeric.FromInt(0)
-				points = &p
-			}
+			checked, points := answercheck.Score(item.Problem.AnswerType, item.Problem.AnswerSpec.V, storedValue(answer), hasPhotos, int64(item.Points))
+			result := models.AnswerResult(checked)
 
 			if answer == nil {
 				created := models.Answer{SubmissionID: submission.ID, ProblemID: item.ProblemID, AutoResult: &result, AutoPoints: points}

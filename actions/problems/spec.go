@@ -18,6 +18,8 @@ import (
 const (
 	MinOptions          = 2
 	MaxOptions          = 8
+	MinRows             = 2
+	MaxRows             = 5
 	maxOptionLength     = 500
 	maxExpressionLength = 500
 	maxSampleLength     = 2000
@@ -45,6 +47,8 @@ func ValidateAnswerSpec(answerType models.AnswerType, spec any) (json.RawMessage
 		normalized, err = choiceSpec(fields)
 	case models.AnswerMultiChoice:
 		normalized, err = multiChoiceSpec(fields)
+	case models.AnswerMatching:
+		normalized, err = matchingSpec(fields)
 	case models.AnswerText:
 		normalized, err = textSpec(fields)
 	default:
@@ -179,6 +183,45 @@ func multiChoiceSpec(spec map[string]any) (any, error) {
 	return map[string]any{"options": options, "correct": slices.Compact(correct)}, nil
 }
 
+// matchingSpec — рядки, варіанти й вірний варіант для кожного рядка (НМТ — 3 × 5).
+func matchingSpec(spec map[string]any) (any, error) {
+	raw, _ := spec["rows"].([]any)
+	if len(raw) < MinRows || len(raw) > MaxRows {
+		return nil, input.Invalid("answer_spec.rows", "Add from 2 to 5 rows.")
+	}
+	rows := make([]string, len(raw))
+	for i, row := range raw {
+		text, _ := row.(string)
+		rows[i] = strings.TrimSpace(text)
+		if rows[i] == "" {
+			return nil, input.Invalid("answer_spec.rows", "Every row needs text.")
+		}
+		if utf8.RuneCountInString(rows[i]) > maxOptionLength {
+			return nil, input.Invalid("answer_spec.rows", "A row is too long.")
+		}
+	}
+
+	options, err := optionsOf(spec)
+	if err != nil {
+		return nil, err
+	}
+
+	marked, _ := spec["correct"].([]any)
+	if len(marked) != len(rows) {
+		return nil, input.Invalid("answer_spec.correct", "Mark the correct option for every row.")
+	}
+	correct := make([]int, len(rows))
+	for i, value := range marked {
+		index, ok := indexOf(value, options)
+		if !ok {
+			return nil, input.Invalid("answer_spec.correct", "Mark the correct option for every row.")
+		}
+		correct[i] = index
+	}
+
+	return map[string]any{"rows": rows, "options": options, "correct": correct}, nil
+}
+
 func textSpec(spec map[string]any) (any, error) {
 	sample, isString := spec["sample"].(string)
 	sample = strings.TrimSpace(sample)
@@ -279,4 +322,29 @@ func equalJSON(a, b any) bool {
 	default:
 		return a == b
 	}
+}
+
+// PublicSpec — що з answer_spec можна показати тому, хто розвʼязує: варіанти й рядки
+// відповідності, без правильних відповідей. nil — для цього типу їх немає.
+func PublicSpec(answerType models.AnswerType, spec json.RawMessage) (options, rows *[]json.RawMessage) {
+	if answerType != models.AnswerChoice && answerType != models.AnswerMultiChoice && answerType != models.AnswerMatching {
+		return nil, nil
+	}
+
+	var fields struct {
+		Options []json.RawMessage `json:"options"`
+		Rows    []json.RawMessage `json:"rows"`
+	}
+	_ = json.Unmarshal(spec, &fields)
+	if fields.Options == nil {
+		fields.Options = []json.RawMessage{}
+	}
+	if answerType == models.AnswerMatching {
+		if fields.Rows == nil {
+			fields.Rows = []json.RawMessage{}
+		}
+		rows = &fields.Rows
+	}
+
+	return &fields.Options, rows
 }

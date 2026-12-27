@@ -13,33 +13,9 @@ import { plural } from '@/utils/plural';
 import { AnswerField } from './AnswerField';
 import { isAnswered, unansweredNumbers } from './answerState';
 import { PhotoField } from './PhotoField';
+import { SaveIndicator } from './SaveIndicator';
 import { SubmissionHeader } from './SubmissionHeader';
 import { TeacherFeedback } from './TeacherFeedback';
-
-const SAVE_STATUS = {
-    idle: 'Відповіді зберігаються самі',
-    saving: 'Зберігаємо…',
-    saved: 'Усе збережено',
-};
-
-function SaveIndicator({ error, onRetry, status }) {
-    if (status === 'error') {
-        return (
-            <p className="save-indicator is-error" role="status">
-                Не збережено. {error}{' '}
-                <Button onClick={onRetry} size="sm" variant="ghost">
-                    Повторити
-                </Button>
-            </p>
-        );
-    }
-
-    return (
-        <p className={`save-indicator is-${status}`} role="status">
-            {SAVE_STATUS[status]}
-        </p>
-    );
-}
 
 function lateNotice(submission) {
     const { due_at: dueAt } = submission.assignment;

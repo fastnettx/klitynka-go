@@ -9,6 +9,7 @@ var All = []laravel.Command{
 	&OpenReviewsRelease{},
 	&OpenReviewDigest{},
 	&OpenReviewsRace{},
+	&NmtFinishExpired{},
 	&ParentDigest{},
 	&CreateAdmin{},
 	&PrototypeLocks{},

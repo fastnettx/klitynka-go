@@ -1,0 +1,232 @@
+.nmt-public {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-4) var(--space-8);
+}
+
+.nmt-page {
+    display: grid;
+    /* minmax(0, …): довга формула гортається в себе, а не розсуває сторінку. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+}
+
+.nmt-page--narrow,
+.nmt-attempt {
+    max-width: 760px;
+}
+
+.nmt-muted {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.nmt-year {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.nmt-year h2,
+.nmt-year h3 {
+    margin: 0;
+}
+
+.nmt-year h3 {
+    font-size: var(--text-md);
+}
+
+.nmt-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nmt-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--card-border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.nmt-card:hover {
+    box-shadow: var(--shadow-2);
+}
+
+.nmt-card:focus-visible,
+.nmt-navigator-item:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.nmt-card-title {
+    color: var(--text-h);
+    font-weight: var(--weight-bold);
+}
+
+.nmt-card-state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: auto;
+    font-size: var(--text-sm);
+}
+
+.nmt-about,
+.nmt-start {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+}
+
+.nmt-about p {
+    margin: 0;
+}
+
+.nmt-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-7);
+    margin: 0;
+}
+
+.nmt-facts dt {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.nmt-facts dd {
+    margin: 0;
+    color: var(--text-h);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-black);
+}
+
+.nmt-attempt-header h1 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-xl);
+}
+
+.nmt-timer {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-control);
+    background: var(--surface-2);
+    color: var(--text-h);
+    font-size: var(--text-lg);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-bold);
+}
+
+.nmt-timer.is-warning {
+    background: var(--warning-bg);
+    color: var(--warning);
+}
+
+.nmt-navigator {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--tap), 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nmt-navigator-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    min-height: var(--tap);
+    padding: 0;
+    border: var(--border-width) solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-h);
+    font: inherit;
+    cursor: pointer;
+}
+
+.nmt-navigator-item.is-answered {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+}
+
+.nmt-navigator-item[aria-current] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: var(--weight-bold);
+}
+
+.nmt-problem {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+}
+
+.nmt-problem-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.nmt-problem-header h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+}
+
+.nmt-problem-header h2:focus {
+    outline: none;
+}
+
+/* Таймер і «Завершити» завжди під рукою: зверху вже є шапка сайту. */
+.nmt-attempt-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    padding: var(--space-3) 0;
+    border-top: var(--border-width) solid var(--border);
+    background: var(--bg);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.nmt-attempt-steps,
+.nmt-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.nmt-result-main {
+    color: var(--text-h);
+    font-size: var(--text-xl);
+}
+
+.nmt-result-main strong {
+    font-size: var(--text-3xl);
+    font-weight: var(--weight-black);
+}

@@ -8,6 +8,11 @@ export const ANSWER_TYPES = [
     { value: 'expression', label: 'Вираз', hint: 'Формула, наприклад 2x+1 або √2. Перевіряється автоматично.' },
     { value: 'choice', label: 'Один варіант', hint: 'Учень обирає одну правильну відповідь зі списку.' },
     { value: 'multi_choice', label: 'Кілька варіантів', hint: 'Учень позначає всі правильні відповіді.' },
+    {
+        value: 'matching',
+        label: 'Відповідність',
+        hint: 'Кожному рядку учень добирає варіант — як у НМТ. Бал ділиться порівну між рядками.',
+    },
     { value: 'text', label: 'Текст', hint: 'Розгорнута відповідь, перевіряє викладач.' },
     { value: 'file', label: 'Файл', hint: 'Учень завантажує фото розвʼязку, перевіряє викладач.' },
 ];
@@ -36,6 +41,8 @@ export const PROBLEM_LIMITS = {
     tagLength: 30,
     minOptions: 2,
     maxOptions: 8,
+    minRows: 2,
+    maxRows: 5,
     points: 100,
     figures: 3,
     figureBytes: 5 * 1024 * 1024,
@@ -43,8 +50,8 @@ export const PROBLEM_LIMITS = {
 
 export const FIGURE_ACCEPT = 'image/png,image/jpeg,image/webp';
 
-/** Літери варіантів відповіді, як у шкільних тестах. Варіантів не більше 8. */
-export const OPTION_LETTERS = ['А', 'Б', 'В', 'Г', 'Ґ', 'Д', 'Е', 'Є'];
+/** Літери варіантів відповіді, як у НМТ і шкільних тестах (без Ґ). Варіантів не більше 8. */
+export const OPTION_LETTERS = ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Є', 'Ж'];
 
 /** 0.75 → «0,75»: у школі дробову частину відділяють комою. */
 export function formatNumber(value) {

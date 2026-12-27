@@ -111,8 +111,9 @@ func TestAccessSeedIsIdempotentAndMatchesPHP(t *testing.T) {
 		t.Fatalf("roles: %d", n)
 	}
 	// 21 право PHP-версії + 6 розділу G10 (головоломки й бонусні заняття) + 2 розділу
-	// G16 (скарги на повідомлення) + 2 розділу G17 (відкриті курси й їхня черга).
-	if n, _ := db.Table("permissions").Count(ctx); n != 31 {
+	// G16 (скарги на повідомлення) + 2 розділу G17 (відкриті курси й їхня черга)
+	// + 1 розділу G14 (підготовка до НМТ).
+	if n, _ := db.Table("permissions").Count(ctx); n != 32 {
 		t.Fatalf("permissions: %d", n)
 	}
 
@@ -229,7 +230,8 @@ func TestDemoSeederIsRepeatableAndMatchesTheReadme(t *testing.T) {
 	if n, _ := db.Table("study_groups").Count(ctx); n != 2 {
 		t.Fatalf("groups: %d", n)
 	}
-	if n, _ := db.Table("problems").Count(ctx); n != 4 {
+	// 4 задачі викладача й 22 демонстраційного тесту НМТ (G14).
+	if n, _ := db.Table("problems").Count(ctx); n != 26 {
 		t.Fatalf("problems: %d", n)
 	}
 	// Головоломки (G10): 15 опублікованих, розвʼязання трьох учнів — один раз.

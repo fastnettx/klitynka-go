@@ -12,7 +12,7 @@ var closed = []string{
 	"/admin", "/dashboard", "/profile", "/courses", "/assignments", "/submissions",
 	"/problems", "/reviews", "/gradebook", "/notifications", "/children", "/onboarding",
 	"/application", "/login", "/register", "/forgot-password", "/reset-password",
-	"/email", "/auth", "/join", "/bonus-lessons", "/lesson-requests", "/dev",
+	"/email", "/auth", "/join", "/bonus-lessons", "/lesson-requests", "/nmt/attempts", "/dev",
 }
 
 // Show віддає правила й адресу карти сайту.

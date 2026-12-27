@@ -12,6 +12,7 @@ export const COMMENT_TEMPLATES = [
 export const AUTO_RESULTS = {
     correct: { label: 'Автоперевірка: правильно', tone: 'success' },
     incorrect: { label: 'Автоперевірка: неправильно', tone: 'danger' },
+    partial: { label: 'Автоперевірка: частково правильно', tone: 'warning' },
     needs_review: { label: 'Чекає вашої перевірки', tone: 'warning' },
 };
 

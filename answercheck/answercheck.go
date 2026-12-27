@@ -16,8 +16,10 @@ import (
 type Result string
 
 const (
-	Correct     Result = "correct"
-	Incorrect   Result = "incorrect"
+	Correct   Result = "correct"
+	Incorrect Result = "incorrect"
+	// Partial — відповідність, де вірна частина рядків.
+	Partial     Result = "partial"
 	NeedsReview Result = "needs_review"
 )
 

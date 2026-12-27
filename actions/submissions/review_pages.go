@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/model"
 
+	"app/actions/problems"
 	"app/attachments"
 	"app/models"
 )
@@ -73,6 +74,7 @@ type ReviewProblem struct {
 	Solution      *string             `json:"solution"`
 	AnswerType    models.AnswerType   `json:"answer_type"`
 	Options       *[]json.RawMessage  `json:"options"`
+	Rows          *[]json.RawMessage  `json:"rows"`
 	Figures       []attachments.Props `json:"figures"`
 	CorrectAnswer json.RawMessage     `json:"correct_answer"`
 	Answer        ReviewAnswer        `json:"answer"`
@@ -219,10 +221,7 @@ func LoadForReview(ctx context.Context, submissionID int64) (ReviewSubmission, e
 				Points: answerPoints(answer).Float64(),
 			},
 		}
-		if problem.AnswerType == models.AnswerChoice || problem.AnswerType == models.AnswerMultiChoice {
-			options := optionsOf(problem.AnswerSpec.V)
-			props.Options = &options
-		}
+		props.Options, props.Rows = problems.PublicSpec(problem.AnswerType, problem.AnswerSpec.V)
 		if answer != nil {
 			props.Answer.Photos = toProps(ctx, photos[answer.ID])
 			props.Answer.AutoResult = answer.AutoResult

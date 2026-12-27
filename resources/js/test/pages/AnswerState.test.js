@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { isAnswered, optionLetters, toggleOption, unansweredNumbers } from '@/pages/Submissions/partials/answerState';
+import {
+    chooseForRow,
+    isAnswered,
+    optionLetters,
+    toggleOption,
+    unansweredNumbers,
+} from '@/pages/Submissions/partials/answerState';
 
 const problem = (answer_type, problem_id = 1) => ({ answer_type, problem_id });
 
@@ -47,5 +53,22 @@ describe('optionLetters', () => {
         expect(optionLetters(1)).toBe('Б');
         expect(optionLetters([0, 2])).toBe('А, В');
         expect(optionLetters(null)).toBe('');
+    });
+});
+
+describe('відповідність', () => {
+    it('відповідь є, лише коли обрано всі рядки', () => {
+        expect(isAnswered(problem('matching'), null)).toBe(false);
+        expect(isAnswered(problem('matching'), [0, null, 2])).toBe(false);
+        expect(isAnswered(problem('matching'), [0, 1, 2])).toBe(true);
+    });
+
+    it('вибір у рядку не чіпає інших рядків', () => {
+        expect(chooseForRow(null, 3, 1, 0)).toEqual([null, 0, null]);
+        expect(chooseForRow([4, 0, null], 3, 1, 2)).toEqual([4, 2, null]);
+    });
+
+    it('пʼятий варіант — Д, як на бланку НМТ', () => {
+        expect(optionLetters(4)).toBe('Д');
     });
 });

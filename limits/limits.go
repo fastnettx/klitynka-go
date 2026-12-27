@@ -122,6 +122,16 @@ func PuzzleAnswers() middleware.Throttle {
 	return middleware.ThrottlePerMinute(30).WithBucket("puzzle-answers")
 }
 
+// NmtAttempts і NmtAnswers — тести НМТ. Гостей лічимо за адресою IP, а клас у школі сидить
+// за однією: тож межі з запасом на 30 учнів, які пишуть тест одночасно.
+func NmtAttempts() middleware.Throttle {
+	return middleware.ThrottlePerMinute(60).WithBucket("nmt-attempts")
+}
+
+func NmtAnswers() middleware.Throttle {
+	return middleware.ThrottlePerMinute(600).WithBucket("nmt-answers")
+}
+
 // Пауза гостя після неправильної відповіді тримається ще й на сервері, за адресою IP і
 // головоломкою: прогрес гостя живе в сесії, і без цього нова сесія (без куки) знімала б
 // паузу — головоломку з вибором можна було б вгадати перебором, а зірки перенести в акаунт.

@@ -18,6 +18,7 @@ export const EMPTY_PROBLEM_FORM = {
         expression: { value: '' },
         choice: { options: ['', ''], correct: null },
         multi_choice: { options: ['', ''], correct: [] },
+        matching: { rows: ['', '', ''], options: ['', '', '', '', ''], correct: [null, null, null] },
         text: { sample: '' },
         file: {},
     },
@@ -36,6 +37,7 @@ export const PROBLEM_FIELDS = [
     'answer_spec.tolerance',
     'answer_spec.options',
     'answer_spec.correct',
+    'answer_spec.rows',
     'answer_spec.sample',
 ];
 
@@ -68,6 +70,13 @@ export function problemToForm(problem) {
                 correct: [...(spec.correct ?? [])],
             };
             break;
+        case 'matching':
+            form.answers.matching = {
+                rows: [...(spec.rows ?? ['', ''])],
+                options: [...(spec.options ?? ['', ''])],
+                correct: [...(spec.correct ?? [null, null])],
+            };
+            break;
         case 'text':
             form.answers.text = { sample: spec.sample ?? '' };
             break;
@@ -90,6 +99,8 @@ function answerSpec(form) {
             return { options: answer.options, correct: answer.correct };
         case 'multi_choice':
             return { options: answer.options, correct: answer.correct };
+        case 'matching':
+            return { rows: answer.rows, options: answer.options, correct: answer.correct };
         case 'text':
             return { sample: answer.sample.trim() || null };
         default:
@@ -142,5 +153,16 @@ export function removeOption(answer, index, multiple) {
     return {
         options,
         correct: answer.correct === index ? null : answer.correct === null ? null : shift(answer.correct),
+    };
+}
+
+/** Відповідність: варіант видалено — рядки, що на нього вказували, лишаються без пари. */
+export function removeMatchingOption(answer, index) {
+    return {
+        ...answer,
+        options: answer.options.filter((_, current) => current !== index),
+        correct: answer.correct.map((correct) =>
+            correct === null || correct === index ? null : correct > index ? correct - 1 : correct,
+        ),
     };
 }

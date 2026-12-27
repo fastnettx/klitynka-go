@@ -1,3 +1,4 @@
+import { MatchingPairs } from '@/components/MatchingTexts/MatchingTexts';
 import { MathText } from '@/components/MathText/MathText';
 import { formatNumber, OPTION_LETTERS } from '@/constants/problems';
 
@@ -23,6 +24,8 @@ export function AnswerDisplay({ problem, value }) {
                     <MathText inline>{`$${value}$`}</MathText>
                 </p>
             );
+        case 'matching':
+            return <MatchingPairs options={problem.options ?? []} value={value} />;
         case 'choice':
         case 'multi_choice':
             return (

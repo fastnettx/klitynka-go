@@ -84,6 +84,7 @@ func TestNormalizeAnswerValue(t *testing.T) {
 	choice := raw(`{"options":["½","⅓"],"correct":0}`)
 	multi := raw(`{"options":["a","b","c"],"correct":[0,2]}`)
 	number := raw(`{"value":"3/4","tolerance":0}`)
+	matching := raw(`{"rows":["1","2","3"],"options":["a","b","c","d","e"],"correct":[2,1,0]}`)
 
 	cases := []struct {
 		name  string
@@ -118,6 +119,11 @@ func TestNormalizeAnswerValue(t *testing.T) {
 		{"набір з чужим варіантом", models.AnswerMultiChoice, multi, `[0,3]`, ``, "Choose one of the options."},
 		{"не список", models.AnswerMultiChoice, multi, `1`, ``, "Choose one of the options."},
 		{"обʼєкт замість списку", models.AnswerMultiChoice, multi, `{"a":1}`, ``, "Choose one of the options."},
+		{"відповідність", models.AnswerMatching, matching, `[2,null,0]`, `[2,null,0]`, ""},
+		{"відповідність без вибору — null", models.AnswerMatching, matching, `[null,null,null]`, ``, ""},
+		{"відповідність: не всі рядки", models.AnswerMatching, matching, `[2,1]`, ``, "Choose one of the options."},
+		{"відповідність: чужий варіант", models.AnswerMatching, matching, `[2,1,5]`, ``, "Choose one of the options."},
+		{"відповідність: не список", models.AnswerMatching, matching, `1`, ``, "Choose one of the options."},
 		{"файл відповідають фото", models.AnswerFile, nil, `"x"`, ``, "This problem is answered with photos."},
 		{"файл: null можна", models.AnswerFile, nil, `null`, ``, ""},
 	}
@@ -136,6 +142,44 @@ func TestNormalizeAnswerValue(t *testing.T) {
 			}
 			if string(got) != c.want {
 				t.Errorf("got %s, want %s", got, c.want)
+			}
+		})
+	}
+}
+
+// Відповідність: бал ділиться між рядками, решта типів — повний бал або нуль.
+func TestScore(t *testing.T) {
+	matching := raw(`{"rows":["1","2","3"],"options":["a","b","c","d","e"],"correct":[2,1,0]}`)
+	choice := raw(`{"options":["a","b"],"correct":1}`)
+
+	cases := []struct {
+		name   string
+		kind   models.AnswerType
+		spec   json.RawMessage
+		value  string
+		points int64
+		want   answercheck.Result
+		score  string // "" — бал поставить людина
+	}{
+		{"усі рядки", models.AnswerMatching, matching, `[2,1,0]`, 3, answercheck.Correct, "3"},
+		{"два рядки з трьох", models.AnswerMatching, matching, `[2,1,4]`, 3, answercheck.Partial, "2.00"},
+		{"рядок без відповіді", models.AnswerMatching, matching, `[2,null,null]`, 3, answercheck.Partial, "1.00"},
+		{"бал не ділиться націло", models.AnswerMatching, matching, `[2,null,null]`, 1, answercheck.Partial, "0.33"},
+		{"жодного рядка", models.AnswerMatching, matching, `[0,0,1]`, 3, answercheck.Incorrect, "0"},
+		{"порожньо", models.AnswerMatching, matching, ``, 3, answercheck.Incorrect, "0"},
+		{"вибір", models.AnswerChoice, choice, `1`, 2, answercheck.Correct, "2"},
+		{"хибний вибір", models.AnswerChoice, choice, `0`, 2, answercheck.Incorrect, "0"},
+		{"текст", models.AnswerText, raw(`{}`), `"Доведення"`, 5, answercheck.NeedsReview, ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			result, score := answercheck.Score(c.kind, c.spec, raw(c.value), false, c.points)
+			got := ""
+			if score != nil {
+				got = score.String()
+			}
+			if result != c.want || got != c.score {
+				t.Errorf("Score = %s %q, want %s %q", result, got, c.want, c.score)
 			}
 		})
 	}

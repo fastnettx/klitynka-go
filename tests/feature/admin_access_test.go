@@ -216,15 +216,15 @@ func TestAdminHomeOpensTheFirstSectionAndTheMenuFollowsPermissions(t *testing.T)
 	for _, item := range nav {
 		keys = append(keys, item["key"].(string))
 	}
-	want := []string{"lesson-requests", "teacher-applications", "users", "courses", "groups", "grading-scales", "puzzles", "bonus-lessons", "message-reports", "free-learning", "roles", "permissions"}
+	want := []string{"lesson-requests", "teacher-applications", "users", "courses", "groups", "grading-scales", "puzzles", "bonus-lessons", "message-reports", "free-learning", "nmt", "roles", "permissions"}
 	if !slices.Equal(keys, want) {
 		t.Fatalf("nav = %v", keys)
 	}
 	if num(nav[0]["badge"]) != 1 || num(nav[1]["badge"]) != 1 || nav[2]["badge"] != nil {
 		t.Errorf("badges = %v %v %v", nav[0]["badge"], nav[1]["badge"], nav[2]["badge"])
 	}
-	if nav[10]["group"] != "Доступ" || nav[9]["group"] != nil || nav[0]["group"] != nil {
-		t.Errorf("groups = %v %v %v", nav[10]["group"], nav[9]["group"], nav[0]["group"])
+	if nav[11]["group"] != "Доступ" || nav[10]["group"] != nil || nav[0]["group"] != nil {
+		t.Errorf("groups = %v %v %v", nav[11]["group"], nav[10]["group"], nav[0]["group"])
 	}
 
 	// Учитель із правом лише переглядати користувачів бачить один розділ.

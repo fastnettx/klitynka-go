@@ -27,6 +27,7 @@ import (
 	"app/handlers/joins"
 	"app/handlers/legal"
 	"app/handlers/lessonrequests"
+	"app/handlers/nmttests"
 	"app/handlers/onboardings"
 	"app/handlers/passwords"
 	"app/handlers/problemarchives"
@@ -95,6 +96,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	// «Цікаві задачі» відкриті й гостю (G11).
 	publicPuzzleRoutes(route.WithHead(indexed))
+	nmtRoutes(route, indexed)
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/register", registrations.Create).Name("register")
@@ -148,7 +150,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		})
 
 		// Кабінет — лише для акаунта з роллю.
-		route.Middleware(accounts.RequireStage{Stages: []accounts.Stage{accounts.Ready}}, puzzles.ClaimGuest{}).Group(func(route *routing.Router) {
+		route.Middleware(accounts.RequireStage{Stages: []accounts.Stage{accounts.Ready}}, puzzles.ClaimGuest{}, nmttests.ClaimGuest{}).Group(func(route *routing.Router) {
 			route.Get("/dashboard", dashboard.Show).Name("dashboard")
 			route.Get("/profile", profiles.Show).Name("profile")
 			route.Put("/profile", profiles.Update).Name("profile.update")

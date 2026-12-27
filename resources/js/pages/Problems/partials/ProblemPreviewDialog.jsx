@@ -1,4 +1,5 @@
 import { Button } from '@/components/Button/Button';
+import { MatchingTexts } from '@/components/MatchingTexts/MatchingTexts';
 import { MathText } from '@/components/MathText/MathText';
 import { Modal } from '@/components/Modal/Modal';
 import { ProblemAnswer } from '@/components/ProblemAnswer/ProblemAnswer';
@@ -14,6 +15,9 @@ export function ProblemPreviewDialog({ onArchive, onClose, onDuplicate, problem 
                 <ProblemBadges problem={problem} />
 
                 <ProblemStatement figures={problem.figures} statement={problem.statement} />
+                {problem.answer_type === 'matching' && (
+                    <MatchingTexts options={problem.answer_spec.options} rows={problem.answer_spec.rows} />
+                )}
 
                 <section className="problem-preview-section">
                     <h3>Правильна відповідь</h3>

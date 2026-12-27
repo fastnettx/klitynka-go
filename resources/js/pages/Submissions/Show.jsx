@@ -1,24 +1,19 @@
-import { router, usePage } from '@inertiajs/react';
-import { useEffect, useRef, useState } from 'react';
+import { usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import { Alert } from '@/components/Alert/Alert';
 import { useComments } from '@/hooks/useComments';
+import { useLinksRefresh } from '@/hooks/useLinksRefresh';
 import { AppLayout } from '@/layouts/AppLayout';
 import { visit } from '@/utils/inertiaVisit';
 import { deleteAnswerPhoto, saveAnswer, uploadAnswerPhoto } from './partials/answerRequests';
-import { BACK_TO_CABINET } from './partials/answerState';
+import { BACK_TO_CABINET, IMMEDIATE_TYPES } from './partials/answerState';
 import { ResultView } from './partials/ResultView';
 import { SolveView } from './partials/SolveView';
 import { useAutosave } from './partials/useAutosave';
 import './Submissions.css';
 
-/** Вибір варіанта зберігається одразу; набір тексту — після паузи. */
-const IMMEDIATE_TYPES = ['choice', 'multi_choice'];
-
-/**
- * Посилання на фото й малюнки підписані на 15 хвилин. Здачу перечитуємо
- * раніше — і коли учень повертається на вкладку після довгої перерви.
- */
-export const LINKS_REFRESH_MS = 10 * 60 * 1000;
+/** Що перечитуємо заради свіжих посилань на фото й малюнки. */
+const REFRESHED = ['submission'];
 
 function byProblem(problems, pick) {
     return Object.fromEntries(problems.map((problem) => [problem.problem_id, pick(problem)]));
@@ -92,32 +87,6 @@ function Workspace({ comments, submission }) {
     );
 }
 
-/** Перечитує здачу кожні 10 хвилин і коли вкладка знову видима після довгої перерви. */
-function useLinksRefresh() {
-    const lastLoad = useRef(0);
-
-    useEffect(() => {
-        lastLoad.current = Date.now();
-
-        const refresh = () => {
-            lastLoad.current = Date.now();
-            router.reload({ only: ['submission'] });
-        };
-        const refreshIfStale = () => {
-            if (document.visibilityState === 'visible' && Date.now() - lastLoad.current >= LINKS_REFRESH_MS) {
-                refresh();
-            }
-        };
-        const timer = setInterval(refresh, LINKS_REFRESH_MS);
-        document.addEventListener('visibilitychange', refreshIfStale);
-
-        return () => {
-            clearInterval(timer);
-            document.removeEventListener('visibilitychange', refreshIfStale);
-        };
-    }, []);
-}
-
 /** Відкритий курс (G17): що сталося з задачами, які перевіряє людина. */
 const FREE_REVIEW_NOTES = {
     counted:
@@ -136,7 +105,7 @@ export default function Show({ comments = [], submission }) {
     const { auth } = usePage().props;
     const roles = auth?.roles ?? [];
 
-    useLinksRefresh();
+    useLinksRefresh(REFRESHED);
 
     // Чужу здачу відкривають лише привʼязані батьки — тільки для читання.
     const forParent = submission.is_own === false;

@@ -1,5 +1,6 @@
 import { formatNumber, OPTION_LETTERS } from '../../constants/problems'
 import { Icon } from '../Icon/Icon'
+import { MatchingPairs } from '../MatchingTexts/MatchingTexts'
 import { MathText } from '../MathText/MathText'
 import './ProblemAnswer.css'
 
@@ -43,6 +44,8 @@ export function ProblemAnswer({ spec = {}, type }) {
           <MathText inline>{`$${spec.value ?? ''}$`}</MathText>
         </p>
       )
+    case 'matching':
+      return <MatchingPairs options={spec.options ?? []} value={spec.correct ?? []} />
     case 'choice':
     case 'multi_choice':
       return <Options correct={spec.correct} options={spec.options ?? []} />
