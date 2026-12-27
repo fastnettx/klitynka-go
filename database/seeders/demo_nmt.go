@@ -2,6 +2,7 @@ package seeders
 
 import (
 	"context"
+	_ "embed"
 
 	"go.laravel.com/db"
 	"go.laravel.com/model"
@@ -12,10 +13,26 @@ import (
 )
 
 // Демо-дані «Підготовки до НМТ» (G14): теми, повний тест у форматі іспиту й два
-// тематичні. Задачі власні, не з офіційних тестів; шкала навчальна — рівномірна, а не
-// офіційна таблиця, і позначена як демо.
+// тематичні. Задачі власні, не з офіційних тестів; шкала й коефіцієнти — офіційні, 2026 року.
 
 const demoNmtYear = 2026
+
+// Коефіцієнти 2026 року — справжні, з додатка 10 (і переліку додатка 9) Порядку прийому:
+// той самий файл адміністратор вставляє в адмінку на робочому сайті.
+//
+//go:embed nmt/coefficients-2026.txt
+var nmtCoefficients2026 string
+
+// Шкала з математики 2026 року — додаток 5 того самого Порядку.
+//
+//go:embed nmt/scale-2026.txt
+var nmtScale2026 string
+
+const (
+	nmtScaleSource        = "Порядок прийому 2026, наказ МОН від 26.02.2026 № 373, додаток 5"
+	nmtCoefficientsSource = "Порядок прийому 2026, наказ МОН від 26.02.2026 № 373, додатки 9 і 10"
+	nmtSupportFactor2026  = 1.02
+)
 
 // Теми демо-набору; остаточний перелік веде адміністратор.
 const (
@@ -144,17 +161,22 @@ func seedDemoNmt(ctx context.Context, admin models.User) error {
 		total += int(p.Points)
 	}
 
-	hasScale, err := db.Table("nmt_scales").WhereEq("year", demoNmtYear).Exists(ctx)
+	// Навчальну шкалу зі старих демо-даних замінюємо офіційною, внесену людиною — не чіпаємо.
+	hasScale, err := db.Table("nmt_scales").WhereEq("year", demoNmtYear).WhereEq("is_demo", false).Exists(ctx)
 	if err != nil {
 		return err
 	}
 	if !hasScale {
-		if err := nmt.SaveScale(ctx, demoNmtYear, new("Навчальна рівномірна шкала для перевірки сайту"), true, demoNmtScale(total)); err != nil {
+		points, err := nmt.ParseScale(nmtScale2026)
+		if err != nil {
+			return err
+		}
+		if err := nmt.SaveScale(ctx, demoNmtYear, new(nmtScaleSource), false, points); err != nil {
 			return err
 		}
 	}
 
-	// Справжню шкалу 2026 року з іншим максимумом не чіпаємо: тест лишиться прихованим.
+	// Якщо максимум внесеної шкали інший, повний тест лишиться прихованим.
 	scale, err := model.Query[models.NmtScale]().WhereEq("year", demoNmtYear).First(ctx)
 	if err != nil {
 		return err
@@ -173,7 +195,22 @@ func seedDemoNmt(ctx context.Context, admin models.User) error {
 		}
 	}
 
-	return nil
+	return seedNmtCoefficients(ctx)
+}
+
+func seedNmtCoefficients(ctx context.Context) error {
+	exists, err := db.Table("nmt_coefficients").WhereEq("year", demoNmtYear).Exists(ctx)
+	if err != nil || exists {
+		return err
+	}
+	specialties, err := nmt.ParseSpecialties(nmtCoefficients2026)
+	if err != nil {
+		return err
+	}
+
+	return nmt.SaveCoefficients(ctx, demoNmtYear, nmtCoefficientsSource, models.NmtCoefficientData{
+		SupportFactor: nmtSupportFactor2026, Specialties: specialties,
+	})
 }
 
 func seedDemoNmtTopics(ctx context.Context) (map[string]int64, error) {
@@ -209,15 +246,4 @@ func seedDemoNmtTest(ctx context.Context, adminID int64, fields nmt.Fields, item
 	}
 
 	return nmt.SetPublished(ctx, &test, true)
-}
-
-// demoNmtScale — від 5 балів (100) до найбільшого (200) рівними кроками.
-func demoNmtScale(total int) []models.NmtScalePoint {
-	const first = 5
-	points := []models.NmtScalePoint{}
-	for score := first; score <= total; score++ {
-		points = append(points, models.NmtScalePoint{Score: score, Result: nmt.MinResult + (score-first)*100/(total-first)})
-	}
-
-	return points
 }

@@ -7,6 +7,7 @@ import (
 
 	"app/actions/courses"
 	"app/actions/gradebook"
+	"app/actions/nmt"
 	"app/handlers/courseroute"
 	"app/policies"
 )
@@ -66,6 +67,13 @@ func Show(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 		props["progress"] = progress
+
+		// Спроби НМТ видно за тим самим правилом, що й прогрес.
+		attempts, err := nmt.RecentOf(r, user.ID)
+		if err != nil {
+			return web.Fail(err)
+		}
+		props["nmt"] = attempts
 	}
 
 	return inertia.Render("Courses/Student", props)

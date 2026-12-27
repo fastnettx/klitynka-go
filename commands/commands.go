@@ -10,6 +10,7 @@ var All = []laravel.Command{
 	&OpenReviewDigest{},
 	&OpenReviewsRace{},
 	&NmtFinishExpired{},
+	&NmtFinishRace{},
 	&ParentDigest{},
 	&CreateAdmin{},
 	&PrototypeLocks{},

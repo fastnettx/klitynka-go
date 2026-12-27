@@ -440,7 +440,13 @@ func TestDamagedNmtFilesAreRefused(t *testing.T) {
 
 func TestDemoSeederPreparesPublishedNmtTests(t *testing.T) {
 	client := newProblemClient(t)
-	client.Seed("demo").Seed("demo")
+	client.Seed("demo")
+	// Навчальну шкалу зі старих демо-даних повторний засів замінює офіційною.
+	db.Exec(client.Context(), `update nmt_scales set is_demo = true, points = '[{"score":5,"result":100},{"score":32,"result":200}]'`)
+	client.Seed("demo")
+	if n, err := db.Table("nmt_scales").WhereRaw("json_array_length(points) = 28").Count(client.Context()); err != nil || n != 1 {
+		t.Errorf("офіційних шкал = %d, %v", n, err)
+	}
 	rows, err := db.Select[struct {
 		Title       string
 		IsPublished bool
@@ -455,7 +461,8 @@ func TestDemoSeederPreparesPublishedNmtTests(t *testing.T) {
 			t.Errorf("%s не опубліковано", row.Title)
 		}
 	}
-	client.AssertDatabaseHas("nmt_scales", values{"year": 2026, "is_demo": true}).AssertDatabaseCount("nmt_topics", 7)
+	client.AssertDatabaseHas("nmt_scales", values{"year": 2026, "is_demo": false}).AssertDatabaseCount("nmt_topics", 7).
+		AssertDatabaseHas("nmt_coefficients", values{"year": 2026})
 	// Адміністратор видалив тест: повторний засів відновлює його з тих самих задач.
 	db.Exec(client.Context(), "delete from nmt_tests where title = ?", rows[0].Title)
 	client.Seed("demo").AssertDatabaseCount("nmt_tests", 3).AssertDatabaseCount("problems", 26)

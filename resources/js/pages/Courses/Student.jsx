@@ -7,6 +7,7 @@ import { Card } from '@/components/Card/Card';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { GroupBadge } from '@/components/GroupBadge/GroupBadge';
 import { IconButton } from '@/components/IconButton/IconButton';
+import { NmtHistoryCard } from '@/components/NmtHistory/NmtHistory';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { StudentProgress } from '@/components/StudentProgress/StudentProgress';
 import { Select } from '@/components/Select/Select';
@@ -28,7 +29,7 @@ const reviewLink = (cell) => (cell.submission_id ? `/review/${cell.submission_id
  * нотаток викладача не бачить (їх немає в props). `progress` — лише коли
  * сервер дозволяє його бачити (інакше null).
  */
-export default function Student({ can = {}, course, groups = [], notes = [], progress = null, student }) {
+export default function Student({ can = {}, course, groups = [], nmt = null, notes = [], progress = null, student }) {
     const [isRemoving, setIsRemoving] = useState(false);
     const { user } = student;
     const back = { label: `До курсу «${course.title}»`, to: `/courses/${course.id}` };
@@ -65,6 +66,7 @@ export default function Student({ can = {}, course, groups = [], notes = [], pro
                             Прогрес
                         </h2>
                         <StudentProgress linkFor={reviewLink} progress={progress} />
+                        <NmtHistoryCard attempts={nmt} />
                     </section>
                 )}
 

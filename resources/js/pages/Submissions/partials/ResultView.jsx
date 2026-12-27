@@ -3,24 +3,17 @@ import { Alert } from '@/components/Alert/Alert';
 import { Card } from '@/components/Card/Card';
 import { CommentThread } from '@/components/CommentThread/CommentThread';
 import { GradeBadge } from '@/components/GradeBadge/GradeBadge';
-import { Icon } from '@/components/Icon/Icon';
 import { ProblemAnswer } from '@/components/ProblemAnswer/ProblemAnswer';
 import { ProblemStatement } from '@/components/ProblemStatement/ProblemStatement';
 import { formatNumber, problemName } from '@/constants/problems';
 import { formatDeadline } from '@/utils/formatDate';
 import { plural } from '@/utils/plural';
 import { AnswerDisplay } from './AnswerDisplay';
+import { AnswerResult } from './AnswerResult';
 import { BACK_TO_CABINET } from './answerState';
 import { PhotoField } from './PhotoField';
 import { SubmissionHeader } from './SubmissionHeader';
 import { TeacherFeedback } from './TeacherFeedback';
-
-const RESULTS = {
-    correct: { icon: 'check', label: 'Правильно', tone: 'is-correct' },
-    incorrect: { icon: 'close', label: 'Неправильно', tone: 'is-incorrect' },
-    partial: { icon: 'check', label: 'Частково правильно', tone: 'is-review' },
-    needs_review: { icon: 'eye', label: 'Перевірив викладач', tone: 'is-review' },
-};
 
 /** Те саме для батьків: про дитину, без порад «ви зможете здати». */
 function parentSummaryText(submission) {
@@ -118,7 +111,6 @@ export function ResultView({ back, comments, forParent = false, submission }) {
 
             <ol className="submission-problems">
                 {submission.problems.map((problem, index) => {
-                    const result = hasMarks ? RESULTS[problem.answer.result] : null;
                     const problemComments = comments.forProblem(problem.problem_id);
                     // Для розгорнутої відповіді показуємо лише зразок викладача, якщо він є.
                     const showCorrect =
@@ -156,12 +148,7 @@ export function ResultView({ back, comments, forParent = false, submission }) {
                                 <div className="submission-answer">
                                     <p className="field-label">{forParent ? 'Відповідь дитини' : 'Ваша відповідь'}</p>
                                     <AnswerDisplay problem={problem} value={problem.answer.value} />
-                                    {result && (
-                                        <p className={`answer-result ${result.tone}`}>
-                                            <Icon name={result.icon} size={16} />
-                                            {result.label}
-                                        </p>
-                                    )}
+                                    {hasMarks && <AnswerResult result={problem.answer.result} />}
                                 </div>
 
                                 {problem.answer.photos.length > 0 && (

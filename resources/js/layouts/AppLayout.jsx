@@ -9,6 +9,7 @@ export function AppLayout({ children, title }) {
         auth,
         free_learning: freeLearning,
         messages_unread: messagesUnread,
+        nmt_enabled: nmtEnabled,
         notifications_unread: unread,
         open_reviews: openReviews,
         puzzles_enabled: puzzlesEnabled,
@@ -18,6 +19,7 @@ export function AppLayout({ children, title }) {
         <AppShell
             items={navItemsFor(auth, unread ?? 0, Boolean(adminAccess), puzzlesEnabled !== false, messagesUnread ?? 0, {
                 freeLearning: Boolean(freeLearning),
+                nmtEnabled: Boolean(nmtEnabled),
                 openReviews: Boolean(openReviews),
             })}
             title={title}

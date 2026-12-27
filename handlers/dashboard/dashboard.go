@@ -5,6 +5,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/access"
+	"app/actions/nmt"
 	"app/actions/parents"
 	"app/actions/puzzles"
 	"app/actions/submissions"
@@ -17,7 +18,8 @@ import (
 // в учня — нулі й порожні списки. children і parent — кабінет батьків (діти, обрані
 // з `?child=&course=` дитина й курс, її прогрес). Який вигляд показати, вирішує
 // сторінка за роллю. puzzles — блок «Цікаві задачі» учня: зірки й найновіша
-// нерозвʼязана головоломка; child_puzzles — зірки й відзнаки обраної дитини для батьків.
+// нерозвʼязана головоломка; child_puzzles — зірки й відзнаки обраної дитини для батьків;
+// child_nmt — її останні спроби тестів НМТ.
 func Show(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 	todo, err := submissions.TodoFor(r, user)
@@ -60,6 +62,13 @@ func Show(r *web.Request) *web.Response {
 		childPuzzles = &summary
 	}
 
+	var childNmt []nmt.HistoryItem
+	if parent != nil && parent.Child != nil {
+		if childNmt, err = nmt.RecentOf(r, *parent.Child); err != nil {
+			return web.Fail(err)
+		}
+	}
+
 	var mine *puzzleBlock
 	isStudent, err := access.HasRole(r, user.ID, access.Student)
 	if err != nil {
@@ -79,7 +88,7 @@ func Show(r *web.Request) *web.Response {
 
 	return inertia.Render("Dashboard", inertia.Props{
 		"todo": todo, "teaching": teaching, "children": children, "parent": parent,
-		"puzzles": mine, "child_puzzles": childPuzzles,
+		"puzzles": mine, "child_puzzles": childPuzzles, "child_nmt": childNmt,
 	})
 }
 

@@ -19,7 +19,13 @@ const LESSON_REQUEST_PATH = '/#lesson-request';
  * Сторінка сама малює свій `<main>`.
  */
 export function GuestLayout({ children, title }) {
-    const { auth, free_learning: freeLearning, puzzles_enabled: puzzlesEnabled, status } = usePage().props;
+    const {
+        auth,
+        free_learning: freeLearning,
+        nmt_enabled: nmtEnabled,
+        puzzles_enabled: puzzlesEnabled,
+        status,
+    } = usePage().props;
     const { url } = usePage();
     const user = auth?.user ?? null;
 
@@ -48,6 +54,11 @@ export function GuestLayout({ children, title }) {
                                 {freeLearning && (
                                     <Link className="public-header-link" href="/school">
                                         Шкільна програма
+                                    </Link>
+                                )}
+                                {nmtEnabled && (
+                                    <Link className="public-header-link" href="/nmt">
+                                        НМТ
                                     </Link>
                                 )}
                                 {puzzlesEnabled && (
@@ -104,6 +115,11 @@ export function GuestLayout({ children, title }) {
                                 {freeLearning && (
                                     <li>
                                         <Link href="/school">Шкільна програма</Link>
+                                    </li>
+                                )}
+                                {nmtEnabled && (
+                                    <li>
+                                        <Link href="/nmt">Підготовка до НМТ</Link>
                                     </li>
                                 )}
                                 {puzzlesEnabled && (

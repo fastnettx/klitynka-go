@@ -49,6 +49,9 @@ func VisitorOf(r *web.Request) (Visitor, error) {
 	return visitor, err
 }
 
+// HasHistory — чи відкрита людині сторінка «Мої спроби»: лише учневі, який увійшов.
+func (v *Visitor) HasHistory() bool { return v.UserID != 0 && v.CanTake }
+
 // EnsureKey дає гостю ключ перед першою спробою.
 func (v *Visitor) EnsureKey() {
 	if v.UserID == 0 && v.GuestKey == "" {
@@ -76,7 +79,17 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Nmt/Index", inertia.Props{"tests": tests, "guest": visitor.UserID == 0})
+	calculator, err := nmt.HasCoefficients(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Nmt/Index", inertia.Props{
+		"tests":      tests,
+		"can":        map[string]bool{"history": visitor.HasHistory()},
+		"guest":      visitor.UserID == 0,
+		"calculator": calculator,
+	})
 }
 
 // Find — опублікований тест із {test}; неопублікований — 404, ніби його немає.

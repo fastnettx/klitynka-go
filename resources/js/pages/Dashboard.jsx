@@ -50,6 +50,7 @@ function PuzzleOfTheDay({ block }) {
 }
 
 export default function Dashboard({
+    child_nmt: childNmt = null,
     child_puzzles: childPuzzles = null,
     children = [],
     parent = NO_SELECTION,
@@ -78,7 +79,7 @@ export default function Dashboard({
             <AppLayout title="Мій кабінет">
                 <div className="dashboard-page">
                     <PageHeader eyebrow="Кабінет батьків" title={greeting} />
-                    <ParentView linked={children} puzzles={childPuzzles} selection={parent} />
+                    <ParentView linked={children} nmt={childNmt} puzzles={childPuzzles} selection={parent} />
                 </div>
             </AppLayout>
         );

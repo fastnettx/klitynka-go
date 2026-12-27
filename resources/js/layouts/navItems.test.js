@@ -51,6 +51,15 @@ describe('navItemsFor', () => {
         expect(withFree(teacher, {})).not.toContain('Черга відкритих курсів');
     });
 
+    it('«НМТ» бачить лише учень і лише коли розділ увімкнено', () => {
+        const paths = (role, nmtEnabled) =>
+            navItemsFor({ roles: [role], permissions: [] }, 0, false, true, 0, { nmtEnabled }).map((item) => item.to);
+
+        expect(paths('student', true)).toContain('/nmt');
+        expect(paths('student', false)).not.toContain('/nmt');
+        expect(paths('teacher', true)).not.toContain('/nmt');
+    });
+
     it('батьки не бачать курсів', () => {
         expect(labels({ roles: ['parent'], permissions: [] })).toEqual([
             'Мій кабінет',

@@ -180,6 +180,7 @@ const EXACT = {
         'Шкала не підходить опублікованим тестам цього року: у них інший найбільший бал.',
     'Published tests use this scale. Unpublish them first.':
         'Цією шкалою користуються опубліковані тести. Спершу приховайте їх.',
+    'Add at least one specialty.': 'Додайте хоча б одну спеціальність.',
     'Name the source of the official problems.': 'Вкажіть джерело офіційних завдань.',
     'Choose the topic of the test.': 'Оберіть тему тесту.',
     'The test is published. Unpublish it to make changes.': 'Тест опубліковано. Щоб змінити його, спершу приховайте.',
@@ -303,6 +304,11 @@ const PATTERNS = [
         /^Problem (\d+) in the file: (.+)$/,
         (number, reason) => `Задача ${number} у файлі: ${translateMessage(reason) ?? 'Дані пошкоджено.'}`,
     ],
+    [
+        /^Line (\d+): write the code, the name and 10 coefficients/,
+        (line) =>
+            `Рядок ${line}: потрібні код, назва й 10 коефіцієнтів (від 0 до 1) через крапку з комою або табуляцію.`,
+    ],
     [/^The .+ field is required\.$/, () => 'Заповніть це поле.'],
     [/^The .+ field must be a valid email address\.$/, () => 'Введіть пошту у форматі name@example.com.'],
     [/^The .+ field must be at least (\d+) characters\.$/, (min) => `Щонайменше ${min} символів.`],
@@ -321,7 +327,10 @@ const PATTERNS = [
     [/^The .+ field must be a number\.$/, () => 'Введіть число.'],
     [/^The .+ field must be a valid URL\.$/, () => 'Введіть посилання, наприклад https://example.com.'],
     [/^The .+ field must be a valid date\.$/, () => 'Введіть дату.'],
-    [/^The .+ field must be between (\d+) and (\d+)\.$/, (min, max) => `Від ${min} до ${max}.`],
+    [
+        /^The .+ field must be between ([\d.]+) and ([\d.]+)\.$/,
+        (min, max) => `Від ${min} до ${max}.`.replace(/(\d)\.(\d)/g, '$1,$2'),
+    ],
     // Числове `max` (пороги шкали в адмінці: 1–100).
     [/^The .+ field must not be greater than (\d+(?:\.\d+)?)\.$/, (max) => `Не більше ${max.replace('.', ',')}.`],
     [/^The .+ field format is invalid\.$/, () => 'Неправильний формат.'],

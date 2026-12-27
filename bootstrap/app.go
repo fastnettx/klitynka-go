@@ -19,6 +19,7 @@ import (
 	"app/access"
 	"app/actions/conversations"
 	"app/actions/freelearning"
+	"app/actions/nmt"
 	"app/actions/notify"
 	"app/actions/puzzles"
 	"app/channels"
@@ -128,6 +129,7 @@ func share(r *web.Request) (inertia.Props, error) {
 		"admin_access":         false,
 		"puzzles_enabled":      false,
 		"free_learning":        false,
+		"nmt_enabled":          false,
 		"open_reviews":         false,
 		"analytics_id":         "",
 	}
@@ -145,6 +147,12 @@ func share(r *web.Request) (inertia.Props, error) {
 		return nil, err
 	}
 	props["free_learning"] = free
+	// «Підготовка до НМТ» — посилання в шапці, підвалі, на лендінгу й у меню учня.
+	exams, err := nmt.Enabled(r)
+	if err != nil {
+		return nil, err
+	}
+	props["nmt_enabled"] = exams
 
 	user := models.CurrentUser(r)
 	if user == nil {

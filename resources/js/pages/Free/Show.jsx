@@ -111,6 +111,8 @@ function JoinButton({ course, viewer }) {
  * `viewer`: guest | student | unverified | other.
  */
 export default function Show({ courses = [], limit = 0, usage = null, viewer = 'guest' }) {
+    const { nmt_enabled: nmtEnabled } = usePage().props;
+
     return (
         <FreeLayout>
             <div className="free-page">
@@ -207,11 +209,12 @@ export default function Show({ courses = [], limit = 0, usage = null, viewer = '
                 <section aria-labelledby="nmt-title" className="free-more" id="nmt">
                     <h2 id="nmt-title">Підготовка до НМТ</h2>
                     <p>
-                        Далі — підготовка до НМТ з математики: повторення тем шкільної програми, типові задачі тесту й
-                        розбір помилок із викладачем. Почати можна з пробного заняття.
+                        {nmtEnabled
+                            ? 'Далі — підготовка до НМТ з математики. Пройдіть тест у форматі іспиту: результат, бал за шкалою 100–200 і теми, які варто повторити, побачите одразу.'
+                            : 'Далі — підготовка до НМТ з математики: повторення тем шкільної програми, типові задачі тесту й розбір помилок із викладачем. Почати можна з пробного заняття.'}
                     </p>
                     <p>
-                        <Button to={LESSON_REQUEST_PATH} variant="primary">
+                        <Button to={nmtEnabled ? '/nmt' : LESSON_REQUEST_PATH} variant="primary">
                             Спробувати
                         </Button>
                     </p>
