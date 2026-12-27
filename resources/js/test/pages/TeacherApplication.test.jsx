@@ -41,12 +41,23 @@ describe('Анкета викладача', () => {
 
         fireEvent.click(screen.getByLabelText('Алгебра'));
         fireEvent.change(screen.getByLabelText('Досвід'), { target: { value: '5 років' } });
+        fireEvent.change(screen.getByLabelText('Освіта'), { target: { value: 'Університет' } });
+        fireEvent.change(screen.getByLabelText('Посилання на диплом чи профіль'), {
+            target: { value: ' example.com/olena ' },
+        });
         fireEvent.click(screen.getByRole('button', { name: 'Надіслати заявку' }));
 
         expect(visits[0]).toEqual({
             method: 'post',
             url: '/teacher-application',
-            data: { subjects: ['algebra'], experience: '5 років', contact: null },
+            data: {
+                subjects: ['algebra'],
+                education: 'Університет',
+                experience: '5 років',
+                profile_url: 'https://example.com/olena',
+                contact: null,
+                wants_open_reviews: false,
+            },
         });
     });
 

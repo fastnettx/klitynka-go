@@ -46,8 +46,21 @@ export default function Show({ application }) {
                             </span>
                         )}
                     </Detail>
+                    <Detail label="Освіта" wide>
+                        {application.education}
+                    </Detail>
                     <Detail label="Досвід" wide>
                         {application.experience}
+                    </Detail>
+                    <Detail label="Диплом чи профіль" wide>
+                        {application.profile_url && (
+                            <a href={application.profile_url} rel="noopener noreferrer nofollow" target="_blank">
+                                {application.profile_url}
+                            </a>
+                        )}
+                    </Detail>
+                    <Detail label="Відкриті курси">
+                        {application.wants_open_reviews ? 'Готовий перевіряти роботи' : 'Не зголошувався'}
                     </Detail>
                     <Detail label="Звʼязок">{application.contact}</Detail>
                     <Detail label="Подано">{formatDateTime(application.created_at)}</Detail>

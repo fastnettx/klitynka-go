@@ -21,6 +21,9 @@ type Application struct {
 	Subjects           []models.Subject                `json:"subjects"`
 	Experience         string                          `json:"experience"`
 	Contact            *string                         `json:"contact"`
+	Education          *string                         `json:"education"`
+	ProfileURL         *string                         `json:"profile_url"`
+	WantsOpenReviews   bool                            `json:"wants_open_reviews"`
 	Status             models.TeacherApplicationStatus `json:"status"`
 	RejectReason       *string                         `json:"reject_reason"`
 	ReviewedAt         *time.Time                      `json:"reviewed_at"`
@@ -38,6 +41,9 @@ func present(a *models.TeacherApplication) *Application {
 		Subjects:           a.Subjects.V,
 		Experience:         a.Experience,
 		Contact:            a.Contact,
+		Education:          a.Education,
+		ProfileURL:         a.ProfileURL,
+		WantsOpenReviews:   a.WantsOpenReviews,
 		Status:             a.Status,
 		RejectReason:       a.RejectReason,
 		ReviewedAt:         a.ReviewedAt,
@@ -67,6 +73,11 @@ type Form struct {
 	Subjects   []models.Subject `json:"subjects"`
 	Experience string           `json:"experience"`
 	Contact    *string          `json:"contact"`
+	Education  string           `json:"education"`
+	// ProfileURL — диплом чи профіль; адміністратор відкриває його як посилання, тому
+	// лише http і https.
+	ProfileURL       *string `json:"profile_url"`
+	WantsOpenReviews bool    `json:"wants_open_reviews"`
 }
 
 func (f *Form) Rules() validation.Rules {
@@ -76,6 +87,9 @@ func (f *Form) Rules() validation.Rules {
 		),
 		rule.Field(&f.Experience, rule.Required, rule.Max(2000)),
 		rule.Field(&f.Contact, rule.Max(255)),
+		rule.Field(&f.Education, rule.Required, rule.Max(1000)),
+		rule.Field(&f.ProfileURL, rule.URLSchemes("http", "https"), rule.Max(255)),
+		rule.Field(&f.WantsOpenReviews, rule.Boolean),
 	)
 }
 
@@ -86,7 +100,15 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	application := users.Application{Subjects: form.Subjects, Experience: form.Experience}
+	application := users.Application{
+		Subjects:         form.Subjects,
+		Experience:       form.Experience,
+		Education:        form.Education,
+		WantsOpenReviews: form.WantsOpenReviews,
+	}
+	if form.ProfileURL != nil {
+		application.ProfileURL = *form.ProfileURL
+	}
 	if form.Contact != nil {
 		application.Contact = *form.Contact
 	}

@@ -26,6 +26,7 @@ var TeacherApplication = factory.New(func(fake *factory.Faker) models.TeacherApp
 	return models.TeacherApplication{
 		Subjects:   db.NewJSON([]models.Subject{models.SubjectAlgebra}),
 		Experience: fake.Paragraph(),
+		Education:  new("Педагогічний університет, математика"),
 		Status:     models.ApplicationPending,
 	}
 }).For(User, "user")

@@ -39,14 +39,14 @@ describe('navItemsFor', () => {
         expect(navItemsFor(auth, 0, false, true).map((item) => item.label)).toContain('Цікаві задачі');
     });
 
-    it('«Навчання без оплати» бачить учень, чергу відкритих курсів — хто погодився перевіряти', () => {
+    it('«Шкільна програма» бачить учень, чергу відкритих курсів — хто погодився перевіряти', () => {
         const student = { roles: ['student'], permissions: [] };
         const teacher = { roles: ['teacher'], permissions: ['open-reviews.take'] };
         const withFree = (auth, flags) => navItemsFor(auth, 0, false, true, 0, flags).map((item) => item.label);
 
-        expect(withFree(student, { freeLearning: true })).toContain('Навчання без оплати');
-        expect(withFree(student, { freeLearning: false })).not.toContain('Навчання без оплати');
-        expect(withFree(teacher, { freeLearning: true })).not.toContain('Навчання без оплати');
+        expect(withFree(student, { freeLearning: true })).toContain('Шкільна програма');
+        expect(withFree(student, { freeLearning: false })).not.toContain('Шкільна програма');
+        expect(withFree(teacher, { freeLearning: true })).not.toContain('Шкільна програма');
         expect(withFree(teacher, { openReviews: true })).toContain('Черга відкритих курсів');
         expect(withFree(teacher, {})).not.toContain('Черга відкритих курсів');
     });

@@ -11,7 +11,7 @@ import { AdminLayout } from '@/layouts/AdminLayout';
 import './FreeLearning.css';
 
 /**
- * «Навчання без оплати» в адмінці (`/admin/free-learning`): вимикач розділу, місячний
+ * «Відкриті курси» в адмінці (`/admin/free-learning`): вимикач розділу, місячний
  * ліміт ручних перевірок, стан спільної черги й список відкритих курсів.
  */
 export default function Edit({ courses = [], reviewers = 0, settings, waiting = 0 }) {
@@ -25,8 +25,8 @@ export default function Edit({ courses = [], reviewers = 0, settings, waiting = 
     };
 
     return (
-        <AdminLayout title="Навчання без оплати">
-            <PageHeader eyebrow="Адмінка" title="Навчання без оплати">
+        <AdminLayout title="Відкриті курси">
+            <PageHeader eyebrow="Адмінка" title="Відкриті курси">
                 Відкриті курси, у які учень вступає сам, без коду. Задачі з автоперевіркою — без обмежень; роботи, які
                 перевіряє людина, — за місячним лімітом.
             </PageHeader>
@@ -55,7 +55,7 @@ export default function Edit({ courses = [], reviewers = 0, settings, waiting = 
                     <form className="free-admin-form" noValidate onSubmit={submit}>
                         <Checkbox
                             checked={form.data.enabled}
-                            label="Розділ увімкнено: сторінка «Навчання без оплати» відкрита, учні можуть вступати"
+                            label="Розділ увімкнено: сторінка «Шкільна програма» відкрита, учні можуть вступати"
                             onChange={(event) => form.setData('enabled', event.target.checked)}
                         />
                         <Input

@@ -10,11 +10,11 @@ import (
 	"app/limits"
 )
 
-// freeLearningRoutes — навчання без оплати (G17) для тих, хто увійшов: вступ у
-// відкритий курс, спільна черга перевірки й згода перевіряти. Сама сторінка /free
+// freeLearningRoutes — відкриті курси «Шкільної програми» (G17) для тих, хто увійшов: вступ у
+// відкритий курс, спільна черга перевірки й згода перевіряти. Сама сторінка /school
 // відкрита всім і стоїть у Web.
 func freeLearningRoutes(route *routing.Router) {
-	route.Post("/free/courses/{course}/enrollments", opencourseenrollments.Store).Name("free.enrollments.store")
+	route.Post("/school/courses/{course}/enrollments", opencourseenrollments.Store).Name("school.enrollments.store")
 
 	route.Get("/open-reviews", openreviews.Index).Name("open-reviews")
 	route.Post("/open-reviews/{submission}/claim", openreviewclaims.Store).Name("open-reviews.claim").

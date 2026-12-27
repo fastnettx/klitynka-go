@@ -513,3 +513,9 @@
     color: var(--pen);
     white-space: nowrap;
 }
+
+.home-section-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}

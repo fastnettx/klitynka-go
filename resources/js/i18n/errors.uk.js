@@ -261,6 +261,7 @@ const PATTERNS = [
     [/^The .+ field must be a string\.$/, () => 'Введіть текст.'],
     [/^The .+ field must be an integer\.$/, () => 'Введіть ціле число.'],
     [/^The .+ field must be a number\.$/, () => 'Введіть число.'],
+    [/^The .+ field must be a valid URL\.$/, () => 'Введіть посилання, наприклад https://example.com.'],
     [/^The .+ field must be a valid date\.$/, () => 'Введіть дату.'],
     [/^The .+ field must be between (\d+) and (\d+)\.$/, (min, max) => `Від ${min} до ${max}.`],
     // Числове `max` (пороги шкали в адмінці: 1–100).

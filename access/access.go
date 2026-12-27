@@ -83,7 +83,7 @@ const (
 	// Скарги на повідомлення в розмовах (G16).
 	MessageReportsView   Permission = "message-reports.view"
 	MessageReportsReview Permission = "message-reports.review"
-	// Навчання без оплати (G17): позначати курс відкритим і керувати лімітом; брати
+	// Відкриті курси (G17): позначати курс відкритим і керувати лімітом; брати
 	// роботи відкритих курсів зі спільної черги.
 	OpenCoursesManage Permission = "open-courses.manage"
 	OpenReviewsTake   Permission = "open-reviews.take"

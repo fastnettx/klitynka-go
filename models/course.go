@@ -10,17 +10,20 @@ import (
 type TeacherApplication struct {
 	model.Model
 
-	ID           int64                    `json:"id"`
-	UserID       int64                    `json:"user_id"`
-	Subjects     db.JSON[[]Subject]       `json:"subjects"`
-	Experience   string                   `json:"experience"`
-	Contact      *string                  `json:"contact"`
-	Status       TeacherApplicationStatus `json:"status" db:",default"`
-	ReviewedBy   *int64                   `json:"reviewed_by"`
-	ReviewedAt   *time.Time               `json:"reviewed_at"`
-	RejectReason *string                  `json:"reject_reason"`
-	CreatedAt    time.Time                `json:"created_at"`
-	UpdatedAt    time.Time                `json:"updated_at"`
+	ID               int64                    `json:"id"`
+	UserID           int64                    `json:"user_id"`
+	Subjects         db.JSON[[]Subject]       `json:"subjects"`
+	Experience       string                   `json:"experience"`
+	Contact          *string                  `json:"contact"`
+	Education        *string                  `json:"education"`
+	ProfileURL       *string                  `json:"profile_url"`
+	WantsOpenReviews bool                     `json:"wants_open_reviews"`
+	Status           TeacherApplicationStatus `json:"status" db:",default"`
+	ReviewedBy       *int64                   `json:"reviewed_by"`
+	ReviewedAt       *time.Time               `json:"reviewed_at"`
+	RejectReason     *string                  `json:"reject_reason"`
+	CreatedAt        time.Time                `json:"created_at"`
+	UpdatedAt        time.Time                `json:"updated_at"`
 
 	User     *User `json:"user,omitzero" model:"belongs_to"`
 	Reviewer *User `json:"reviewer,omitzero" model:"belongs_to,foreign_key=reviewed_by"`

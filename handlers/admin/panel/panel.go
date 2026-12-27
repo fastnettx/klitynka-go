@@ -121,7 +121,7 @@ func Nav(ctx context.Context, viewer *policies.AdminViewer) ([]NavItem, error) {
 		if err != nil {
 			return nil, err
 		}
-		items = append(items, NavItem{Key: "free-learning", Label: "Навчання без оплати", Href: "/admin/free-learning", Badge: badge(count)})
+		items = append(items, NavItem{Key: "free-learning", Label: "Відкриті курси", Href: "/admin/free-learning", Badge: badge(count)})
 	}
 	if viewer.CanViewRoles() {
 		items = append(items, NavItem{Key: "roles", Label: "Ролі", Href: "/admin/roles", Group: &group})

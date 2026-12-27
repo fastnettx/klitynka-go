@@ -50,7 +50,7 @@ func newcomer(t *testing.T, client *laraveltest.Client) models.User {
 }
 
 func applyForm(subjects ...string) url.Values {
-	return url.Values{"subjects[]": subjects, "experience": {"  Five years at school  "}, "contact": {""}}
+	return url.Values{"subjects[]": subjects, "experience": {"  Five years at school  "}, "contact": {""}, "education": {"  Pedagogical university  "}}
 }
 
 func TestNewcomerIsSentToOnboardingEverywhere(t *testing.T) {

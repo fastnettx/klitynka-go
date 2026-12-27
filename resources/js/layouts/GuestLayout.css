@@ -148,15 +148,16 @@
     color: var(--text-h);
     font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;
 }
 
 .public-header-link:hover {
     color: var(--accent);
 }
 
-@media (max-width: 640px) {
-    /* Після основного правила, щоб його перекрити: на телефоні в шапці лишаються
-       «Увійти» й «Записатися». */
+@media (max-width: 960px) {
+    /* Після основного правила, щоб його перекрити: на планшеті й телефоні три
+       посилання з кнопками не вміщаються. Ті самі сторінки є в підвалі. */
     .public-header-link {
         display: none;
     }

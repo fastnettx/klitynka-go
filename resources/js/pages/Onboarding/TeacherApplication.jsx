@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm, usePage } from '@inertiajs/react';
 import { Alert } from '@/components/Alert/Alert';
 import { Button } from '@/components/Button/Button';
 import { Card } from '@/components/Card/Card';
@@ -10,7 +10,18 @@ import { translateFormErrors } from '@/i18n/errors.uk';
 import { GuestLayout } from '@/layouts/GuestLayout';
 import './Onboarding.css';
 
-const FIELDS = ['experience', 'contact'];
+const FIELDS = ['education', 'experience', 'profile_url', 'contact', 'wants_open_reviews'];
+
+/** «linkedin.com/in/olena» → повна адреса: схему люди пропускають, а сервер її вимагає. */
+function fullUrl(value) {
+    const url = value.trim();
+
+    if (!url) {
+        return null;
+    }
+
+    return /^[a-z][a-z\d+.-]*:/i.test(url) ? url : `https://${url}`;
+}
 
 /**
  * Помилка предметів: сервер кладе її під `subjects` чи під `subjects.0`, `subjects.1`…
@@ -26,7 +37,15 @@ function subjectsErrorOf(errors) {
 
 /** Анкета на роль викладача. Роль видає адміністратор, підтвердивши її. */
 export default function TeacherApplication({ email, hasApplication }) {
-    const form = useForm({ subjects: [], experience: '', contact: '' });
+    const { free_learning: freeLearning } = usePage().props;
+    const form = useForm({
+        subjects: [],
+        education: '',
+        experience: '',
+        profile_url: '',
+        contact: '',
+        wants_open_reviews: false,
+    });
     const errors = translateFormErrors(form.errors);
     const subjectsError = subjectsErrorOf(errors);
     const otherErrors = Object.entries(errors).filter(
@@ -56,7 +75,11 @@ export default function TeacherApplication({ email, hasApplication }) {
 
     function submit(event) {
         event.preventDefault();
-        form.transform((data) => ({ ...data, contact: data.contact.trim() || null }));
+        form.transform((data) => ({
+            ...data,
+            contact: data.contact.trim() || null,
+            profile_url: fullUrl(data.profile_url),
+        }));
         form.post('/teacher-application');
     }
 
@@ -68,6 +91,10 @@ export default function TeacherApplication({ email, hasApplication }) {
                     <h1>Розкажіть про себе</h1>
                     <p>
                         Адміністратор перегляне анкету й напише на <strong>{email}</strong>. Зазвичай це займає до доби.
+                    </p>
+                    <p>
+                        Потрібна педагогічна чи математична освіта (або навчання на 3+ курсі) чи від року репетиторства.{' '}
+                        <Link href="/teach">Докладніше</Link>
                     </p>
                 </header>
 
@@ -94,6 +121,17 @@ export default function TeacherApplication({ email, hasApplication }) {
                         </fieldset>
 
                         <Textarea
+                            error={errors.education}
+                            hint="Заклад, спеціальність, рік закінчення або курс. Немає профільної освіти — напишіть, яка є."
+                            label="Освіта"
+                            maxLength={1000}
+                            name="education"
+                            onChange={change('education')}
+                            rows={3}
+                            value={form.data.education}
+                        />
+
+                        <Textarea
                             error={errors.experience}
                             hint="Скільки років викладаєте, з якими класами, до чого готуєте."
                             label="Досвід"
@@ -105,6 +143,17 @@ export default function TeacherApplication({ email, hasApplication }) {
                         />
 
                         <Input
+                            error={errors.profile_url}
+                            hint="Необовʼязково: сторінка про вас або скан диплома за посиланням."
+                            inputMode="url"
+                            label="Посилання на диплом чи профіль"
+                            maxLength={255}
+                            name="profile_url"
+                            onChange={change('profile_url')}
+                            value={form.data.profile_url}
+                        />
+
+                        <Input
                             error={errors.contact}
                             hint="Необовʼязково: телефон чи нік у месенджері, якщо адміністратору знадобиться уточнити."
                             label="Як з вами звʼязатися"
@@ -113,6 +162,16 @@ export default function TeacherApplication({ email, hasApplication }) {
                             onChange={change('contact')}
                             value={form.data.contact}
                         />
+
+                        {freeLearning && (
+                            <Checkbox
+                                checked={form.data.wants_open_reviews}
+                                hint="Волонтерська допомога учням «Шкільної програми». Після підтвердження зʼявиться черга робіт; вимкнути можна в профілі."
+                                label="Хочу перевіряти роботи відкритих курсів"
+                                name="wants_open_reviews"
+                                onChange={(event) => form.setData('wants_open_reviews', event.target.checked)}
+                            />
+                        )}
 
                         {otherErrors.length > 0 && <Alert tone="error">{otherErrors[0][1]}</Alert>}
 
